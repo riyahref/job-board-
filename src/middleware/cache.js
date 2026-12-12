@@ -1,4 +1,5 @@
 const redis = require('../config/redis');
+const logger = require('../utils/logger');
 
 //cache middleware 
 const cache = (ttlSeconds = 60) => async (req, res, next) => {
@@ -10,11 +11,11 @@ const cache = (ttlSeconds = 60) => async (req, res, next) => {
         const cached = await redis.get(key);
 
         if (cached) {
-            console.log(`Cache HIT: ${key}`);
+            logger.debug(`Cache HIT: ${key}`);
             return res.status(200).json(JSON.parse(cached));
         }
 
-        console.log(`Cache MISS: ${key}`);
+        logger.debug(`Cache MISS: ${key}`);
 
         const originalJson = res.json.bind(res);
         res.json = (body) => {
@@ -43,7 +44,7 @@ const invalidateCache = async (patterns) => {
       const keys = await redis.keys(pattern);
       if (keys.length > 0) {
         await redis.del(...keys);
-        console.log(`Cache invalidated: ${pattern} (${keys.length} keys)`);
+        logger.debug(`Cache invalidated: ${pattern} (${keys.length} keys)`);
       }
     }
   } catch (err) {
