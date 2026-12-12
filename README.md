@@ -4,7 +4,7 @@ A production-grade REST API powering a multi-role job board platform where compa
 
 [![CI/CD Pipeline](https://github.com/riyahref/job-board-/actions/workflows/deploy.yml/badge.svg)](https://github.com/riyahref/job-board-/actions/workflows/deploy.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-20-green)
-![Express](https://img.shields.io/badge/Express-4.x-blue)
+![Express](https://img.shields.io/badge/Express-5.x-blue)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-green)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-blue)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
@@ -13,9 +13,7 @@ A production-grade REST API powering a multi-role job board platform where compa
 
 ## 🌐 Live Demo
 
-**API Base URL:** `job-board-production-49d8.up.railway.app`
-
-**Health Check:** `GET /health`
+The Railway deployment is currently offline. Run it locally with Docker (see **Getting Started** below); the health check is `GET /health`.
 
 ---
 
@@ -47,7 +45,7 @@ A production-grade REST API powering a multi-role job board platform where compa
 - **Security Hardening** — Helmet headers, NoSQL injection sanitization, rate limiting (10 auth attempts/15min)
 - **Structured Logging** — Winston JSON logging with log levels and rotating file transports
 - **Containerized** — Docker + Docker Compose for consistent environments
-- **CI/CD Pipeline** — GitHub Actions auto-tests and deploys on every push to main
+- **CI/CD Pipeline** — GitHub Actions lints, checks syntax and module loading, then deploys on every push to main
 
 ---
 
@@ -70,7 +68,7 @@ A production-grade REST API powering a multi-role job board platform where compa
 | Logging | Winston + Morgan | Structured production logging |
 | Containerization | Docker + Compose | Environment consistency |
 | Deployment | Railway | Cloud hosting |
-| CI/CD | GitHub Actions | Automated testing and deployment |
+| CI/CD | GitHub Actions | Lint + build checks and deployment |
 
 ---
 
@@ -286,12 +284,13 @@ GitHub Actions pipeline runs on every push to `main`:
 ```
 Push to main
      ↓
-Run Tests
+Checks
   → Install dependencies
+  → Lint (ESLint)
   → Check syntax errors
   → Verify all modules load
      ↓
-Deploy to Railway (only if tests pass)
+Deploy to Railway (only if checks pass)
      ↓
 Live URL updated automatically
 ```
