@@ -176,7 +176,7 @@ job-board-api/
 
 **File:** `src/controllers/applicationController.js`
 
-The module assigns `exports.applyToJob` more than once. The later implementation replaces the earlier one in Node's module export object.
+The module assigns `exports.applyToJob` more than once. The later implementation replaces the earlier one in Node's module export object. The earlier version contains application-confirmation email logic, but because it is overwritten, that logic is never called by the route. The effective handler therefore also contradicts the README's claim that application confirmation emails are sent.
 
 The two versions implement different upload contracts:
 - The earlier version reads `req.body.resumeUrl`.
@@ -186,6 +186,7 @@ The route uses `upload.single('resume')`, so the effective route is the later mu
 
 **Required action**
 - Keep exactly one `applyToJob` implementation.
+- Restore application-confirmation email delivery in the effective handler or a durable background job.
 - Choose one resume contract. For the current route, document multipart form-data with a `resume` PDF field plus optional `coverLetter`.
 - Remove stale/duplicate implementation and unused validator imports.
 - Add an integration test for successful upload, missing file, invalid file type, oversized file, duplicate application, closed job, and expired deadline.
@@ -194,26 +195,24 @@ The route uses `upload.single('resume')`, so the effective route is the later mu
 - One exported handler exists.
 - API documentation, route middleware, controller behavior, and tests all agree on the same upload contract.
 
-#### P0.2 — User-controlled fields may be assigned to protected model fields
+#### P1.2 — Make write-field policy explicit and fix the unreachable company verification path
 
-**Files:** `src/controllers/jobController.js`, `src/controllers/companyController.js`
+**Files:** `src/controllers/jobController.js`, `src/controllers/companyController.js`, `src/middleware/validate.js`, `src/validators/companyValidator.js`, `src/validators/jobValidator.js`
 
-The update handlers pass `req.body` directly to `findByIdAndUpdate`. The create handlers also spread `req.body` into model creation.
+The current validation middleware uses Joi with `stripUnknown: true`, and the job/company schemas whitelist the fields accepted by these routes. This means the current validated route path already mitigates straightforward unknown-field mass assignment. However, controllers still spread `req.body` into model creation and pass it directly to `findByIdAndUpdate`, coupling security to the exact validator that happens to be mounted on each route. Keep the controller boundary explicit too.
 
-The company update handler has a check for `isVerified`, but the general update payload remains too permissive. The job update handler similarly trusts the update schema and body. A strict allowlist is safer than relying on a broad schema to prevent every future sensitive field from being modified.
+A concrete bug exists in company verification: `companyController.updateCompany` checks whether `req.body.isVerified` was supplied and allows it for admins, but `updateCompanySchema` does not include `isVerified`. Because validation strips unknown keys, the field is removed before the controller sees it. The advertised admin verification path therefore cannot work through this endpoint.
 
-**Risk**
-- An accidental future validator expansion could expose fields such as `postedBy`, `company`, status, verification, counters, or other internal attributes.
-- A company could attempt to change its ownership association or system-managed data if the schema permits it.
-- Create endpoints can also accept fields that should always be server-controlled if validators are not exhaustive.
+The job create/update schemas also allow status values. Confirm that the product intentionally lets company owners control all of those transitions, or make publish/close/reopen transitions explicit business operations.
 
 **Required action**
-- Explicitly construct DTOs/allowlists in controllers or services.
-- For job create, server-set `company` and `postedBy`; accept only business-editable job fields.
-- For job update, allow only job-editable fields. Handle status transitions deliberately.
-- For company create, server-set `user`; allow only company profile fields.
-- For company update, expose `isVerified` only through an explicit admin-only workflow.
-- Add tests that submit protected fields and verify they are ignored or rejected.
+- Construct explicit DTOs/allowlists in controllers or services even where Joi currently strips unknown keys.
+- Keep `company` and `postedBy` server-assigned on job creation; keep `user` server-assigned on company creation.
+- Decide whether admin verification is supported through this endpoint. If yes, add `isVerified` to a dedicated admin-only schema/route or implement a separate admin operation; do not simply allow the field for all roles.
+- Define permitted job status transitions and enforce them independently of generic profile/job edits.
+- Add tests for protected fields, company verification by admin/non-admin, and job status transitions.
+
+**Severity rationale:** The existing Joi schemas reduce immediate mass-assignment exposure, so this is treated as a high-priority hardening and functional gap rather than a confirmed arbitrary-field exploit.
 
 #### P0.3 — Admin role assignment requires a secure provisioning path
 
@@ -294,7 +293,7 @@ The logout handler calls `sendSuccess` and then calls `res.status(200).json(...)
 - If revocation is required, use a token ID/jti denylist with expiration in Redis, or switch to refresh-token/session storage.
 - Add a test confirming the handler returns exactly one response and define post-logout token behavior.
 
-#### P1.2 — Cache key invalidation and Redis operational safety need redesign
+#### P1.3 — Cache key invalidation and Redis operational safety need redesign
 
 **File:** `src/middleware/cache.js`
 
@@ -315,7 +314,7 @@ Issues visible in the implementation:
 - Use logger abstraction throughout.
 - Consider a circuit-breaker/fail-open policy, with bounded timeouts.
 
-#### P1.3 — MongoDB sanitizer is brittle and may mutate request objects unsafely
+#### P1.4 — MongoDB sanitizer is brittle and may mutate request objects unsafely
 
 **File:** `src/app.js`
 
@@ -328,7 +327,7 @@ A custom recursive sanitizer deletes keys beginning with `$` or containing `.` f
 - Do not sanitize path parameters by mutation; validate ObjectId/route params separately.
 - Add injection-oriented tests for nested objects, arrays, query operators, regex input, and unexpected keys.
 
-#### P1.4 — Job filters and sort parameters are not fully validated
+#### P1.5 — Job filters and sort parameters are not fully validated
 
 **File:** `src/controllers/jobController.js`
 
@@ -348,7 +347,7 @@ The list handler parses pagination and builds filters manually, but the route do
 - Define and test salary interval overlap semantics.
 - Add tests for zero, negative, empty, non-numeric, huge page/limit, and malformed sort inputs.
 
-#### P1.5 — Job/company list endpoints need pagination and projection controls
+#### P1.6 — Job/company list endpoints need pagination and projection controls
 
 **Files:** `src/controllers/companyController.js`, `src/controllers/jobController.js`, `src/controllers/applicationController.js`
 
@@ -359,7 +358,7 @@ Some list endpoints return all companies, all jobs by company, or all of a user'
 - Use explicit projections for all public and role-specific response payloads.
 - Add indexes that match real query shapes, then verify with explain plans against representative data.
 
-#### P1.6 — Email HTML interpolates user- and database-controlled values without escaping
+#### P1.7 — Email HTML interpolates user- and database-controlled values without escaping
 
 **File:** `src/utils/email.js`
 
@@ -376,7 +375,7 @@ Candidate names, job titles, company names, and status data are interpolated dir
 - Send email through a durable background queue/outbox for production rather than blocking API requests.
 - Add tests for HTML escaping and mail provider failures.
 
-#### P1.7 — Email configuration does not match the README and environment sample
+#### P1.8 — Email configuration does not match the README and environment sample
 
 **Files:** `src/utils/email.js`, `.env.example`, `README.md`
 
@@ -389,7 +388,7 @@ The README documents `EMAIL_FROM`, while the committed `.env.example` shown in t
 - Parse `EMAIL_PORT` as a number and make TLS/secure mode depend on the configured port/provider.
 - Do not log secret values.
 
-#### P1.8 — Database connection lifecycle and logging are inconsistent
+#### P1.9 — Database connection lifecycle and logging are inconsistent
 
 **File:** `src/config/db.js`
 
@@ -403,7 +402,7 @@ The database module uses `console.log/error`, while other parts use Winston. It 
 - Set deliberate Mongoose connection options appropriate to the deployed Mongoose version.
 - Add startup failure and reconnect tests where practical.
 
-#### P1.9 — Graceful shutdown is incomplete
+#### P1.10 — Graceful shutdown is incomplete
 
 **File:** `server.js`
 
@@ -415,7 +414,7 @@ The server handles `SIGTERM` but not `SIGINT`; it closes the HTTP server but doe
 - Handle `SIGTERM`, `SIGINT`, and fatal process events separately.
 - Add a bounded shutdown timeout and log shutdown outcomes.
 
-#### P1.10 — Redis TLS disables certificate verification
+#### P1.11 — Redis TLS disables certificate verification
 
 **File:** `src/config/redis.js`
 
@@ -427,7 +426,7 @@ The Redis URL branch sets `tls: { rejectUnauthorized: false }`. This disables no
 - Verify encrypted Redis connections in deployment.
 - Add a configuration test for TLS behavior.
 
-#### P1.11 — Rate limiting is not shared across instances
+#### P1.12 — Rate limiting is not shared across instances
 
 **File:** `src/middleware/rateLimiter.js`
 
@@ -440,7 +439,7 @@ The limiter configuration does not specify a shared Redis store. The default in-
 - Consider account/email-based throttling in addition to IP limits, without enabling account enumeration.
 - Add rate-limit tests.
 
-#### P1.12 — Resume upload validation only checks the client MIME type
+#### P1.13 — Resume upload validation only checks the client MIME type
 
 **File:** `src/middleware/upload.js`
 
@@ -454,7 +453,7 @@ The upload filter checks `file.mimetype === 'application/pdf'` and a 5 MB limit.
 - Delete uploaded files when downstream application creation fails, to avoid orphaned uploads.
 - Add tests for spoofed MIME types, invalid PDF bytes, large files, and storage failure.
 
-#### P1.13 — Application status updates allow arbitrary transitions
+#### P1.14 — Application status updates allow arbitrary transitions
 
 **File:** `src/controllers/applicationController.js`, `src/validators/applicationValidator.js`
 
@@ -467,7 +466,7 @@ The update path accepts a status value and assigns it to the application. The sc
 - Ensure only the owning company/admin can transition an application.
 - Add transition matrix tests.
 
-#### P1.14 — Company ownership and company deletion cascade behavior need an explicit policy
+#### P1.15 — Company ownership and company deletion cascade behavior need an explicit policy
 
 **Files:** `src/controllers/companyController.js`, `src/models/Company.js`, `src/models/Job.js`, `src/models/Application.js`
 
@@ -479,7 +478,7 @@ Deleting a company currently deletes only the company record. Jobs and applicati
 - Define how associated jobs are closed and whether candidates can still see existing applications.
 - Add integrity tests for the chosen lifecycle.
 
-#### P1.15 — README contains factual drift and unverified production claims
+#### P1.16 — README contains factual drift and unverified production claims
 
 **File:** `README.md`
 
