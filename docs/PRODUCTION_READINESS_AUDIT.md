@@ -195,25 +195,6 @@ The route uses `upload.single('resume')`, so the effective route is the later mu
 - One exported handler exists.
 - API documentation, route middleware, controller behavior, and tests all agree on the same upload contract.
 
-#### P1.2 — Make write-field policy explicit and fix the unreachable company verification path
-
-**Files:** `src/controllers/jobController.js`, `src/controllers/companyController.js`, `src/middleware/validate.js`, `src/validators/companyValidator.js`, `src/validators/jobValidator.js`
-
-The current validation middleware uses Joi with `stripUnknown: true`, and the job/company schemas whitelist the fields accepted by these routes. This means the current validated route path already mitigates straightforward unknown-field mass assignment. However, controllers still spread `req.body` into model creation and pass it directly to `findByIdAndUpdate`, coupling security to the exact validator that happens to be mounted on each route. Keep the controller boundary explicit too.
-
-A concrete bug exists in company verification: `companyController.updateCompany` checks whether `req.body.isVerified` was supplied and allows it for admins, but `updateCompanySchema` does not include `isVerified`. Because validation strips unknown keys, the field is removed before the controller sees it. The advertised admin verification path therefore cannot work through this endpoint.
-
-The job create/update schemas also allow status values. Confirm that the product intentionally lets company owners control all of those transitions, or make publish/close/reopen transitions explicit business operations.
-
-**Required action**
-- Construct explicit DTOs/allowlists in controllers or services even where Joi currently strips unknown keys.
-- Keep `company` and `postedBy` server-assigned on job creation; keep `user` server-assigned on company creation.
-- Decide whether admin verification is supported through this endpoint. If yes, add `isVerified` to a dedicated admin-only schema/route or implement a separate admin operation; do not simply allow the field for all roles.
-- Define permitted job status transitions and enforce them independently of generic profile/job edits.
-- Add tests for protected fields, company verification by admin/non-admin, and job status transitions.
-
-**Severity rationale:** The existing Joi schemas reduce immediate mass-assignment exposure, so this is treated as a high-priority hardening and functional gap rather than a confirmed arbitrary-field exploit.
-
 #### P0.3 — Admin role assignment requires a secure provisioning path
 
 **File:** `src/controllers/authController.js`, `src/validators/authValidators.js`
@@ -292,6 +273,25 @@ The logout handler calls `sendSuccess` and then calls `res.status(200).json(...)
 - Either rename/document logout as client-side token deletion or implement server-side revocation.
 - If revocation is required, use a token ID/jti denylist with expiration in Redis, or switch to refresh-token/session storage.
 - Add a test confirming the handler returns exactly one response and define post-logout token behavior.
+
+#### P1.2 — Make write-field policy explicit and fix the unreachable company verification path
+
+**Files:** `src/controllers/jobController.js`, `src/controllers/companyController.js`, `src/middleware/validate.js`, `src/validators/companyValidator.js`, `src/validators/jobValidator.js`
+
+The current validation middleware uses Joi with `stripUnknown: true`, and the job/company schemas whitelist the fields accepted by these routes. This means the current validated route path already mitigates straightforward unknown-field mass assignment. However, controllers still spread `req.body` into model creation and pass it directly to `findByIdAndUpdate`, coupling security to the exact validator that happens to be mounted on each route. Keep the controller boundary explicit too.
+
+A concrete bug exists in company verification: `companyController.updateCompany` checks whether `req.body.isVerified` was supplied and allows it for admins, but `updateCompanySchema` does not include `isVerified`. Because validation strips unknown keys, the field is removed before the controller sees it. The advertised admin verification path therefore cannot work through this endpoint.
+
+The job create/update schemas also allow status values. Confirm that the product intentionally lets company owners control all of those transitions, or make publish/close/reopen transitions explicit business operations.
+
+**Required action**
+- Construct explicit DTOs/allowlists in controllers or services even where Joi currently strips unknown keys.
+- Keep `company` and `postedBy` server-assigned on job creation; keep `user` server-assigned on company creation.
+- Decide whether admin verification is supported through this endpoint. If yes, add `isVerified` to a dedicated admin-only schema/route or implement a separate admin operation; do not simply allow the field for all roles.
+- Define permitted job status transitions and enforce them independently of generic profile/job edits.
+- Add tests for protected fields, company verification by admin/non-admin, and job status transitions.
+
+**Severity rationale:** The existing Joi schemas reduce immediate mass-assignment exposure, so this is treated as a high-priority hardening and functional gap rather than a confirmed arbitrary-field exploit.
 
 #### P1.3 — Cache key invalidation and Redis operational safety need redesign
 
