@@ -3,8 +3,8 @@
 A production-grade REST API powering a multi-role job board platform where companies post jobs and candidates apply. Built with Node.js, Express.js, and MongoDB following industry best practices.
 
 [![CI/CD Pipeline](https://github.com/riyahref/job-board-/actions/workflows/deploy.yml/badge.svg)](https://github.com/riyahref/job-board-/actions/workflows/deploy.yml)
-![Node.js](https://img.shields.io/badge/Node.js-20-green)
-![Express](https://img.shields.io/badge/Express-4.x-blue)
+![Node.js](https://img.shields.io/badge/Node.js-22-green)
+![Express](https://img.shields.io/badge/Express-5.x-blue)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-green)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-blue)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
@@ -44,10 +44,36 @@ A production-grade REST API powering a multi-role job board platform where compa
 - **Redis Caching** — Cache-aside pattern for job listings with TTL-based invalidation
 - **Background Jobs** — node-cron auto-expires jobs past their deadline daily at midnight
 - **Email Notifications** — Nodemailer sends confirmation and status update emails to candidates
-- **Security Hardening** — Helmet headers, NoSQL injection sanitization, rate limiting (10 auth attempts/15min)
+- **Security Hardening** — Helmet headers, NoSQL injection sanitization, rate limits shared by all instances
 - **Structured Logging** — Winston JSON logging with log levels and rotating file transports
 - **Containerized** — Docker + Docker Compose for consistent environments
 - **CI/CD Pipeline** — GitHub Actions auto-tests and deploys on every push to main
+
+---
+
+## 🧠 AI Features
+
+Rule-based and explainable. No data is sent to an outside AI provider.
+
+- **Skill analysis** of resumes, with the line each skill was found in
+- **Compatibility estimate** between a resume and a job, requirement by requirement
+- **Career gap analysis** against a job or a target role
+- **Recommended jobs** for a candidate, with the reasons
+- **Job search in plain words**, with keyword fallback
+- **Talent search** over a company's own applicants and candidates who opted in
+
+Scores are decision support, not a hiring probability. Start with
+[`docs/phase-4/PHASE_4_COMPLETION_REPORT.md`](docs/phase-4/PHASE_4_COMPLETION_REPORT.md)
+and the later audit in [`docs/phase-4.9/`](docs/phase-4.9/PHASE_4_9_COMPLETION_REPORT.md).
+
+Docker Compose runs the AI queue in its own container (`worker.js`). Elsewhere the API runs it, unless
+`AI_WORKER_MODE=separate` is set and `node worker.js` runs beside it.
+
+```bash
+npm test              # API tests with mocks
+npm run test:live     # real MongoDB, Redis and AI service, see tests/live
+npm run ai:reindex    # count missing analyses; add -- --apply to queue them
+```
 
 ---
 
@@ -55,7 +81,7 @@ A production-grade REST API powering a multi-role job board platform where compa
 
 | Layer | Technology | Purpose |
 |---|---|---|
-| Runtime | Node.js 20 | Server-side JavaScript |
+| Runtime | Node.js 22 | Server-side JavaScript |
 | Framework | Express.js | HTTP routing and middleware |
 | Database | MongoDB Atlas | Primary data store |
 | ODM | Mongoose | Schema validation and hooks |
@@ -67,7 +93,7 @@ A production-grade REST API powering a multi-role job board platform where compa
 | Email | Nodemailer | SMTP email notifications |
 | Scheduling | node-cron | Background job scheduling |
 | Security | Helmet + custom sanitizer | HTTP security headers |
-| Logging | Winston + Morgan | Structured production logging |
+| Logging | Winston | Structured logging with request ids |
 | Containerization | Docker + Compose | Environment consistency |
 | Deployment | Railway | Cloud hosting |
 | CI/CD | GitHub Actions | Automated testing and deployment |
@@ -83,12 +109,12 @@ A production-grade REST API powering a multi-role job board platform where compa
                       │
 ┌─────────────────────▼───────────────────────────────┐
 │                  Express App                         │
-│  Helmet → CORS → Body Parser → Sanitizer → Morgan   │
+│  Helmet → CORS → Body Parser → Sanitizer → Logging  │
 └─────────────────────┬───────────────────────────────┘
                       │
 ┌─────────────────────▼───────────────────────────────┐
 │                Rate Limiter                          │
-│         (100 req/15min global, 10 auth)              │
+│   (per account or address, counted in Redis)         │
 └─────────────────────┬───────────────────────────────┘
                       │
 ┌─────────────────────▼───────────────────────────────┐
@@ -118,7 +144,7 @@ A production-grade REST API powering a multi-role job board platform where compa
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22.12+
 - MongoDB Atlas account
 - Redis instance (Redis Cloud or Docker)
 - Cloudinary account
@@ -139,12 +165,15 @@ cp .env.example .env
 
 # Start development server
 npm run dev
+
+# Create the first administrator (registration cannot)
+ADMIN_PASSWORD='choose-one' node scripts/create-admin.js you@example.com "Your Name"
 ```
 
 ### Using Docker
 
 ```bash
-# Start all services (API + Redis)
+# Start all services, then open http://localhost:3000
 docker compose up --build
 
 # Run in background
@@ -186,52 +215,23 @@ EMAIL_FROM=Job Board API <your@gmail.com>
 
 # Redis
 REDIS_URL=rediss://default:password@host:port
+
+# AI service
+AI_SERVICE_URL=http://localhost:8000
+AI_INTERNAL_SECRET=a-long-random-value
 ```
 
 ---
 
 ## 📡 API Endpoints
 
-### Auth
-| Method | Endpoint | Access | Description |
-|--------|----------|--------|-------------|
-| POST | `/api/v1/auth/register` | Public | Register new user |
-| POST | `/api/v1/auth/login` | Public | Login and get token |
-| POST | `/api/v1/auth/logout` | Public | Logout |
-| GET | `/api/v1/auth/me` | Protected | Get current user |
+All routes, roles and rules: [`docs/product-completion/API.md`](docs/product-completion/API.md). A test keeps that list complete.
 
-### Companies
-| Method | Endpoint | Access | Description |
-|--------|----------|--------|-------------|
-| GET | `/api/v1/companies` | Public | List all companies |
-| GET | `/api/v1/companies/:id` | Public | Get single company |
-| POST | `/api/v1/companies` | Company | Create company profile |
-| PATCH | `/api/v1/companies/:id` | Company/Admin | Update company |
-| DELETE | `/api/v1/companies/:id` | Company/Admin | Delete company |
-
-### Jobs
-| Method | Endpoint | Access | Description |
-|--------|----------|--------|-------------|
-| GET | `/api/v1/jobs` | Public | List jobs with filters |
-| GET | `/api/v1/jobs/:id` | Public | Get single job |
-| POST | `/api/v1/jobs` | Company | Create job posting |
-| PATCH | `/api/v1/jobs/:id` | Company/Admin | Update job |
-| DELETE | `/api/v1/jobs/:id` | Company/Admin | Delete job |
-
-**Job Filters:**
 ```
 GET /api/v1/jobs?search=React&jobType=full-time&city=Bangalore&minSalary=50000&page=1&limit=10
 ```
 
-### Applications
-| Method | Endpoint | Access | Description |
-|--------|----------|--------|-------------|
-| POST | `/api/v1/applications/job/:id` | Candidate | Apply to job (PDF upload) |
-| GET | `/api/v1/applications/my` | Candidate | My applications |
-| GET | `/api/v1/applications/job/:jobId` | Company | Applications for job |
-| GET | `/api/v1/applications/company` | Company | All company applications |
-| PATCH | `/api/v1/applications/:id/status` | Company | Update status |
-| DELETE | `/api/v1/applications/:id/withdraw` | Candidate | Withdraw application |
+Status of the product, test evidence and known gaps: [`IMPLEMENTATION_AND_GATE_REPORT.md`](docs/product-completion/IMPLEMENTATION_AND_GATE_REPORT.md). Running the tests: [`TESTING.md`](docs/product-completion/TESTING.md).
 
 ---
 
@@ -273,9 +273,7 @@ docker compose logs -f api
 docker compose down
 ```
 
-**Services:**
-- `api` — Node.js application on port 5000
-- `redis` — Redis cache on port 6379
+**Services:** `frontend` (port 3000), `api` (port 5000), `ai-worker`, `ai-service`, `mongo`, `redis`. Only the first two can be reached from outside.
 
 ---
 
@@ -286,12 +284,9 @@ GitHub Actions pipeline runs on every push to `main`:
 ```
 Push to main
      ↓
-Run Tests
-  → Install dependencies
-  → Check syntax errors
-  → Verify all modules load
+Run API tests, linter, production audit
      ↓
-Deploy to Railway (only if tests pass)
+Deploy to Railway (only if these pass)
      ↓
 Live URL updated automatically
 ```
@@ -302,58 +297,14 @@ Live URL updated automatically
 
 ```
 job-board-api/
-├── src/
-│   ├── config/
-│   │   ├── db.js              # MongoDB connection
-│   │   ├── redis.js           # Redis connection
-│   │   └── cloudinary.js      # Cloudinary config
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── companyController.js
-│   │   ├── jobController.js
-│   │   └── applicationController.js
-│   ├── middleware/
-│   │   ├── auth.js            # JWT verification
-│   │   ├── authorize.js       # RBAC
-│   │   ├── cache.js           # Redis caching
-│   │   ├── errorHandler.js    # Global error handler
-│   │   ├── ratelimiter.js     # Rate limiting
-│   │   ├── upload.js          # Multer + Cloudinary
-│   │   └── validate.js        # Joi validation
-│   ├── models/
-│   │   ├── User.js
-│   │   ├── Company.js
-│   │   ├── Job.js
-│   │   └── Application.js
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── companyRoutes.js
-│   │   ├── jobRoutes.js
-│   │   └── applicationRoutes.js
-│   ├── utils/
-│   │   ├── AppError.js        # Custom error class
-│   │   ├── catchAsync.js      # Async wrapper
-│   │   ├── cronJobs.js        # Background jobs
-│   │   ├── email.js           # Email utility
-│   │   ├── jwt.js             # JWT utility
-│   │   ├── logger.js          # Winston logger
-│   │   └── response.js        # Response formatter
-│   ├── validators/
-│   │   ├── authValidator.js
-│   │   ├── companyValidator.js
-│   │   ├── jobValidator.js
-│   │   └── applicationValidator.js
-│   └── app.js                 # Express app setup
-├── logs/                      # Winston log files
-├── .github/
-│   └── workflows/
-│       └── deploy.yml         # CI/CD pipeline
-├── .env.example
-├── .dockerignore
-├── docker-compose.yml
-├── Dockerfile
-├── package.json
-└── server.js                  # Entry point
+├── server.js, worker.js   # API, and the AI worker as its own process
+├── src/                   # config, routes, validators, middleware, controllers,
+│                          # services, queues, models, utils
+├── frontend/              # React interface
+├── ai-service/            # FastAPI service: parsing, matching, search, evaluation
+├── scripts/               # create-admin, AI reindexing
+├── tests/                 # unit, integration (mocks), live, e2e (browser)
+└── docs/
 ```
 
 ---
@@ -362,7 +313,7 @@ job-board-api/
 
 - **Helmet** — Sets 14 secure HTTP headers automatically
 - **NoSQL Injection Protection** — Custom sanitizer strips `$` and `.` operators
-- **Rate Limiting** — 100 req/15min global, 10 req/15min on auth routes
+- **Rate Limiting** — in 15 minutes: 600 requests per account, 300 per address, 10 failed logins per address and 20 per account
 - **CORS** — Configured with allowed origins and methods
 - **bcrypt** — Password hashing with cost factor 12
 - **JWT** — Stateless authentication with expiry and rotation support
