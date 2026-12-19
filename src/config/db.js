@@ -1,24 +1,12 @@
 const mongoose = require('mongoose');
+const logger = require('../utils/logger');
 
-const connectDB = async () => {
-    try {
-        const conn = await mongoose.connect(process.env.MONGO_URI);
+mongoose.connection.on('disconnected', () => logger.warn('MongoDB disconnected'));
+mongoose.connection.on('reconnected', () => logger.info('MongoDB reconnected'));
+mongoose.connection.on('error', (err) => logger.error(`MongoDB error: ${err.message}`));
 
-        console.log(`Monghodb connected: ${conn.connection.host}`);
-
-        //handle connection events after initial connecttion
-        mongoose.connection.on('disconnected', () => {
-            console.warn('MongoDB disconnected');
-        });
-
-        mongoose.connection.on('reconnected', () => {
-            console.log("MongoDB reconnected");
-        });
-        } catch (error) {
-            console.error(`error connecting to mongodb: ${error.message}`);
-            console.error('Full error:', error);
-            process.exit(1);
-        }
+/** Throws when the database cannot be reached. The connection string is never logged. */
+module.exports = async () => {
+  await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 });
+  logger.info('MongoDB connected');
 };
-
-module.exports = connectDB;

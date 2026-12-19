@@ -1,8 +1,19 @@
 #Dependencies
 node_modules/
 
-#Environment variables
+#Environment variables and secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+#Database dumps
+*.dump
+*.bson
+*.rdb
 
 #Logs
 logs/
@@ -14,3 +25,10 @@ Thumbs.db
 
 #EDITOR
 .vscode/
+
+#Build and test output
+__pycache__/
+.pytest_cache/
+test-results/
+frontend/dist/
+*.tsbuildinfo

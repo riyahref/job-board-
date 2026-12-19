@@ -1,4 +1,5 @@
 const Joi = require('joi');
+const { webUrl } = require('../utils/rules');
 
 exports.createCompanySchema = Joi.object({
   name: Joi.string().min(2).max(100).trim().required()
@@ -29,15 +30,12 @@ exports.createCompanySchema = Joi.object({
     .valid('1-10', '11-50', '51-200', '201-500', '501-1000', '1000+')
     .optional(),
 
-  website: Joi.string().uri().optional()
-    .messages({
-      'string.uri': 'Please provide a valid URL',
-    }),
+  website: webUrl().allow(''),
 
   location: Joi.object({
-    city:    Joi.string().trim().optional(),
-    state:   Joi.string().trim().optional(),
-    country: Joi.string().trim().optional(),
+    city:    Joi.string().trim().max(100).allow(''),
+    state:   Joi.string().trim().max(100).allow(''),
+    country: Joi.string().trim().max(100).allow(''),
   }).optional(),
 });
 
@@ -51,11 +49,11 @@ exports.updateCompanySchema = Joi.object({
   ),
   size: Joi.string()
     .valid('1-10', '11-50', '51-200', '201-500', '501-1000', '1000+'),
-  website: Joi.string().uri(),
+  website: webUrl().allow(''),
   location: Joi.object({
-    city:    Joi.string().trim(),
-    state:   Joi.string().trim(),
-    country: Joi.string().trim(),
+    city:    Joi.string().trim().max(100).allow(''),
+    state:   Joi.string().trim().max(100).allow(''),
+    country: Joi.string().trim().max(100).allow(''),
   }),
 }).min(1).messages({
   'object.min': 'Please provide at least one field to update',

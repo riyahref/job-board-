@@ -5,3 +5,9 @@ logs
 .gitignore
 *.log
 npm-debug.log
+frontend
+ai-service
+docs
+tests
+coverage
+HireLens_*

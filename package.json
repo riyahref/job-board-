@@ -6,7 +6,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "jest --runInBand --roots tests --testPathIgnorePatterns=tests/e2e --testPathIgnorePatterns=tests/live",
+    "ai:reindex": "node scripts/reindex-ai.js",
+    "test:live": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --roots tests/live --testTimeout=30000"
   },
   "keywords": [
     "job-board",
@@ -21,7 +24,8 @@
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "cloudinary": "^1.41.3",
+    "bullmq": "^6.8.0",
+    "cloudinary": "^2.12.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
@@ -31,15 +35,16 @@
     "joi": "^18.2.3",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.7.1",
-    "morgan": "^1.11.0",
     "multer": "^2.2.0",
-    "multer-storage-cloudinary": "^4.0.0",
     "node-cron": "^4.4.1",
-    "nodemailer": "^9.0.1",
+    "nodemailer": "^10.6.8",
     "winston": "^3.19.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "eslint": "^10.5.0",
-    "nodemon": "^3.1.14"
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
   }
 }

@@ -1,5 +1,19 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const hide = require('./hide');
+
+const resumeSchema = new mongoose.Schema(
+  {
+    filename: { type: String, required: true, trim: true },
+    url: { type: String, required: true },
+    publicId: { type: String, select: false },
+    size: { type: Number },
+    isDefault: { type: Boolean, default: false },
+    uploadedAt: { type: Date, default: Date.now },
+  },
+  // The stored address does not expire. Browsers get a short-lived link from the download endpoints.
+  { toJSON: { transform: hide(['url', 'publicId']) } }
+);
 
 const userSchema = new mongoose.Schema(
   {
@@ -17,10 +31,8 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      match: [
-        /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
-        'Please provide a valid email',
-      ],
+      // The validators check the format fully. This must stay simple: nested repeats can hang the server.
+      match: [/^[^\s@]+@[^\s@]+$/, 'Please provide a valid email'],
     },
 
     password: {
@@ -53,6 +65,59 @@ const userSchema = new mongoose.Schema(
       type: String,
     },
 
+    headline: {
+      type: String,
+      maxlength: [120, 'Headline cannot exceed 120 characters'],
+      trim: true,
+    },
+
+    phone: {
+      type: String,
+      maxlength: [30, 'Phone cannot exceed 30 characters'],
+      trim: true,
+    },
+
+    location: {
+      city: { type: String, trim: true },
+      state: { type: String, trim: true },
+      country: { type: String, trim: true },
+    },
+
+    links: {
+      portfolio: { type: String, trim: true },
+      linkedin: { type: String, trim: true },
+      github: { type: String, trim: true },
+    },
+
+    education: [
+      {
+        institution: { type: String, trim: true, required: true },
+        degree: { type: String, trim: true, required: true },
+        field: { type: String, trim: true },
+        startYear: { type: Number },
+        endYear: { type: Number },
+      },
+    ],
+
+    experience: [
+      {
+        company: { type: String, trim: true, required: true },
+        title: { type: String, trim: true, required: true },
+        startDate: { type: Date },
+        endDate: { type: Date },
+        isCurrent: { type: Boolean, default: false },
+        description: { type: String, maxlength: 1000, trim: true },
+      },
+    ],
+
+    resumes: [resumeSchema],
+
+    // Opt-in: verified companies may find this candidate by skill.
+    talentDiscovery: {
+      isDiscoverable: { type: Boolean, default: false },
+      consentedAt: { type: Date, default: null },
+    },
+
     isActive: {
       type: Boolean,
       default: true,
@@ -60,6 +125,22 @@ const userSchema = new mongoose.Schema(
 
     passwordChangedAt: {
       type: Date,
+    },
+
+    isEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    // Only hashes of emailed tokens are stored.
+    emailVerificationToken: {
+      type: String,
+      select: false,
+    },
+
+    emailVerificationExpires: {
+      type: Date,
+      select: false,
     },
 
     passwordResetToken: {
@@ -74,16 +155,31 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: {
+      transform: hide([
+        'password', 'resumeUrl', 'passwordResetToken', 'passwordResetExpires',
+        'emailVerificationToken', 'emailVerificationExpires',
+      ]),
+    },
   }
 );
 
 // ─── Indexes ───────────────────────────────────────────────
 
 userSchema.index({ role: 1 });
+userSchema.index({ createdAt: -1 });
+userSchema.index({ passwordResetToken: 1 }, { sparse: true });
+userSchema.index({ emailVerificationToken: 1 }, { sparse: true });
+userSchema.index({ 'resumes.publicId': 1 }, { sparse: true });
+userSchema.index(
+  { 'talentDiscovery.isDiscoverable': 1 },
+  { partialFilterExpression: { 'talentDiscovery.isDiscoverable': true } }
+);
 
 // ─── Pre-Save Hook: Hash Password ─────────────────────────
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
+  if (!this.isNew) this.passwordChangedAt = new Date(); // Ends every existing session.
   this.password = await bcrypt.hash(this.password, 12);
 });
 

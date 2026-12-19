@@ -9,9 +9,11 @@ const {
   createCompanySchema,
   updateCompanySchema,
 } = require('../validators/companyValidator');
+const { plain } = require('../validators/listValidators');
+const { decision } = require('../validators/adminValidator');
 
 // ─── Public routes ─────────────────────────────────────────
-router.get('/',    companyController.getAllCompanies);
+router.get('/',    validate.query(plain), companyController.getAllCompanies);
 router.get('/:id', companyController.getCompany);
 
 // ─── Protected routes (must be logged in) ─────────────────
@@ -23,6 +25,12 @@ router.post('/',
   authorize('company'),           // only company role
   validate(createCompanySchema),  // validate input
   companyController.createCompany
+);
+
+router.patch('/:id/verify',
+  authorize('admin'),
+  validate(decision),
+  companyController.verifyCompany
 );
 
 router.patch('/:id',

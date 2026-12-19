@@ -1,302 +1,305 @@
 const Application = require('../models/Application');
-const Job         = require('../models/Job');
-const Company     = require('../models/Company');
-const catchAsync  = require('../utils/catchAsync');
-const AppError    = require('../utils/AppError');
-const { sendSuccess } = require('../utils/response');
-const {
-  sendApplicationConfirmation,
-  sendStatusUpdateEmail,
-} = require('../utils/email');
+const Job = require('../models/Job');
+const Company = require('../models/Company');
 const User = require('../models/User');
+const catchAsync = require('../utils/catchAsync');
+const AppError = require('../utils/AppError');
+const { sendSuccess } = require('../utils/response');
+const { findPage } = require('../utils/paging');
+const { sendApplicationConfirmation, sendStatusUpdateEmail } = require('../utils/email');
+const { createNotification } = require('../utils/notify');
+const { recordAudit } = require('../utils/audit');
+const upload = require('../middleware/upload');
+const { withdraw } = require('../services/applications');
+const { enqueueResume, inBackground } = require('../services/aiJobs');
 
-// ─── APPLY TO JOB ──────────────────────────────────────────
-exports.applyToJob = catchAsync(async (req, res, next) => {
-  const { id: jobId } = req.params;
-  const candidateId   = req.user.userId;
-
-  // 1. Check job exists and is active
-  const job = await Job.findById(jobId);
-  if (!job) {
-    return next(new AppError('Job not found.', 404));
-  }
-  if (job.status !== 'active') {
-    return next(new AppError('This job is no longer accepting applications.', 400));
-  }
-  if (job.applicationDeadline < new Date()) {
-    return next(new AppError('The application deadline for this job has passed.', 400));
-  }
-
-  // 2. Check for duplicate application
-  const existingApplication = await Application.findOne({
-    job: jobId,
-    candidate: candidateId,
-  });
-  if (existingApplication) {
-    return next(new AppError('You have already applied to this job.', 409));
-  }
-
-  // 3. Get company for this job (store on application)
-  const company = await Company.findById(job.company);
-  if (!company) {
-    return next(new AppError('Company not found.', 404));
-  }
-
-  // 4. Create application
-  const application = await Application.create({
-    job:         jobId,
-    candidate:   candidateId,
-    company:     job.company,
-    resumeUrl:   req.body.resumeUrl,
-    coverLetter: req.body.coverLetter,
-  });
-
-  // 5. Increment job's application counter
-  await Job.findByIdAndUpdate(jobId, {
-    $inc: { totalApplications: 1 },
-  });
-
-  // Send confirmation email (non-blocking)
-try {
-  const candidate = await User.findById(candidateId).select('name email');
-  await sendApplicationConfirmation({
-    candidateName:  candidate.name,
-    candidateEmail: candidate.email,
-    jobTitle:       job.title,
-    companyName:    company.name,
-  });
-} catch (emailError) {
-  // Email failure should NOT fail the API response
-  console.error('Email send failed:', emailError.message);
-}
-
-sendSuccess(res, { application }, 201);
-
-  sendSuccess(res, { application }, 201);
-});
+const isAdmin = (req) => req.user.role === 'admin';
 
 // ─── GET MY APPLICATIONS (candidate) ──────────────────────
-exports.getMyApplications = catchAsync(async (req, res, next) => {
-  const applications = await Application.find({
-    candidate: req.user.userId,
-  })
-    .populate('job', 'title jobType location salary status')
-    .populate('company', 'name logoUrl')
-    .sort('-createdAt');
-
-  sendSuccess(res, {
-    count: applications.length,
-    applications,
-  });
+exports.getMyApplications = catchAsync(async (req, res) => {
+  const { items, meta } = await findPage(Application, { candidate: req.user.userId }, req.query, (q) =>
+    q.populate('job', 'title jobType location salary status').populate('company', 'name logoUrl')
+  );
+  const applications = items.map((a) => ({ ...a.toJSON(), job: a.job?.toPublic ? a.job.toPublic() : a.job }));
+  sendSuccess(res, { count: items.length, applications }, 200, meta);
 });
 
 // ─── GET APPLICATIONS FOR A JOB (company) ─────────────────
 exports.getJobApplications = catchAsync(async (req, res, next) => {
-  const { jobId } = req.params;
-
-  // Verify the job belongs to this company
-  const job = await Job.findById(jobId);
+  const job = await Job.findById(req.params.jobId);
   if (!job) {
     return next(new AppError('Job not found.', 404));
   }
-
-  const isOwner = job.postedBy.toString() === req.user.userId;
-  const isAdmin = req.user.role === 'admin';
-
-  if (!isOwner && !isAdmin) {
-    return next(
-      new AppError('You can only view applications for your own jobs.', 403)
-    );
+  if (job.postedBy.toString() !== req.user.userId && !isAdmin(req)) {
+    return next(new AppError('You can only view applications for your own jobs.', 403));
   }
 
-  const applications = await Application.find({ job: jobId })
-    .populate('candidate', 'name email skills bio')
-    .sort('-createdAt');
-
-  sendSuccess(res, {
-    count: applications.length,
-    applications,
-  });
+  const { items, meta } = await findPage(Application, { job: job._id }, req.query, (q) =>
+    q.populate('candidate', 'name email skills bio')
+  );
+  sendSuccess(res, { count: items.length, applications: items }, 200, meta);
 });
 
 // ─── GET ALL APPLICATIONS FOR MY COMPANY ──────────────────
 exports.getCompanyApplications = catchAsync(async (req, res, next) => {
-  // Find company profile for this user
-  const company = await Company.findOne({ user: req.user.userId });
+  const company = req.company || (await Company.findOne({ user: req.user.userId, isDeleted: { $ne: true } }));
   if (!company) {
     return next(new AppError('Company profile not found.', 404));
   }
 
-  const { status, page = 1, limit = 10 } = req.query;
-
-  const filter = { company: company._id };
-  if (status) filter.status = status;
-
-  const pageNum  = Math.max(1, parseInt(page));
-  const limitNum = Math.min(50, parseInt(limit));
-  const skip     = (pageNum - 1) * limitNum;
-
-  const [applications, total] = await Promise.all([
-    Application.find(filter)
-      .populate('candidate', 'name email skills')
-      .populate('job', 'title jobType')
-      .sort('-createdAt')
-      .skip(skip)
-      .limit(limitNum),
-    Application.countDocuments(filter),
-  ]);
-
-  sendSuccess(res, { applications }, 200, {
-    total,
-    page:       pageNum,
-    limit:      limitNum,
-    totalPages: Math.ceil(total / limitNum),
-  });
+  const { status, jobId } = req.query;
+  const filter = { company: company._id, ...(status ? { status } : {}), ...(jobId ? { job: jobId } : {}) };
+  const { items, meta } = await findPage(Application, filter, req.query, (q) =>
+    q.populate('candidate', 'name email skills').populate('job', 'title jobType')
+  );
+  sendSuccess(res, { applications: items }, 200, meta);
 });
+
+/** The candidate, the company that received the application, or an administrator. */
+const mayRead = (req, application) =>
+  isAdmin(req) ||
+  (application.candidate?._id || application.candidate)?.toString() === req.user.userId ||
+  application.company?.user?.toString() === req.user.userId;
 
 // ─── GET SINGLE APPLICATION ────────────────────────────────
 exports.getApplication = catchAsync(async (req, res, next) => {
-  const application = await Application.findById(req.params.id)
-    .populate('job',       'title jobType location salary')
-    .populate('candidate', 'name email skills bio resumeUrl')
-    .populate('company',   'name logoUrl');
+  const query = Application.findById(req.params.id)
+    .populate('job', 'title jobType location salary')
+    .populate('candidate', 'name email phone headline location links skills bio education experience')
+    .populate('company', 'name logoUrl user');
 
+  if (req.user.role === 'company' || isAdmin(req)) {
+    query.select('+notes +companyNotes');
+  }
+
+  const application = await query;
   if (!application) {
     return next(new AppError('Application not found.', 404));
   }
-
-  const isCandidate = application.candidate._id.toString() === req.user.userId;
-  const isCompanyOwner = application.company.toString() === req.user.userId;
-  const isAdmin = req.user.role === 'admin';
-
-  if (!isCandidate && !isCompanyOwner && !isAdmin) {
+  if (!mayRead(req, application)) {
     return next(new AppError('You are not authorized to view this application.', 403));
   }
 
   sendSuccess(res, { application });
 });
 
-// ─── UPDATE APPLICATION STATUS (company only) ─────────────
-exports.updateApplicationStatus = catchAsync(async (req, res, next) => {
-  const application = await Application.findById(req.params.id)
-    .select('+companyNotes');
+// ─── GET APPLICATION RESUME (short-lived link) ────────────
+exports.getApplicationResume = catchAsync(async (req, res, next) => {
+  const application = await Application.findById(req.params.id).select('+resumePublicId').populate('company', 'user');
 
   if (!application) {
     return next(new AppError('Application not found.', 404));
   }
+  if (!mayRead(req, application)) {
+    return next(new AppError('You are not authorized to access this resume.', 403));
+  }
 
-  // Find the job to verify company ownership
+  const url = application.resumePublicId
+    ? upload.getSignedResumeUrl(application.resumePublicId)
+    : application.resumeUrl;
+
+  sendSuccess(res, { resumeUrl: url });
+});
+
+/** An application to one of the recruiter's own jobs, with that job. */
+async function findForRecruiter(req, fields, refusal) {
+  const application = await Application.findById(req.params.id).select(fields);
+  if (!application) throw new AppError('Application not found.', 404);
+
   const job = await Job.findById(application.job);
-  const isOwner = job.postedBy.toString() === req.user.userId;
-  const isAdmin = req.user.role === 'admin';
+  if (!job) throw new AppError('Associated job not found.', 404);
+  if (job.postedBy.toString() !== req.user.userId && !isAdmin(req)) throw new AppError(refusal, 403);
+  return { application, job };
+}
 
-  if (!isOwner && !isAdmin) {
-    return next(
-      new AppError('You can only update applications for your own job listings.', 403)
-    );
+// ─── ADD RECRUITER NOTE (company/admin only) ───────────────
+exports.addRecruiterNote = catchAsync(async (req, res) => {
+  const { application } = await findForRecruiter(
+    req, '+notes', 'You are not authorized to add notes to this application.'
+  );
+  application.notes.push({ author: req.user.userId, text: req.body.text });
+  await application.save();
+
+  sendSuccess(res, { notes: application.notes }, 201);
+});
+
+// ─── UPDATE APPLICATION STATUS (company only) ─────────────
+const NEXT_STATUS = {
+  pending: ['reviewed', 'shortlisted', 'interview_scheduled', 'accepted', 'rejected'],
+  reviewed: ['shortlisted', 'interview_scheduled', 'accepted', 'rejected'],
+  shortlisted: ['interview_scheduled', 'accepted', 'rejected'],
+  interview_scheduled: ['accepted', 'rejected'],
+  accepted: [],
+  rejected: [],
+  withdrawn: [],
+};
+
+exports.updateApplicationStatus = catchAsync(async (req, res, next) => {
+  const { application, job } = await findForRecruiter(
+    req, '+companyNotes', 'You can only update applications for your own job listings.'
+  );
+  const { status, companyNotes, note } = req.body;
+  const previous = application.status;
+
+  if (status === previous) {
+    // Saved twice, or only the notes changed: nothing new for the candidate.
+    if (companyNotes) {
+      application.companyNotes = companyNotes;
+      await application.save();
+    }
+    return sendSuccess(res, { application });
+  }
+  if (!(NEXT_STATUS[previous] || []).includes(status)) {
+    return next(new AppError(`Invalid status transition from ${previous} to ${status}.`, 400));
   }
 
-  application.status       = req.body.status;
-  application.companyNotes = req.body.companyNotes || application.companyNotes;
-  await application.save();  // triggers pre-save hook → sets statusUpdatedAt
+  // Only if nobody else changed it since it was read.
+  const updated = await Application.findOneAndUpdate(
+    { _id: application._id, status: previous },
+    {
+      $set: { status, statusUpdatedAt: new Date(), ...(companyNotes ? { companyNotes } : {}) },
+      $push: { statusHistory: { status, changedBy: req.user.userId, note: note || undefined } },
+    },
+    { returnDocument: 'after', runValidators: true }
+  ).select('+companyNotes');
+  if (!updated) {
+    return next(new AppError('This application was changed meanwhile. Please reload it.', 409));
+  }
 
-  // Send status update email (non-blocking)
-  try {
-    const candidate = await User.findById(application.candidate).select('name email');
-    const job       = await Job.findById(application.job).select('title');
-    const company   = await Company.findById(application.company).select('name');
-    await sendStatusUpdateEmail({
-      candidateName:  candidate.name,
-      candidateEmail: candidate.email,
-      jobTitle:       job.title,
-      companyName:    company.name,
-      newStatus:        application.status,
+  await createNotification({
+    user: updated.candidate,
+    type: 'application_status_changed',
+    title: 'Application Status Updated',
+    message: `Your application status for ${job.title} is now ${status.replace(/_/g, ' ')}.`,
+    metadata: { applicationId: updated._id, jobId: job._id, status },
+  });
+
+  await recordAudit({
+    actor: req.user.userId,
+    action: `application_status_${status}`,
+    targetType: 'application',
+    targetId: updated._id,
+  });
+
+  const [candidate, company] = await Promise.all([
+    User.findById(updated.candidate).select('name email'),
+    Company.findById(updated.company).select('name'),
+  ]);
+  if (candidate && company) {
+    sendStatusUpdateEmail({
+      candidateName: candidate.name, candidateEmail: candidate.email, jobTitle: job.title, companyName: company.name,
+      newStatus: status,
     });
-  } catch (emailError) {
-    // Email failure should NOT fail the API response
-    console.error('Email send failed:', emailError.message);
   }
 
-  sendSuccess(res, { application });
+  sendSuccess(res, { application: updated });
 });
 
 // ─── WITHDRAW APPLICATION (candidate only) ────────────────
 exports.withdrawApplication = catchAsync(async (req, res, next) => {
-  const application = await Application.findById(req.params.id);
+  const application = await Application.findById(req.params.id).select('+resumePublicId');
 
   if (!application) {
     return next(new AppError('Application not found.', 404));
   }
-
-  const isOwner = application.candidate.toString() === req.user.userId;
-  if (!isOwner) {
+  if (application.candidate.toString() !== req.user.userId) {
     return next(new AppError('You can only withdraw your own applications.', 403));
   }
-
   if (application.status === 'accepted') {
     return next(
       new AppError('You cannot withdraw an accepted application. Contact the company directly.', 400)
     );
   }
 
-  await Application.findByIdAndDelete(req.params.id);
-
-  // Decrement the job's application counter
-  await Job.findByIdAndUpdate(application.job, {
-    $inc: { totalApplications: -1 },
-  });
-
+  await withdraw(application);
   sendSuccess(res, null, 204);
 });
 
-exports.applyToJob = catchAsync(async(req, res, next) => {
-  const { id: jobId } = req.params;
+// ─── APPLY TO A JOB (candidate) ───────────────────────────
+exports.applyToJob = catchAsync(async (req, res, next) => {
+  const jobId = req.params.id;
   const candidateId = req.user.userId;
+  const { resumeId, coverLetter } = req.body;
 
-  //1. check file was actually uploaded
-  if(!req.file) {
-    return next(new AppError('please upload your resume as a PDF', 400));
+  if (!req.file && !resumeId) {
+    return next(new AppError('please upload your resume as a PDF or select a saved resume', 400));
+  }
+  if (req.file && !upload.validatePdfMagicBytes(req.file.buffer)) {
+    return next(new AppError('Invalid PDF file content.', 400));
   }
 
-  //2. check if job exists and is ActiveXObject
   const job = await Job.findById(jobId);
-  if(!job){
+  if (!job || job.status === 'draft') {
     return next(new AppError('Job not found.', 404));
   }
-  if(job.status !== 'active') {
+  if (job.status !== 'active') {
     return next(new AppError('This job is no longer accepting applications', 400));
   }
-  if(job.applicationDeadline < new Date()) {
+  if (job.applicationDeadline < new Date()) {
     return next(new AppError('The application deadline for this job has passed', 400));
   }
 
-  //3. check for duplicate applications
-  const existingApplication = await Application.findOne({
-    job: jobId,
-    candidate: candidateId,
-  });
-  if(existingApplication) {
-    return next(new AppError('you have already applied to this job', 409));
+  const alreadyApplied = new AppError('you have already applied to this job', 409);
+  if (await Application.findOne({ job: jobId, candidate: candidateId })) {
+    return next(alreadyApplied);
   }
-  
-  //4. get company for this job
+
   const company = await Company.findById(job.company);
-  if(!company){
+  if (!company || company.isDeleted) {
     return next(new AppError('Company not found.', 404));
   }
 
-  //5. create application - resumeURL
-  const application = await Application.create({
-    job: jobId,
-    candidate: candidateId,
-    company: job.company,
-    resumeUrl: req.file.path,
-    coverLetter: req.body.coverLetter,
-  });
+  const candidate = await User.findById(candidateId).select('+resumes.publicId');
+  let stored;
+  if (req.file) {
+    stored = await upload.uploadResumeToPrivateStorage(req.file.buffer);
+  } else {
+    stored = candidate?.resumes?.id(resumeId);
+    if (!stored) {
+      return next(new AppError('Selected resume not found.', 404));
+    }
+  }
 
-  // 6. Increment job's application counter
-  await Job.findByIdAndUpdate(jobId, {
-    $inc: { totalApplications: 1},
+  let application;
+  try {
+    application = await Application.create({
+      job: jobId,
+      candidate: candidateId,
+      company: job.company,
+      resumeUrl: stored.url,
+      resumePublicId: stored.publicId,
+      coverLetter,
+      statusHistory: [{ status: 'pending', changedBy: candidateId, note: 'Application submitted' }],
+    });
+  } catch (err) {
+    if (req.file) await upload.deleteResumeFromStorage(stored.publicId);
+    throw err.code === 11000 ? alreadyApplied : err; // Submitted twice at the same moment.
+  }
+  await Job.findByIdAndUpdate(jobId, { $inc: { totalApplications: 1 } });
+
+  // Lets the employer search and evaluate the submitted resume. Applying never waits for it.
+  inBackground('application analysis', () =>
+    enqueueResume({ userId: candidateId, resumeId: application._id, source: 'application' })
+  );
+
+  await createNotification({
+    user: candidateId,
+    type: 'application_submitted',
+    title: 'Application Submitted',
+    message: `Your application for ${job.title} at ${company.name} has been submitted.`,
+    metadata: { applicationId: application._id, jobId: job._id },
+    dedupeKey: `app_submitted:${application._id}`,
+  });
+  await createNotification({
+    user: company.user,
+    type: 'recruiter_activity',
+    title: 'New Application Received',
+    message: `A new candidate applied for ${job.title}.`,
+    metadata: { applicationId: application._id, jobId: job._id },
+    dedupeKey: `app_received:${application._id}`,
+  });
+  sendApplicationConfirmation({
+    candidateName: candidate.name, candidateEmail: candidate.email, jobTitle: job.title, companyName: company.name,
   });
 
   sendSuccess(res, { application }, 201);

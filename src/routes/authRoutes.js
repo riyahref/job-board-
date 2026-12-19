@@ -1,18 +1,25 @@
-const express  = require('express');
-const router   = express.Router();
+const express = require('express');
+const router = express.Router();
 
-const authController = require('../controllers/authController');
-const validate  = require('../middleware/validate');
-const { protect }    = require('../middleware/auth');
-const { registerSchema, loginSchema } = require('../validators/authValidators');
-const { authLimiter } = require('../middleware/rateLimiter');
+const auth = require('../controllers/authController');
+const validate = require('../middleware/validate');
+const { protect } = require('../middleware/auth');
+const authorize = require('../middleware/authorize');
+const { authLimiter, loginLimiter } = require('../middleware/rateLimiter');
+const schemas = require('../validators/authValidators');
 
 // Public routes
-router.post('/register', authLimiter, validate(registerSchema), authController.register);
-router.post('/login',    authLimiter, validate(loginSchema),    authController.login);
-router.post('/logout',   authController.logout);
+router.post('/register', authLimiter, validate(schemas.registerSchema), auth.register);
+router.post('/login', loginLimiter, validate(schemas.loginSchema), auth.login);
+router.post('/logout', auth.logout);
+router.post('/forgot-password', authLimiter, validate(schemas.forgotPasswordSchema), auth.forgotPassword);
+router.post('/reset-password', authLimiter, validate(schemas.resetPasswordSchema), auth.resetPassword);
+router.post('/verify-email', authLimiter, validate(schemas.verifyEmailSchema), auth.verifyEmail);
 
 // Protected routes (must be logged in)
-router.get('/me', protect, authController.getMe);
+router.get('/me', protect, auth.getMe);
+router.patch('/password', protect, validate(schemas.changePasswordSchema), auth.changePassword);
+router.post('/resend-verification', protect, authLimiter, auth.resendVerification);
+router.delete('/account', protect, authorize('candidate'), validate(schemas.deleteAccountSchema), auth.deleteAccount);
 
 module.exports = router;

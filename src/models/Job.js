@@ -101,8 +101,19 @@ const jobSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ['active', 'closed', 'draft'],
+      enum: ['active', 'paused', 'closed', 'draft'],
       default: 'active',
+    },
+
+    isModerated: {
+      type: Boolean,
+      default: false,
+    },
+
+    moderationReason: {
+      type: String,
+      maxlength: 500,
+      trim: true,
     },
 
     totalApplications: {
@@ -118,8 +129,10 @@ const jobSchema = new mongoose.Schema(
 );
 
 // ─── Indexes ───────────────────────────────────────────────
-jobSchema.index({ company: 1 });
-jobSchema.index({ status: 1 });
+jobSchema.index({ status: 1, createdAt: -1 });
+jobSchema.index({ status: 1, applicationDeadline: 1 });
+jobSchema.index({ company: 1, createdAt: -1 });
+jobSchema.index({ postedBy: 1, createdAt: -1 });
 jobSchema.index({ jobType: 1 });
 jobSchema.index({ experienceLevel: 1 });
 jobSchema.index({ 'location.city': 1 });
@@ -136,6 +149,15 @@ jobSchema.virtual('daysRemaining').get(function () {
   const diff = this.applicationDeadline - new Date();
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
 });
+
+/** What anyone may see: no moderation details, and no salary the employer chose to hide. */
+jobSchema.methods.toPublic = function () {
+  const job = this.toJSON();
+  delete job.isModerated;
+  delete job.moderationReason;
+  if (job.salary?.isVisible === false) delete job.salary;
+  return job;
+};
 
 const Job = mongoose.model('Job', jobSchema);
 

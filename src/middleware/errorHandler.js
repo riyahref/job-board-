@@ -6,7 +6,7 @@ const handleCastError = (err) =>
   new AppError(`Invalid ${err.path}: ${err.value}`, 400);
 
 const handleDuplicateKey = (err) => {
-  const field = Object.keys(err.keyValue)[0];
+  const field = Object.keys(err.keyValue || { value: 1 })[0];
   return new AppError(`${field} already exists. Please use a different value.`, 409);
 };
 
@@ -21,6 +21,11 @@ const handleJWTError = () =>
 const handleJWTExpired = () =>
   new AppError('Your token has expired. Please log in again.', 401);
 
+const handleUploadError = (err) =>
+  err.code === 'LIMIT_FILE_SIZE'
+    ? new AppError('The file is too large. The limit is 5 MB.', 413)
+    : new AppError('The upload could not be read. Send one PDF in the "resume" field.', 400);
+
 module.exports = (err, req, res, next) => {
   err.statusCode = err.statusCode || 500;
 
@@ -31,17 +36,22 @@ module.exports = (err, req, res, next) => {
   if (err.name === 'ValidationError') error = handleValidationError(err);
   if (err.name === 'JsonWebTokenError') error = handleJWTError();
   if (err.name === 'TokenExpiredError') error = handleJWTExpired();
+  if (err.name === 'MulterError') error = handleUploadError(err);
+  // Express body errors (bad JSON, too large). Their own message can quote the request.
+  if (err.type && err.status >= 400 && err.status < 500) {
+    error = new AppError(err.status === 413 ? 'The request is too large.' : 'The request could not be read.', err.status);
+  }
 
   if (error.isOperational) {
     logger.warn(`Operational error: ${error.message}`, {
       statusCode: error.statusCode,
-      path:       req.originalUrl,
+      path:       req.originalUrl.split('?')[0],
       method:     req.method,
     });
   } else {
     logger.error(`Unhandled error: ${err.message}`, {
       stack:  err.stack,
-      path:   req.originalUrl,
+      path:   req.originalUrl.split('?')[0],
       method: req.method,
     });
   }

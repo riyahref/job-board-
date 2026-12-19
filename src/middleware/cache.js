@@ -1,8 +1,10 @@
 const redis = require('../config/redis');
+const logger = require('../utils/logger');
 
 //cache middleware 
 const cache = (ttlSeconds = 60) => async (req, res, next) => {
-    if (!redis) return next();
+    // While reconnecting, commands would wait in a queue instead of failing.
+    if (!redis || redis.status !== 'ready') return next();
 
     const key = `cache:${req.originalUrl}`;
 
@@ -10,17 +12,14 @@ const cache = (ttlSeconds = 60) => async (req, res, next) => {
         const cached = await redis.get(key);
 
         if (cached) {
-            console.log(`Cache HIT: ${key}`);
             return res.status(200).json(JSON.parse(cached));
         }
-
-        console.log(`Cache MISS: ${key}`);
 
         const originalJson = res.json.bind(res);
         res.json = (body) => {
             if (res.statusCode === 200) {
                 redis.setex(key, ttlSeconds, JSON.stringify(body))
-                  .catch(err => console.error('error setting cache: ', err.message));
+                  .catch(err => logger.warn(`Cache write failed: ${err.message}`));
             }
             return originalJson(body);
         };
@@ -29,25 +28,30 @@ const cache = (ttlSeconds = 60) => async (req, res, next) => {
 
     }
     catch(err) {
-        console.error('Cache middleware error: ', err.message);
+        logger.warn(`Cache read failed: ${err.message}`);
         next();
     }
 };
 
-// cache invalidation
+// cache invalidation using non-blocking SCAN
 const invalidateCache = async (patterns) => {
-  if (!redis) return;
+  if (!redis || redis.status !== 'ready') return;
 
   try {
     for (const pattern of patterns) {
-      const keys = await redis.keys(pattern);
-      if (keys.length > 0) {
-        await redis.del(...keys);
-        console.log(`Cache invalidated: ${pattern} (${keys.length} keys)`);
+      const stream = redis.scanStream({ match: pattern, count: 100 });
+      const keysToDelete = [];
+      for await (const keys of stream) {
+        if (keys.length > 0) {
+          keysToDelete.push(...keys);
+        }
+      }
+      if (keysToDelete.length > 0) {
+        await redis.del(...keysToDelete);
       }
     }
   } catch (err) {
-    console.error('Cache invalidation error:', err.message);
+    logger.warn(`Cache invalidation failed: ${err.message}`);
   }
 };
 

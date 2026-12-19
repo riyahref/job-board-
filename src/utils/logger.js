@@ -1,54 +1,33 @@
+const path = require('path');
 const winston = require('winston');
-const path    = require('path');
+const { currentRequestId } = require('./requestContext');
 
-// Log format for files (JSON — machine readable)
-const fileFormat = winston.format.combine(
-  winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-  winston.format.errors({ stack: true }),
-  winston.format.json()
-);
+const { combine, timestamp, errors, json, colorize, printf } = winston.format;
+const production = process.env.NODE_ENV === 'production';
 
-// Log format for console (colorized — human readable)
-const consoleFormat = winston.format.combine(
-  winston.format.colorize(),
-  winston.format.timestamp({ format: 'HH:mm:ss' }),
-  winston.format.printf(({ timestamp, level, message, ...meta }) => {
-    const extras = Object.keys(meta).length ? JSON.stringify(meta) : '';
-    return `[${timestamp}] ${level}: ${message} ${extras}`;
-  })
-);
-
-const logger = winston.createLogger({
-  level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
-  
-
-  transports: [
-    // Console — always on
-    new winston.transports.Console({
-      format: consoleFormat,
-    }),
-
-    // Error log file — only errors
-    new winston.transports.File({
-      filename: path.join('logs', 'error.log'),
-      level:    'error',
-      format:   fileFormat,
-    }),
-
-    // Combined log file — everything
-    new winston.transports.File({
-      filename: path.join('logs', 'combined.log'),
-      format:   fileFormat,
-    }),
-  ],
-
-  // Handle uncaught exceptions
-  exceptionHandlers: [
-    new winston.transports.File({
-      filename: path.join('logs', 'exceptions.log'),
-      format:   fileFormat,
-    }),
-  ],
+const withRequestId = winston.format((info) => {
+  const requestId = currentRequestId();
+  return requestId ? { ...info, requestId } : info;
 });
+const machine = combine(withRequestId(), timestamp(), errors({ stack: true }), json());
+const human = combine(
+  withRequestId(),
+  colorize(),
+  timestamp({ format: 'HH:mm:ss' }),
+  printf(({ timestamp: time, level, message, ...meta }) =>
+    `[${time}] ${level}: ${message} ${Object.keys(meta).length ? JSON.stringify(meta) : ''}`)
+);
+const file = (name, options) =>
+  new winston.transports.File({
+    filename: path.join('logs', name), format: machine, maxsize: 10 * 1024 * 1024, maxFiles: 5, tailable: true, ...options,
+  });
 
-module.exports = logger;
+module.exports = winston.createLogger({
+  level: process.env.LOG_LEVEL || (production ? 'info' : 'debug'),
+  transports: [
+    new winston.transports.Console({ format: production ? machine : human }),
+    file('error.log', { level: 'error' }),
+    file('combined.log'),
+  ],
+  exceptionHandlers: [new winston.transports.Console({ format: machine }), file('exceptions.log')],
+});

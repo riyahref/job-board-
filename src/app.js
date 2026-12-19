@@ -1,10 +1,29 @@
 const express = require('express');
 const helmet  = require('helmet');
 const cors    = require('cors');
-const morgan  = require('morgan');
 const logger = require('./utils/logger');
+const { requestContext } = require('./utils/requestContext');
 
 const app = express();
+app.set('trust proxy', 1);
+
+app.use(requestContext);
+
+// One line per request. The query is left out because it can hold what someone searched for.
+app.use((req, res, next) => {
+  const started = process.hrtime.bigint();
+  res.on('finish', () => {
+    if (req.path === '/health') return;
+    logger.info('request', {
+      method: req.method,
+      path: req.originalUrl.split('?')[0],
+      status: res.statusCode,
+      ms: Math.round(Number(process.hrtime.bigint() - started) / 1e6),
+      userId: req.user?.userId,
+    });
+  });
+  next();
+});
 
 // ─── Security Headers ──────────────────────────────────────
 app.use(helmet());
@@ -13,14 +32,17 @@ app.use(helmet());
 app.use(cors({
   origin: process.env.CLIENT_URL || '*',
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
+  exposedHeaders: ['X-Request-Id', 'RateLimit-Remaining', 'RateLimit-Reset'],
 }));
 
 // ─── Body Parsing (MUST come before sanitizer) ────────────
-app.use(express.json({ limit: '10kb' }));
+// A complete profile or job description in a non-Latin script is well over 10 KB.
+app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 
 // ─── NoSQL Injection Protection (AFTER body parser) ───────
+// Query strings cannot hold objects here (Express 5 does not parse "a[$ne]=1"), and lists validate them.
 app.use((req, res, next) => {
   const sanitize = (obj) => {
     if (obj && typeof obj === 'object') {
@@ -34,28 +56,38 @@ app.use((req, res, next) => {
     }
   };
   sanitize(req.body);
-  sanitize(req.params);
-  sanitize(req.query);
   next();
 });
 
-// ─── Request Logging (development only) ───────────────────
+const mongoose = require('mongoose');
+const redis = require('./config/redis');
 
+// ─── Health & Readiness Checks ─────────────────────────────
+const healthPayload = () => ({
+  success: true,
+  message: 'Job Board API is running',
+  environment: process.env.NODE_ENV,
+  timestamp: new Date().toISOString(),
+});
 
-// Morgan logs HTTP requests through Winston
-app.use(morgan('combined', {
-  stream: {
-    write: (message) => logger.info(message.trim()),
-  },
-  skip: (req) => req.url === '/health',  // skip health checks
-}));
-// ─── Health Check ──────────────────────────────────────────
 app.get('/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Job Board API is running',
-    environment: process.env.NODE_ENV,
-    timestamp: new Date().toISOString(),
+  res.status(200).json(healthPayload());
+});
+
+app.get('/api/health', (req, res) => {
+  res.status(200).json(healthPayload());
+});
+
+app.get('/api/readyz', (req, res) => {
+  const mongoReady = mongoose.connection.readyState === 1;
+  const redisReady = Boolean(redis && redis.status === 'ready');
+  const ready = mongoReady && redisReady;
+  res.status(ready ? 200 : 503).json({
+    success: ready,
+    dependencies: {
+      mongodb: mongoReady ? 'ready' : 'not_ready',
+      redis: redisReady ? 'ready' : 'not_ready',
+    },
   });
 });
 
@@ -75,6 +107,24 @@ app.use('/api/v1/jobs', jobRoutes);
 
 const applicationRoutes = require('./routes/applicationRoutes');
 app.use('/api/v1/applications', applicationRoutes);
+
+const candidateRoutes = require('./routes/candidateRoutes');
+app.use('/api/v1/candidates', candidateRoutes);
+
+const interviewRoutes = require('./routes/interviewRoutes');
+app.use('/api/v1/interviews', interviewRoutes);
+
+const notificationRoutes = require('./routes/notificationRoutes');
+app.use('/api/v1/notifications', notificationRoutes);
+
+const adminRoutes = require('./routes/adminRoutes');
+app.use('/api/v1/admin', adminRoutes);
+
+const aiRoutes = require('./routes/aiRoutes');
+app.use('/api/v1/ai', aiRoutes);
+
+const talentRoutes = require('./routes/talentRoutes');
+app.use('/api/v1/talent', talentRoutes);
 
 // ─── 404 Handler ──────────────────────────────────────────
 app.use((req, res) => {

@@ -53,10 +53,8 @@ const companySchema = new mongoose.Schema(
 
     website: {
       type: String,
-      match: [
-        /^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_+.~#?&//=]*)$/,
-        'Please provide a valid URL (must start with http:// or https://)',
-      ],
+      // The validators check the address fully.
+      match: [/^https?:\/\//, 'Please provide a valid URL (must start with http:// or https://)'],
     },
 
     location: {
@@ -79,6 +77,32 @@ const companySchema = new mongoose.Schema(
       default: false,
       // only admin can set this to true
     },
+
+    verificationStatus: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected'],
+      default: 'pending',
+    },
+
+    verificationReason: {
+      type: String,
+      maxlength: 500,
+      trim: true,
+    },
+
+    verifiedAt: {
+      type: Date,
+    },
+
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
+
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -91,6 +115,7 @@ const companySchema = new mongoose.Schema(
 
 companySchema.index({ industry: 1 });
 companySchema.index({ isVerified: 1 });
+companySchema.index({ createdAt: -1 });
 companySchema.index({ name: 'text' });  // enables text search
 
 // ─── Virtual: full location string ────────────────────────

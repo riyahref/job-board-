@@ -2,6 +2,8 @@ const { verifyToken } = require('../utils/jwt');
 const User            = require('../models/User');
 const AppError        = require('../utils/AppError');
 const catchAsync      = require('../utils/catchAsync');
+const redis           = require('../config/redis');
+const logger          = require('../utils/logger');
 
 exports.protect = catchAsync(async (req, res, next) => {
   // 1. Get token from Authorization header
@@ -19,13 +21,37 @@ exports.protect = catchAsync(async (req, res, next) => {
 
   // 2. Verify token (throws if invalid or expired)
   const decoded = verifyToken(token);
-  // decoded = { userId: '...', role: '...', iat: ..., exp: ... }
+  // decoded = { userId: '...', role: '...', jti: '...', iat: ..., exp: ... }
+
+  // 2b. Require jti and fail closed if Redis revocation check cannot be performed
+  if (!decoded.jti || typeof decoded.jti !== 'string') {
+    return next(new AppError('Invalid token. Please log in again.', 401));
+  }
+
+  if (!redis || redis.status !== 'ready') {
+    logger.error('Redis unavailable during JWT revocation check; failing closed.');
+    return next(new AppError('Authentication service temporarily unavailable.', 503));
+  }
+
+  try {
+    const isRevoked = await redis.get(`revoked:jti:${decoded.jti}`);
+    if (isRevoked) {
+      return next(new AppError('Token has been revoked. Please log in again.', 401));
+    }
+  } catch (err) {
+    logger.error(`Redis revocation check failed: ${err.message}`);
+    return next(new AppError('Authentication service temporarily unavailable.', 503));
+  }
 
   // 3. Check if user still exists
   // (token valid but user was deleted after token was issued)
   const currentUser = await User.findById(decoded.userId);
   if (!currentUser) {
     return next(new AppError('The user belonging to this token no longer exists.', 401));
+  }
+
+  if (!currentUser.isActive) {
+    return next(new AppError('Your account has been deactivated. Contact support.', 401));
   }
 
   // 4. Check if user changed password after token was issued

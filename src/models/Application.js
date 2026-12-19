@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const hide = require('./hide');
 
 const applicationSchema = new mongoose.Schema(
   {
@@ -26,6 +27,11 @@ const applicationSchema = new mongoose.Schema(
       required: [true, 'Resume URL is required'],
     },
 
+    resumePublicId: {
+      type: String,
+      select: false,
+    },
+
     coverLetter: {
       type: String,
       maxlength: [1000, 'Cover letter cannot exceed 1000 characters'],
@@ -34,17 +40,45 @@ const applicationSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: {
-        values: ['pending', 'reviewed', 'accepted', 'rejected'],
+        values: [
+          'pending',
+          'reviewed',
+          'shortlisted',
+          'interview_scheduled',
+          'accepted',
+          'rejected',
+          'withdrawn',
+        ],
         message: 'Invalid status value',
       },
       default: 'pending',
     },
+
+    statusHistory: [
+      {
+        status: { type: String, required: true },
+        changedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        note: { type: String, maxlength: 500, trim: true },
+        changedAt: { type: Date, default: Date.now },
+      },
+    ],
 
     // Company's internal notes (hidden from candidate)
     companyNotes: {
       type: String,
       maxlength: [500, 'Notes cannot exceed 500 characters'],
       select: false,   // candidates never see this
+    },
+
+    notes: {
+      type: [
+        {
+          author: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+          text: { type: String, required: true, maxlength: 1000, trim: true },
+          createdAt: { type: Date, default: Date.now },
+        },
+      ],
+      select: false,
     },
 
     // When company changed the status
@@ -54,7 +88,8 @@ const applicationSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true },
+    // The stored address does not expire. GET /applications/:id/resume returns a short-lived link.
+    toJSON: { virtuals: true, transform: hide(['resumeUrl', 'resumePublicId']) },
     toObject: { virtuals: true },
   }
 );
@@ -67,9 +102,11 @@ applicationSchema.index(
 );
 
 // ─── Other Indexes ─────────────────────────────────────────
-applicationSchema.index({ candidate: 1 });
-applicationSchema.index({ company: 1 });
-applicationSchema.index({ status: 1 });
+applicationSchema.index({ candidate: 1, createdAt: -1 });
+applicationSchema.index({ company: 1, createdAt: -1 });
+applicationSchema.index({ company: 1, status: 1, createdAt: -1 });
+applicationSchema.index({ job: 1, createdAt: -1 });
+applicationSchema.index({ resumePublicId: 1 }, { sparse: true });
 
 // ─── Pre-save: track when status changes ──────────────────
 applicationSchema.pre('save', async function () {
