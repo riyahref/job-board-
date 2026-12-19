@@ -1,0 +1,35 @@
+{
+  "description": "Synthetic. Written after the first-run fixes and not used to tune anything. If you tune against it, write a new one.",
+  "normalization": [
+    ["Vuejs 3", "vue"], ["Nest.js", "nestjs"], ["Type Script", "typescript"], ["GCP", "gcp"], ["Mongoose", "mongodb"], ["Express framework", "express"],
+    ["Elastic Search", "elasticsearch"], ["C# developer", "csharp"], ["Advanced Excel", "excel"], ["Kubernetes (EKS)", "kubernetes"], ["Object oriented programming", "oop"],
+    ["Apache Kafka", "kafka"], ["Terraform Cloud", "terraform"], ["MariaDB", "mariadb"], ["Jetpack Compose", "android"], ["Data modelling", "database-design"],
+    ["Perl", "custom:perl"], ["Unity 3D", "custom:unity-3d"], ["Power BI dashboards", "power-bi"], ["Pytorch Lightning", "pytorch"]
+  ],
+  "must_differ": [["Next.js", "NestJS"], ["Vue", "Vite"], ["Scala", "Java"], ["Swift", "iOS"], ["Kafka", "RabbitMQ"], ["GraphQL", "SQL"]],
+  "extraction": [
+    {"text": "Maintained a Laravel storefront with MySQL and Nginx.", "expected": ["laravel", "mysql", "nginx"]},
+    {"text": "Set a new standard of service; the team will go far.", "expected": []},
+    {"text": "Ported a Flask app to Go, cutting memory by half.", "expected": ["flask", "go"]},
+    {"text": "Angular developers on my team relied on my GraphQL gateway.", "expected": ["angular", "graphql"]},
+    {"text": "I have not used Azure, only AWS.", "expected": ["aws"]},
+    {"text": "Wrote Perl scripts for log rotation on Debian.", "expected": ["oov:perl", "linux"]},
+    {"text": "Deployed with Helm to a GKE cluster.", "expected": ["helm", "kubernetes"]},
+    {"text": "Presented quarterly results to the board.", "expected": []},
+    {"text": "Java, Scala, Spark, Hadoop", "skill_list": true, "expected": ["java", "scala", "spark", "hadoop"]},
+    {"text": "Tuned XGBoost models and tracked them in MLflow.", "expected": ["xgboost", "oov:mlflow"]},
+    {"text": "Replaced polling with WebSockets in a React dashboard.", "expected": ["websockets", "react"]},
+    {"text": "Cut cloud spend by rightsizing EC2 instances.", "expected": ["aws"]},
+    {"text": "Dart and Flutter app with Firebase auth.", "expected": ["dart", "flutter", "firebase"]},
+    {"text": "Ran a ruby-themed jewellery shop.", "expected": []}
+  ],
+  "queries": [
+    {"query": "Golang engineers with Kubernetes experience", "relevant": {"c03": 3, "c07": 1, "c14": 1, "c15": 1}},
+    {"query": "natural language processing with Python", "relevant": {"c06": 3, "c14": 1, "c01": 1, "c12": 1, "c05": 1}},
+    {"query": "candidates who know TypeScript and PostgreSQL", "relevant": {"c13": 3, "c02": 1, "c01": 1}},
+    {"query": "embedded C++ engineer", "relevant": {"c16": 3}},
+    {"query": "CI/CD and cloud infrastructure", "relevant": {"c07": 3, "c13": 2, "c08": 1, "c12": 1, "c14": 1}},
+    {"query": "students with MongoDB projects", "relevant": {"c04": 3}},
+    {"query": "bank software developer", "relevant": {"c08": 3}}
+  ]
+}

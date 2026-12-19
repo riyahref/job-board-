@@ -1,0 +1,15 @@
+{
+  "version": "2026.12.1",
+  "notice": "Role profiles are HireLens-authored templates, not statistics about the job market.",
+  "roles": [
+    {"id": "backend-developer", "title": "Backend Developer", "required": ["api-development", "sql", "git", ["nodejs", "python", "java", "go", "csharp"]], "preferred": ["docker", "message-queues", "distributed-systems", "system-design", "unit-testing", "caching", "authentication"]},
+    {"id": "frontend-developer", "title": "Frontend Developer", "required": ["javascript", "html", "css", "git", ["react", "vue", "angular", "svelte"]], "preferred": ["typescript", "accessibility", "responsive-design", "unit-testing", "webpack"]},
+    {"id": "full-stack-developer", "title": "Full-Stack Developer", "required": ["javascript", "api-development", "git", ["react", "vue", "angular"], ["sql", "nosql"]], "preferred": ["typescript", "docker", "ci-cd", "unit-testing", "authentication"]},
+    {"id": "devops-engineer", "title": "DevOps Engineer", "required": ["linux", "docker", "ci-cd", ["aws", "gcp", "azure"]], "preferred": ["kubernetes", "infrastructure-as-code", "monitoring", "bash", "python"]},
+    {"id": "data-engineer", "title": "Data Engineer", "required": ["python", "sql", "data-pipelines"], "preferred": ["spark", "airflow", "kafka", "data-warehousing", ["aws", "gcp", "azure"]]},
+    {"id": "data-analyst", "title": "Data Analyst", "required": ["sql", "data-analysis", "data-visualization"], "preferred": ["excel", "python", "statistics", "communication"]},
+    {"id": "machine-learning-engineer", "title": "Machine Learning Engineer", "required": ["python", "machine-learning", ["pytorch", "tensorflow", "scikit-learn"]], "preferred": ["deep-learning", "docker", "data-pipelines", "sql", "system-design"]},
+    {"id": "mobile-developer", "title": "Mobile Developer", "required": ["mobile-development", "git", ["android", "ios", "react-native", "flutter"]], "preferred": ["rest-api", "unit-testing", "firebase", "ci-cd"]},
+    {"id": "qa-automation-engineer", "title": "QA Automation Engineer", "required": ["test-automation", "unit-testing", ["selenium", "playwright", "cypress"]], "preferred": ["ci-cd", "api-development", "git", "agile"]}
+  ]
+}

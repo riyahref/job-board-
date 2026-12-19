@@ -1,0 +1,63 @@
+{
+  "description": "Synthetic candidates, jobs and graded relevance labels, hand-written by the HireLens developers. 3 = strong fit, 2 = good, 1 = partial, absent = not relevant. Labels were assigned from the resume text before the ranker was run.",
+  "candidates": {
+    "c01": "Asha Rao\nBackend Engineer\n\nEXPERIENCE\nSenior Backend Engineer, Orbit Pay\nMar 2021 - Present\n- Built FastAPI services handling 4k requests per second\n- Moved order events onto Kafka and split the monolith into microservices\n- PostgreSQL schema design and query tuning\nBackend Engineer, Litmus\nJun 2018 - Feb 2021\n- Django REST APIs, Celery workers, Redis\n\nSKILLS\nPython, FastAPI, Django, Kafka, PostgreSQL, Redis, Docker\n\nEDUCATION\nB.Tech Computer Science, 2018",
+    "c02": "Ben Okafor\n\nSummary\nFrontend developer focused on accessible interfaces.\n\nWork Experience\nFrontend Developer | Brightside\n01/2020 - 12/2023\n• Built a design system in React and TypeScript\n• Raised WCAG compliance across 40 screens\n\nTechnical Skills\nReact.js, TypeScript, HTML5, CSS3, Redux, Figma, Jest",
+    "c03": "Chen Li\n\nEXPERIENCE\nSoftware Engineer, Haul\n2019 - 2023\n- Wrote Go services and gRPC contracts for a fleet platform\n- Ran RabbitMQ and Cassandra clusters across three regions\n- Deployed on Kubernetes with Helm\n\nSKILLS\nGo, gRPC, RabbitMQ, Cassandra, Kubernetes, Docker, Linux",
+    "c04": "Divya Nair\n\nEducation\nB.Sc Computer Science, 2025\n\nProjects\nCampus Marketplace\n- Node.js and Express API with MongoDB\n- React front end, deployed with Docker\nChat App\n- WebSocket server in Node.js with Redis pub/sub\n\nSkills\nJavaScript, Node.js, Express, MongoDB, React, Redis, Git",
+    "c05": "Emeka Obi\n\nExperience\nData Analyst, Northwind Retail\nJan 2020 - Present\n- SQL reporting and Tableau dashboards for 12 stores\n- A/B testing of pricing with Python and Pandas\n\nSkills\nSQL, Excel, Tableau, Python, Pandas, Statistics",
+    "c06": "Farah Siddiqui\n\nExperience\nMachine Learning Engineer, Verba\nAug 2020 - Present\n- Trained transformer models in PyTorch for document classification\n- Served models behind FastAPI and monitored drift\nData Scientist, Quanta\n2018 - 2020\n- scikit-learn models, feature pipelines in Airflow\n\nSkills\nPython, PyTorch, NLP, scikit-learn, FastAPI, Airflow, Docker",
+    "c07": "Goran Petrov\n\nExperience\nDevOps Engineer, Cloudlane\nFeb 2017 - Present\n- Terraform modules for AWS, 60 accounts\n- Kubernetes platform for 90 services, GitHub Actions pipelines\n- Prometheus and Grafana alerting\n\nSkills\nAWS, Terraform, Kubernetes, Docker, Linux, Bash, GitHub Actions",
+    "c08": "Hana Suzuki\n\nExperience\nJava Developer, Sumida Bank\nApr 2016 - Mar 2024\n- Spring Boot services with Oracle DB and Hibernate\n- JUnit test suites, Jenkins builds\n\nSkills\nJava, Spring Boot, Hibernate, SQL, Jenkins, Git",
+    "c09": "Ivan Morozov\n\nExperience\nMobile Developer, Tapwise\n2019 - 2024\n- Android app in Kotlin with Jetpack Compose\n- React Native prototype for the sales team\n\nSkills\nKotlin, Android, React Native, Firebase, REST APIs",
+    "c10": "Jaya Pillai\n\nExperience\nQA Engineer, Testable\n2018 - Present\n- Selenium and Playwright suites in CI\n- API checks in Postman\n\nSkills\nSelenium, Playwright, Java, Postman, Jira, Agile",
+    "c11": "Karl Weber\n\nExperience\nOffice Manager, Weber Bakery\n2010 - 2022\n- Managed staff rota and suppliers\n- Kept accounts in Excel\n\nSkills\nExcel, Communication, Leadership",
+    "c12": "Lina Haddad\n\nExperience\nData Engineer, Streamline\nMay 2019 - Present\n- Spark jobs on Databricks, 3 TB per day\n- Kafka ingestion into Snowflake, orchestrated with Airflow\n\nSkills\nPython, Spark, Kafka, Airflow, SQL, Snowflake, AWS",
+    "c13": "Mateo Cruz\n\nExperience\nFull Stack Developer, Plaza\n2020 - Present\n- Next.js storefront and NestJS API on PostgreSQL\n- CI/CD with GitLab CI, Docker\n\nSkills\nTypeScript, Next.js, NestJS, PostgreSQL, Docker, GraphQL",
+    "c14": "Nora Lind\n\nSkills\nPython, Kafka, Distributed Systems, Kubernetes, FastAPI, React, AWS, Machine Learning",
+    "c15": "Omar Aziz\n\nProjects\nDistributed Key-Value Store\n- Raft consensus in Go with gRPC between nodes\nPython API Gateway\n- Rate limiting gateway in Python with Flask and Redis\n\nSkills\nGo, Python, Flask, Redis, gRPC, Distributed Systems\n\nEducation\nM.Tech Computer Science, 2024",
+    "c16": "Priya Menon\n\nExperience\nEmbedded Engineer, Autonex\n2015 - 2023\n- Firmware in C and C++ for motor controllers\n\nSkills\nC, C++, Linux, Git"
+  },
+  "queries": [
+    {"query": "Find candidates who have built backend APIs using Python and have experience with distributed systems.", "relevant": {"c01": 3, "c15": 3, "c14": 2, "c06": 1, "c12": 1, "c03": 1}},
+    {"query": "React developers with TypeScript", "relevant": {"c02": 3, "c13": 3, "c04": 1, "c14": 1}},
+    {"query": "kubernetes and infrastructure automation on AWS", "relevant": {"c07": 3, "c03": 1, "c14": 1}},
+    {"query": "machine learning engineer who can deploy models with docker", "relevant": {"c06": 3, "c14": 1}},
+    {"query": "people who worked with message brokers", "relevant": {"c01": 3, "c03": 3, "c12": 3, "c14": 2, "c04": 1}},
+    {"query": "Java Spring developers with SQL", "relevant": {"c08": 3}},
+    {"query": "data pipelines with Spark or Airflow", "relevant": {"c12": 3, "c06": 2}},
+    {"query": "mobile app developer", "relevant": {"c09": 3}},
+    {"query": "automated UI testing", "relevant": {"c10": 3, "c02": 1}},
+    {"query": "SQL analyst who builds dashboards", "relevant": {"c05": 3, "c12": 1}},
+    {"query": "NoSQL database experience", "relevant": {"c03": 3, "c04": 3}},
+    {"query": "candidates with projects using Node.js", "relevant": {"c04": 3, "c13": 2}},
+    {"query": "low level firmware programming", "relevant": {"c16": 3}},
+    {"query": "someone who can run an office and lead staff", "relevant": {"c11": 3}}
+  ],
+  "jobs": [
+    {
+      "job": {"title": "Senior Backend Engineer", "description": "You will design event-driven services that process payments at scale for our platform.", "requirements": ["5+ years of backend experience", "Python", "Experience with Kafka or RabbitMQ", "PostgreSQL", "Docker and Kubernetes is a plus"], "skills": [], "job_type": "full-time", "experience_level": "senior"},
+      "better_than": [["c01", "c06"], ["c01", "c12"], ["c01", "c14"], ["c01", "c04"], ["c12", "c05"], ["c15", "c11"], ["c03", "c02"], ["c01", "c11"]]
+    },
+    {
+      "job": {"title": "Frontend Developer", "description": "Own the customer web app together with design and make it work for everyone.", "requirements": ["React or Vue", "TypeScript", "CSS", "Accessibility knowledge is nice to have"], "skills": [], "job_type": "full-time", "experience_level": "mid"},
+      "better_than": [["c02", "c13"], ["c02", "c04"], ["c13", "c01"], ["c04", "c07"], ["c02", "c14"], ["c13", "c11"], ["c04", "c16"]]
+    },
+    {
+      "job": {"title": "Junior Node.js Developer", "description": "Join our product team as a first job or after an internship and ship features weekly.", "requirements": ["Node.js", "MongoDB or any NoSQL database", "Git"], "skills": ["Node.js", "Express"], "job_type": "full-time", "experience_level": "entry"},
+      "better_than": [["c04", "c13"], ["c13", "c08"], ["c04", "c01"], ["c04", "c11"], ["c13", "c16"]]
+    },
+    {
+      "job": {"title": "Data Engineer", "description": "Build the pipelines behind our analytics products and keep them reliable.", "requirements": ["3+ years experience", "Python and SQL", "Spark", "Airflow", "Snowflake or BigQuery preferred"], "skills": [], "job_type": "full-time", "experience_level": "mid"},
+      "better_than": [["c12", "c06"], ["c12", "c05"], ["c06", "c02"], ["c05", "c11"], ["c06", "c16"]]
+    }
+  ],
+  "missing_skills": [
+    {"candidate": "c01", "job_index": 0, "missing": []},
+    {"candidate": "c04", "job_index": 0, "missing": ["Python", "Kafka / RabbitMQ", "PostgreSQL"]},
+    {"candidate": "c02", "job_index": 1, "missing": []},
+    {"candidate": "c13", "job_index": 1, "missing": ["CSS"]},
+    {"candidate": "c12", "job_index": 3, "missing": []},
+    {"candidate": "c05", "job_index": 3, "missing": ["Apache Spark", "Airflow"]}
+  ]
+}

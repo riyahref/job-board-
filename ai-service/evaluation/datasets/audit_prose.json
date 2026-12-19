@@ -1,0 +1,30 @@
+{
+  "description": "Phase 4.9 audit set. Synthetic prose written before any change to the extractor. 'unknown' lists named tools the taxonomy may not contain.",
+  "extraction": [
+    {"text": "Migrated forty cron scripts to Airflow and cut the nightly load from six hours to two.", "expected": ["airflow"]},
+    {"text": "Owned the checkout page end to end, writing the views in Vue and the endpoints in Django.", "expected": ["vue", "django"]},
+    {"text": "I spend most days in Python, with the occasional Bash script when things get messy.", "expected": ["python", "bash"]},
+    {"text": "Containerised our legacy PHP monolith and moved it onto Kubernetes.", "expected": ["php", "kubernetes", "docker"]},
+    {"text": "Led a team of five and mentored two junior colleagues through their first release.", "expected": ["leadership", "mentoring"]},
+    {"text": "Trained a gradient boosting model that predicts churn and shipped it behind a REST endpoint.", "expected": ["machine-learning", "rest-api"]},
+    {"text": "Tuned slow Postgres queries and added the missing indexes.", "expected": ["postgresql"]},
+    {"text": "Wrote Terraform modules so every environment could be rebuilt from scratch.", "expected": ["terraform"]},
+    {"text": "Set up Grafana boards and Prometheus alerts that cut paging noise by half.", "expected": ["grafana", "prometheus"]},
+    {"text": "Automated regression checks in Cypress and ran them on every pull request with GitHub Actions.", "expected": ["cypress", "github-actions"]},
+    {"text": "Rewrote the ingestion service in Go after the Node version ran out of memory.", "expected": ["go", "nodejs"]},
+    {"text": "Built the Android client in Kotlin and later shared logic with the iOS team, who used Swift.", "expected": ["android", "kotlin", "ios", "swift"]},
+    {"text": "Presented weekly findings to stakeholders using Tableau and plain Excel sheets.", "expected": ["tableau", "excel"]},
+    {"text": "Handled payroll for 120 staff and reconciled the ledgers every month.", "expected": []},
+    {"text": "Go to market planning for three product launches across Europe.", "expected": []},
+    {"text": "In spring we express our thanks to volunteers who react quickly to calls.", "expected": []},
+    {"text": "Moved session data into Redis so logins survived a deploy.", "expected": ["redis"]},
+    {"text": "Split the monolith into microservices that talk over RabbitMQ.", "expected": ["microservices", "rabbitmq"]}
+  ],
+  "unknown": [
+    {"text": "Modelled finance data in Snowflake and kept the transformations in dbt.", "named": ["Snowflake", "dbt"]},
+    {"text": "Designed onboarding screens in Figma and tested them with ten users.", "named": ["Figma"]},
+    {"text": "Configured Salesforce workflows for the renewals team.", "named": ["Salesforce"]},
+    {"text": "Kept the books in Tally and filed GST returns.", "named": ["Tally"]},
+    {"text": "Provisioned hosts with Ansible and wrote the playbooks.", "named": ["Ansible"]}
+  ]
+}

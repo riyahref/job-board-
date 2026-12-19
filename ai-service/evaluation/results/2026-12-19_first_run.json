@@ -1,0 +1,548 @@
+{
+  "data": "synthetic",
+  "versions": {
+    "parser": "2.0.0-deterministic",
+    "score": "2.0.0-deterministic",
+    "search": "1.0.0-concept",
+    "taxonomy": "2026.12.1"
+  },
+  "normalization": {
+    "accuracy": 0.952,
+    "cases": 62,
+    "wrong": [
+      [
+        "REST API design",
+        "rest-api",
+        "custom:rest-api-design"
+      ],
+      [
+        "Kafka Streams",
+        "kafka",
+        "custom:kafka-streams"
+      ],
+      [
+        "Javascript/ES2022",
+        "javascript",
+        "custom:javascript-es2022"
+      ]
+    ],
+    "false_merges": [],
+    "distinct_pairs": 20
+  },
+  "extraction": {
+    "v2": {
+      "precision": 1.0,
+      "recall": 0.753,
+      "f1": 0.859,
+      "tp": 58,
+      "fp": 0,
+      "fn": 19
+    },
+    "v1": {
+      "precision": 0.724,
+      "recall": 0.273,
+      "f1": 0.396,
+      "tp": 21,
+      "fp": 8,
+      "fn": 56
+    },
+    "errors": [
+      {
+        "text": "Led a team of 6 engineers and mentored two interns.",
+        "extra": [],
+        "missed": [
+          "leadership"
+        ]
+      },
+      {
+        "text": "Reduced p95 latency 40% by adding a Redis cache in front of Postgres.",
+        "extra": [],
+        "missed": [
+          "caching"
+        ]
+      },
+      {
+        "text": "Trained a CNN in PyTorch to classify X-ray images.",
+        "extra": [],
+        "missed": [
+          "computer-vision",
+          "deep-learning"
+        ]
+      },
+      {
+        "text": "Excel, PowerPoint, Tableau",
+        "extra": [],
+        "missed": [
+          "oov:powerpoint"
+        ]
+      },
+      {
+        "text": "Developed smart contracts in Solidity on Ethereum.",
+        "extra": [],
+        "missed": [
+          "oov:ethereum",
+          "oov:solidity"
+        ]
+      },
+      {
+        "text": "Automated regression suites using Selenium WebDriver with Java and TestNG.",
+        "extra": [],
+        "missed": [
+          "oov:testng",
+          "test-automation"
+        ]
+      },
+      {
+        "text": "Frontend: HTML5, CSS3, JavaScript (ES6), jQuery, Bootstrap",
+        "extra": [],
+        "missed": [
+          "oov:jquery"
+        ]
+      },
+      {
+        "text": "Fine-tuned LLMs and built a RAG chatbot with LangChain and Pinecone.",
+        "extra": [],
+        "missed": [
+          "rag"
+        ]
+      },
+      {
+        "text": "Comfortable with Linux shell, Vim and tmux.",
+        "extra": [],
+        "missed": [
+          "bash",
+          "oov:tmux",
+          "oov:vim"
+        ]
+      },
+      {
+        "text": "Queried large tables in BigQuery and built Looker dashboards.",
+        "extra": [],
+        "missed": [
+          "data-visualization",
+          "oov:looker"
+        ]
+      },
+      {
+        "text": "Scaled a distributed job scheduler to 12 nodes.",
+        "extra": [],
+        "missed": [
+          "distributed-systems"
+        ]
+      },
+      {
+        "text": "Agile delivery with Jira; wrote technical documentation for stakeholders.",
+        "extra": [],
+        "missed": [
+          "agile"
+        ]
+      },
+      {
+        "text": "Statistics tutor for first-year students.",
+        "extra": [],
+        "missed": [
+          "statistics"
+        ]
+      }
+    ]
+  },
+  "matching": {
+    "pairwise_ranking_accuracy": {
+      "v2": 1.0,
+      "v1": 0.92
+    },
+    "pairs": 25,
+    "inversions": [],
+    "missing_skill_detection": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    },
+    "repeat_runs_identical": true
+  },
+  "retrieval": {
+    "concept_search": {
+      "precision@5": 0.476,
+      "recall@5": 0.679,
+      "ndcg@5": 0.678,
+      "mrr": 0.714,
+      "queries": [
+        {
+          "query": "Find candidates who have built backend APIs using Python and have experience with distributed systems.",
+          "precision": 1.0,
+          "recall": 1.0,
+          "ndcg": 0.9618670759464963,
+          "rr": 1.0,
+          "top": [
+            "c15",
+            "c14",
+            "c01",
+            "c06",
+            "c12"
+          ]
+        },
+        {
+          "query": "React developers with TypeScript",
+          "precision": 1.0,
+          "recall": 0.5,
+          "ndcg": 0.9246243924703831,
+          "rr": 1.0,
+          "top": [
+            "c02",
+            "c13"
+          ]
+        },
+        {
+          "query": "kubernetes and infrastructure automation on AWS",
+          "precision": 0.6,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c07",
+            "c14",
+            "c03",
+            "c12",
+            "c04"
+          ]
+        },
+        {
+          "query": "machine learning engineer who can deploy models with docker",
+          "precision": 0.4,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c06",
+            "c14",
+            "c04",
+            "c13",
+            "c01"
+          ]
+        },
+        {
+          "query": "people who worked with message brokers",
+          "precision": 1.0,
+          "recall": 1.0,
+          "ndcg": 0.788881852518321,
+          "rr": 1.0,
+          "top": [
+            "c04",
+            "c01",
+            "c03",
+            "c12",
+            "c14"
+          ]
+        },
+        {
+          "query": "Java Spring developers with SQL",
+          "precision": 0.2,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c08",
+            "c05",
+            "c10",
+            "c12",
+            "c01"
+          ]
+        },
+        {
+          "query": "data pipelines with Spark or Airflow",
+          "precision": 0.4,
+          "recall": 1.0,
+          "ndcg": 0.8339912323981488,
+          "rr": 1.0,
+          "top": [
+            "c06",
+            "c12",
+            "c05",
+            "c08",
+            "c14"
+          ]
+        },
+        {
+          "query": "mobile app developer",
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "rr": 0.0,
+          "top": []
+        },
+        {
+          "query": "automated UI testing",
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "rr": 0.0,
+          "top": []
+        },
+        {
+          "query": "SQL analyst who builds dashboards",
+          "precision": 0.4,
+          "recall": 1.0,
+          "ndcg": 0.9828422279067397,
+          "rr": 1.0,
+          "top": [
+            "c05",
+            "c08",
+            "c12",
+            "c01",
+            "c13"
+          ]
+        },
+        {
+          "query": "NoSQL database experience",
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c03",
+            "c04",
+            "c09"
+          ]
+        },
+        {
+          "query": "candidates with projects using Node.js",
+          "precision": 1.0,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c04",
+            "c13"
+          ]
+        },
+        {
+          "query": "low level firmware programming",
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "rr": 0.0,
+          "top": []
+        },
+        {
+          "query": "someone who can run an office and lead staff",
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "rr": 0.0,
+          "top": []
+        }
+      ]
+    },
+    "keyword_baseline": {
+      "precision@5": 0.406,
+      "recall@5": 0.721,
+      "ndcg@5": 0.722,
+      "mrr": 0.762,
+      "queries": [
+        {
+          "query": "Find candidates who have built backend APIs using Python and have experience with distributed systems.",
+          "precision": 0.6,
+          "recall": 0.6,
+          "ndcg": 0.902341291416202,
+          "rr": 1.0,
+          "top": [
+            "c01",
+            "c14",
+            "c15",
+            "c02",
+            "c05"
+          ]
+        },
+        {
+          "query": "React developers with TypeScript",
+          "precision": 0.8,
+          "recall": 1.0,
+          "ndcg": 0.8935250112857843,
+          "rr": 1.0,
+          "top": [
+            "c02",
+            "c04",
+            "c09",
+            "c13",
+            "c14"
+          ]
+        },
+        {
+          "query": "kubernetes and infrastructure automation on AWS",
+          "precision": 0.75,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c07",
+            "c14",
+            "c03",
+            "c12"
+          ]
+        },
+        {
+          "query": "machine learning engineer who can deploy models with docker",
+          "precision": 0.2,
+          "recall": 0.5,
+          "ndcg": 0.9173194127129571,
+          "rr": 1.0,
+          "top": [
+            "c06",
+            "c03",
+            "c01",
+            "c04",
+            "c07"
+          ]
+        },
+        {
+          "query": "people who worked with message brokers",
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "rr": 0.0,
+          "top": []
+        },
+        {
+          "query": "Java Spring developers with SQL",
+          "precision": 0.2,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c08",
+            "c01",
+            "c04",
+            "c05",
+            "c10"
+          ]
+        },
+        {
+          "query": "data pipelines with Spark or Airflow",
+          "precision": 0.5,
+          "recall": 1.0,
+          "ndcg": 0.8339912323981488,
+          "rr": 1.0,
+          "top": [
+            "c06",
+            "c12",
+            "c05",
+            "c07"
+          ]
+        },
+        {
+          "query": "mobile app developer",
+          "precision": 0.2,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c09",
+            "c02",
+            "c04",
+            "c08",
+            "c13"
+          ]
+        },
+        {
+          "query": "automated UI testing",
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "rr": 0.0,
+          "top": [
+            "c05"
+          ]
+        },
+        {
+          "query": "SQL analyst who builds dashboards",
+          "precision": 0.4,
+          "recall": 1.0,
+          "ndcg": 0.9737576937588317,
+          "rr": 1.0,
+          "top": [
+            "c05",
+            "c08",
+            "c01",
+            "c12",
+            "c13"
+          ]
+        },
+        {
+          "query": "NoSQL database experience",
+          "precision": 0.2,
+          "recall": 0.5,
+          "ndcg": 0.3065735963827292,
+          "rr": 0.3333333333333333,
+          "top": [
+            "c01",
+            "c02",
+            "c03",
+            "c05",
+            "c06"
+          ]
+        },
+        {
+          "query": "candidates with projects using Node.js",
+          "precision": 0.5,
+          "recall": 0.5,
+          "ndcg": 0.7871546029909718,
+          "rr": 1.0,
+          "top": [
+            "c04",
+            "c15"
+          ]
+        },
+        {
+          "query": "low level firmware programming",
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "ndcg": 0.5,
+          "rr": 0.3333333333333333,
+          "top": [
+            "c06",
+            "c12",
+            "c16"
+          ]
+        },
+        {
+          "query": "someone who can run an office and lead staff",
+          "precision": 1.0,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c11"
+          ]
+        }
+      ]
+    }
+  },
+  "failures": {
+    "empty": "EMPTY_FILE",
+    "wrong_signature": "UNSUPPORTED_FORMAT",
+    "truncated_pdf": "CORRUPTED_PDF",
+    "broken_docx": "CORRUPTED_DOCX",
+    "oversized": "FILE_TOO_LARGE"
+  },
+  "latency": {
+    "parse_resume": {
+      "p50_ms": 0.87,
+      "p95_ms": 1.27
+    },
+    "evaluate_match": {
+      "p50_ms": 0.15,
+      "p95_ms": 0.18
+    },
+    "understand_query": {
+      "p50_ms": 0.16,
+      "p95_ms": 0.24
+    },
+    "rank_500_documents": {
+      "p50_ms": 8.88,
+      "p95_ms": 16.28
+    }
+  }
+}

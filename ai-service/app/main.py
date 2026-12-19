@@ -1,0 +1,38 @@
+import uuid
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request
+from app.config.logging import get_logger
+from app.api.routes.health import router as health_router
+from app.api.routes.resume import router as resume_router
+from app.api.routes.job import router as job_router
+from app.api.routes.matching import router as matching_router
+from app.api.routes.gap import router as gap_router
+from app.api.routes.search import router as search_router
+
+logger = get_logger("hirelens-ai.main")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    logger.info("HireLens AI service starting")
+    yield
+    logger.info("HireLens AI service shutting down")
+
+
+app = FastAPI(title="HireLens AI Service", version="2.0.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def correlation_id_middleware(request: Request, call_next):
+    corr_id = request.headers.get("X-Correlation-Id", str(uuid.uuid4()))
+    response = await call_next(request)
+    response.headers["X-Correlation-Id"] = corr_id
+    return response
+
+
+app.include_router(health_router)
+app.include_router(resume_router)
+app.include_router(job_router)
+app.include_router(matching_router)
+app.include_router(gap_router)
+app.include_router(search_router)

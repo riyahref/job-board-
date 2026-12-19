@@ -1,0 +1,164 @@
+{
+  "description": "Phase 4.9 held-out set. Synthetic. Written after the last extractor change and scored once; see evaluation/results. Unknown tools carry an oov: label and count as misses.",
+  "normalization": [
+    [
+      "GitHub",
+      "github"
+    ],
+    [
+      "postgres 15",
+      "postgresql"
+    ],
+    [
+      "Node",
+      "nodejs"
+    ],
+    [
+      "Scikit-Learn",
+      "scikit-learn"
+    ],
+    [
+      "Amazon SQS",
+      "sqs"
+    ],
+    [
+      "Grafana",
+      "grafana"
+    ],
+    [
+      "JUnit 5",
+      "junit"
+    ],
+    [
+      "Vite",
+      "vite"
+    ],
+    [
+      "K8s",
+      "kubernetes"
+    ],
+    [
+      "TypeScript 5",
+      "typescript"
+    ]
+  ],
+  "must_differ": [
+    [
+      "pgvector",
+      "Qdrant"
+    ],
+    [
+      "RabbitMQ",
+      "Amazon SQS"
+    ],
+    [
+      "Playwright",
+      "Cypress"
+    ],
+    [
+      "Flask",
+      "Django"
+    ],
+    [
+      "Kotlin",
+      "Java"
+    ],
+    [
+      "Jenkins",
+      "GitHub Actions"
+    ]
+  ],
+  "extraction": [
+    {
+      "text": "Took over a Rails codebase and upgraded it two major versions without downtime.",
+      "expected": [
+        "rails"
+      ]
+    },
+    {
+      "text": "My thesis compares transformers with older recurrent networks for tagging medical notes.",
+      "expected": [
+        "deep-learning",
+        "nlp"
+      ]
+    },
+    {
+      "text": "Replaced hand-written SQL reports with Power BI dashboards for the sales floor.",
+      "expected": [
+        "sql",
+        "power-bi"
+      ]
+    },
+    {
+      "text": "Debugged memory leaks in a C++ trading engine.",
+      "expected": [
+        "cpp"
+      ]
+    },
+    {
+      "text": "Our team chose Svelte because the bundle had to stay tiny.",
+      "expected": [
+        "svelte"
+      ]
+    },
+    {
+      "text": "Ran the weekly stand-up and kept the Jira board honest.",
+      "expected": [
+        "jira"
+      ]
+    },
+    {
+      "text": "Put Nginx in front of three Flask services and added rate limits.",
+      "expected": [
+        "nginx",
+        "flask"
+      ]
+    },
+    {
+      "text": "Cut the Docker image from 1.2 GB to 90 MB.",
+      "expected": [
+        "docker"
+      ]
+    },
+    {
+      "text": "Built a search page on Elasticsearch with typo tolerance.",
+      "expected": [
+        "elasticsearch"
+      ]
+    },
+    {
+      "text": "Scheduled nurses across four wards and trained new staff.",
+      "expected": []
+    },
+    {
+      "text": "Rust removal and repainting of steel frames.",
+      "expected": []
+    },
+    {
+      "text": "Swift response to customer complaints, usually within the hour.",
+      "expected": []
+    },
+    {
+      "text": "Wrote Ansible roles, then moved everything to Pulumi.",
+      "expected": [
+        "ansible",
+        "oov:pulumi"
+      ]
+    },
+    {
+      "text": "Created lesson plans and graded essays for ninety pupils.",
+      "expected": []
+    },
+    {
+      "text": "Streamed sensor readings through Kafka into ClickHouse.",
+      "expected": [
+        "kafka",
+        "oov:clickhouse"
+      ]
+    },
+    {
+      "text": "Never used Angular in production, though I have read the docs.",
+      "expected": []
+    }
+  ]
+}

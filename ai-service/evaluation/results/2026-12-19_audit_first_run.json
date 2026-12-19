@@ -1,0 +1,852 @@
+{
+  "data": "synthetic",
+  "versions": {
+    "parser": "2.1.0-deterministic",
+    "score": "2.1.0-deterministic",
+    "search": "1.1.0-concept",
+    "taxonomy": "2026.12.2"
+  },
+  "normalization": {
+    "accuracy": 1.0,
+    "cases": 62,
+    "wrong": [],
+    "false_merges": [],
+    "distinct_pairs": 45
+  },
+  "extraction": {
+    "v2": {
+      "precision": 1.0,
+      "recall": 0.802,
+      "f1": 0.89,
+      "tp": 65,
+      "fp": 0,
+      "fn": 16
+    },
+    "v1": {
+      "precision": 0.724,
+      "recall": 0.259,
+      "f1": 0.382,
+      "tp": 21,
+      "fp": 8,
+      "fn": 60
+    },
+    "errors": [
+      {
+        "text": "Reduced p95 latency 40% by adding a Redis cache in front of Postgres.",
+        "extra": [],
+        "missed": [
+          "caching"
+        ]
+      },
+      {
+        "text": "Trained a CNN in PyTorch to classify X-ray images.",
+        "extra": [],
+        "missed": [
+          "computer-vision",
+          "deep-learning"
+        ]
+      },
+      {
+        "text": "Excel, PowerPoint, Tableau",
+        "extra": [],
+        "missed": [
+          "oov:powerpoint"
+        ]
+      },
+      {
+        "text": "Developed smart contracts in Solidity on Ethereum.",
+        "extra": [],
+        "missed": [
+          "oov:ethereum",
+          "oov:solidity"
+        ]
+      },
+      {
+        "text": "Automated regression suites using Selenium WebDriver with Java and TestNG.",
+        "extra": [],
+        "missed": [
+          "oov:testng",
+          "test-automation"
+        ]
+      },
+      {
+        "text": "Frontend: HTML5, CSS3, JavaScript (ES6), jQuery, Bootstrap",
+        "extra": [],
+        "missed": [
+          "oov:jquery"
+        ]
+      },
+      {
+        "text": "Comfortable with Linux shell, Vim and tmux.",
+        "extra": [],
+        "missed": [
+          "bash",
+          "oov:tmux",
+          "oov:vim"
+        ]
+      },
+      {
+        "text": "Queried large tables in BigQuery and built Looker dashboards.",
+        "extra": [],
+        "missed": [
+          "data-visualization",
+          "oov:looker"
+        ]
+      },
+      {
+        "text": "Scaled a distributed job scheduler to 12 nodes.",
+        "extra": [],
+        "missed": [
+          "distributed-systems"
+        ]
+      },
+      {
+        "text": "Statistics tutor for first-year students.",
+        "extra": [],
+        "missed": [
+          "statistics"
+        ]
+      }
+    ]
+  },
+  "matching": {
+    "pairwise_ranking_accuracy": {
+      "v2": 1.0,
+      "v1": 0.92
+    },
+    "pairs": 25,
+    "inversions": [],
+    "missing_skill_detection": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    },
+    "repeat_runs_identical": true
+  },
+  "retrieval": {
+    "concept_search": {
+      "precision@5": 0.748,
+      "recall@5": 0.964,
+      "ndcg@5": 0.963,
+      "mrr": 1.0,
+      "queries": [
+        {
+          "query": "Find candidates who have built backend APIs using Python and have experience with distributed systems.",
+          "precision": 1.0,
+          "recall": 1.0,
+          "ndcg": 0.9618670759464963,
+          "rr": 1.0,
+          "top": [
+            "c15",
+            "c14",
+            "c01",
+            "c06",
+            "c12"
+          ]
+        },
+        {
+          "query": "React developers with TypeScript",
+          "precision": 0.8,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c02",
+            "c13",
+            "c04",
+            "c14",
+            "c09"
+          ]
+        },
+        {
+          "query": "kubernetes and infrastructure automation on AWS",
+          "precision": 0.6,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c07",
+            "c14",
+            "c03",
+            "c12",
+            "c04"
+          ]
+        },
+        {
+          "query": "machine learning engineer who can deploy models with docker",
+          "precision": 0.4,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c06",
+            "c14",
+            "c04",
+            "c13",
+            "c01"
+          ]
+        },
+        {
+          "query": "people who worked with message brokers",
+          "precision": 1.0,
+          "recall": 1.0,
+          "ndcg": 0.788881852518321,
+          "rr": 1.0,
+          "top": [
+            "c04",
+            "c01",
+            "c03",
+            "c12",
+            "c14"
+          ]
+        },
+        {
+          "query": "Java Spring developers with SQL",
+          "precision": 0.2,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c08",
+            "c05",
+            "c10",
+            "c12",
+            "c01"
+          ]
+        },
+        {
+          "query": "data pipelines with Spark or Airflow",
+          "precision": 0.4,
+          "recall": 1.0,
+          "ndcg": 0.8339912323981488,
+          "rr": 1.0,
+          "top": [
+            "c06",
+            "c12",
+            "c05",
+            "c08",
+            "c14"
+          ]
+        },
+        {
+          "query": "mobile app developer",
+          "precision": 1.0,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c09"
+          ]
+        },
+        {
+          "query": "automated UI testing",
+          "precision": 1.0,
+          "recall": 0.5,
+          "ndcg": 0.9173194127129571,
+          "rr": 1.0,
+          "top": [
+            "c10"
+          ]
+        },
+        {
+          "query": "SQL analyst who builds dashboards",
+          "precision": 0.4,
+          "recall": 1.0,
+          "ndcg": 0.9828422279067397,
+          "rr": 1.0,
+          "top": [
+            "c05",
+            "c08",
+            "c12",
+            "c01",
+            "c13"
+          ]
+        },
+        {
+          "query": "NoSQL database experience",
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c03",
+            "c04",
+            "c09"
+          ]
+        },
+        {
+          "query": "candidates with projects using Node.js",
+          "precision": 1.0,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c04",
+            "c13"
+          ]
+        },
+        {
+          "query": "low level firmware programming",
+          "precision": 1.0,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c16"
+          ]
+        },
+        {
+          "query": "someone who can run an office and lead staff",
+          "precision": 1.0,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c11"
+          ]
+        }
+      ]
+    },
+    "keyword_baseline": {
+      "precision@5": 0.406,
+      "recall@5": 0.721,
+      "ndcg@5": 0.722,
+      "mrr": 0.762,
+      "queries": [
+        {
+          "query": "Find candidates who have built backend APIs using Python and have experience with distributed systems.",
+          "precision": 0.6,
+          "recall": 0.6,
+          "ndcg": 0.902341291416202,
+          "rr": 1.0,
+          "top": [
+            "c01",
+            "c14",
+            "c15",
+            "c02",
+            "c05"
+          ]
+        },
+        {
+          "query": "React developers with TypeScript",
+          "precision": 0.8,
+          "recall": 1.0,
+          "ndcg": 0.8935250112857843,
+          "rr": 1.0,
+          "top": [
+            "c02",
+            "c04",
+            "c09",
+            "c13",
+            "c14"
+          ]
+        },
+        {
+          "query": "kubernetes and infrastructure automation on AWS",
+          "precision": 0.75,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c07",
+            "c14",
+            "c03",
+            "c12"
+          ]
+        },
+        {
+          "query": "machine learning engineer who can deploy models with docker",
+          "precision": 0.2,
+          "recall": 0.5,
+          "ndcg": 0.9173194127129571,
+          "rr": 1.0,
+          "top": [
+            "c06",
+            "c03",
+            "c01",
+            "c04",
+            "c07"
+          ]
+        },
+        {
+          "query": "people who worked with message brokers",
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "rr": 0.0,
+          "top": []
+        },
+        {
+          "query": "Java Spring developers with SQL",
+          "precision": 0.2,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c08",
+            "c01",
+            "c04",
+            "c05",
+            "c10"
+          ]
+        },
+        {
+          "query": "data pipelines with Spark or Airflow",
+          "precision": 0.5,
+          "recall": 1.0,
+          "ndcg": 0.8339912323981488,
+          "rr": 1.0,
+          "top": [
+            "c06",
+            "c12",
+            "c05",
+            "c07"
+          ]
+        },
+        {
+          "query": "mobile app developer",
+          "precision": 0.2,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c09",
+            "c02",
+            "c04",
+            "c08",
+            "c13"
+          ]
+        },
+        {
+          "query": "automated UI testing",
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "rr": 0.0,
+          "top": [
+            "c05"
+          ]
+        },
+        {
+          "query": "SQL analyst who builds dashboards",
+          "precision": 0.4,
+          "recall": 1.0,
+          "ndcg": 0.9737576937588317,
+          "rr": 1.0,
+          "top": [
+            "c05",
+            "c08",
+            "c01",
+            "c12",
+            "c13"
+          ]
+        },
+        {
+          "query": "NoSQL database experience",
+          "precision": 0.2,
+          "recall": 0.5,
+          "ndcg": 0.3065735963827292,
+          "rr": 0.3333333333333333,
+          "top": [
+            "c01",
+            "c02",
+            "c03",
+            "c05",
+            "c06"
+          ]
+        },
+        {
+          "query": "candidates with projects using Node.js",
+          "precision": 0.5,
+          "recall": 0.5,
+          "ndcg": 0.7871546029909718,
+          "rr": 1.0,
+          "top": [
+            "c04",
+            "c15"
+          ]
+        },
+        {
+          "query": "low level firmware programming",
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "ndcg": 0.5,
+          "rr": 0.3333333333333333,
+          "top": [
+            "c06",
+            "c12",
+            "c16"
+          ]
+        },
+        {
+          "query": "someone who can run an office and lead staff",
+          "precision": 1.0,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "rr": 1.0,
+          "top": [
+            "c11"
+          ]
+        }
+      ]
+    }
+  },
+  "heldout": {
+    "normalization": {
+      "accuracy": 0.85,
+      "cases": 20,
+      "wrong": [
+        [
+          "Terraform Cloud",
+          "terraform",
+          "custom:terraform-cloud"
+        ],
+        [
+          "Power BI dashboards",
+          "power-bi",
+          "custom:power-bi-dashboards"
+        ],
+        [
+          "Pytorch Lightning",
+          "pytorch",
+          "custom:pytorch-lightning"
+        ]
+      ],
+      "false_merges": [],
+      "distinct_pairs": 6
+    },
+    "extraction": {
+      "v2": {
+        "precision": 1.0,
+        "recall": 0.917,
+        "f1": 0.957,
+        "tp": 22,
+        "fp": 0,
+        "fn": 2
+      },
+      "v1": {
+        "precision": 0.727,
+        "recall": 0.333,
+        "f1": 0.457,
+        "tp": 8,
+        "fp": 3,
+        "fn": 16
+      },
+      "errors": [
+        {
+          "text": "Wrote Perl scripts for log rotation on Debian.",
+          "extra": [],
+          "missed": [
+            "oov:perl"
+          ]
+        },
+        {
+          "text": "Tuned XGBoost models and tracked them in MLflow.",
+          "extra": [],
+          "missed": [
+            "oov:mlflow"
+          ]
+        }
+      ]
+    },
+    "retrieval": {
+      "concept_search": {
+        "precision@5": 0.836,
+        "recall@5": 0.914,
+        "ndcg@5": 0.909,
+        "mrr": 0.929,
+        "queries": [
+          {
+            "query": "Golang engineers with Kubernetes experience",
+            "precision": 0.8,
+            "recall": 1.0,
+            "ndcg": 1.0,
+            "rr": 1.0,
+            "top": [
+              "c03",
+              "c15",
+              "c07",
+              "c14",
+              "c04"
+            ]
+          },
+          {
+            "query": "natural language processing with Python",
+            "precision": 0.8,
+            "recall": 0.8,
+            "ndcg": 0.9567687797312096,
+            "rr": 1.0,
+            "top": [
+              "c06",
+              "c14",
+              "c01",
+              "c05",
+              "c15"
+            ]
+          },
+          {
+            "query": "candidates who know TypeScript and PostgreSQL",
+            "precision": 0.75,
+            "recall": 1.0,
+            "ndcg": 1.0,
+            "rr": 1.0,
+            "top": [
+              "c13",
+              "c01",
+              "c02",
+              "c08"
+            ]
+          },
+          {
+            "query": "embedded C++ engineer",
+            "precision": 1.0,
+            "recall": 1.0,
+            "ndcg": 1.0,
+            "rr": 1.0,
+            "top": [
+              "c16"
+            ]
+          },
+          {
+            "query": "CI/CD and cloud infrastructure",
+            "precision": 1.0,
+            "recall": 0.6,
+            "ndcg": 0.7753439011025538,
+            "rr": 1.0,
+            "top": [
+              "c13",
+              "c07",
+              "c08"
+            ]
+          },
+          {
+            "query": "students with MongoDB projects",
+            "precision": 1.0,
+            "recall": 1.0,
+            "ndcg": 1.0,
+            "rr": 1.0,
+            "top": [
+              "c04"
+            ]
+          },
+          {
+            "query": "bank software developer",
+            "precision": 0.5,
+            "recall": 1.0,
+            "ndcg": 0.6309297535714575,
+            "rr": 0.5,
+            "top": [
+              "c03",
+              "c08"
+            ]
+          }
+        ]
+      },
+      "keyword_baseline": {
+        "precision@5": 0.614,
+        "recall@5": 0.843,
+        "ndcg@5": 0.918,
+        "mrr": 1.0,
+        "queries": [
+          {
+            "query": "Golang engineers with Kubernetes experience",
+            "precision": 0.4,
+            "recall": 0.5,
+            "ndcg": 0.8912965015913479,
+            "rr": 1.0,
+            "top": [
+              "c03",
+              "c07",
+              "c01",
+              "c02",
+              "c05"
+            ]
+          },
+          {
+            "query": "natural language processing with Python",
+            "precision": 1.0,
+            "recall": 1.0,
+            "ndcg": 0.6647467502342809,
+            "rr": 1.0,
+            "top": [
+              "c01",
+              "c05",
+              "c06",
+              "c12",
+              "c14"
+            ]
+          },
+          {
+            "query": "candidates who know TypeScript and PostgreSQL",
+            "precision": 1.0,
+            "recall": 1.0,
+            "ndcg": 1.0,
+            "rr": 1.0,
+            "top": [
+              "c13",
+              "c01",
+              "c02"
+            ]
+          },
+          {
+            "query": "embedded C++ engineer",
+            "precision": 0.2,
+            "recall": 1.0,
+            "ndcg": 1.0,
+            "rr": 1.0,
+            "top": [
+              "c16",
+              "c01",
+              "c03",
+              "c06",
+              "c07"
+            ]
+          },
+          {
+            "query": "CI/CD and cloud infrastructure",
+            "precision": 1.0,
+            "recall": 0.4,
+            "ndcg": 0.8709609941113844,
+            "rr": 1.0,
+            "top": [
+              "c07",
+              "c13"
+            ]
+          },
+          {
+            "query": "students with MongoDB projects",
+            "precision": 0.5,
+            "recall": 1.0,
+            "ndcg": 1.0,
+            "rr": 1.0,
+            "top": [
+              "c04",
+              "c15"
+            ]
+          },
+          {
+            "query": "bank software developer",
+            "precision": 0.2,
+            "recall": 1.0,
+            "ndcg": 1.0,
+            "rr": 1.0,
+            "top": [
+              "c08",
+              "c02",
+              "c03",
+              "c09",
+              "c13"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "audit_prose": {
+    "extraction": {
+      "v2": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 29,
+        "fp": 0,
+        "fn": 0
+      },
+      "v1": {
+        "precision": 0.667,
+        "recall": 0.276,
+        "f1": 0.39,
+        "tp": 8,
+        "fp": 4,
+        "fn": 21
+      },
+      "errors": []
+    }
+  },
+  "audit_heldout": {
+    "normalization": {
+      "accuracy": 1.0,
+      "cases": 10,
+      "wrong": [],
+      "false_merges": [],
+      "distinct_pairs": 6
+    },
+    "extraction": {
+      "v2": {
+        "precision": 1.0,
+        "recall": 0.688,
+        "f1": 0.815,
+        "tp": 11,
+        "fp": 0,
+        "fn": 5
+      },
+      "v1": {
+        "precision": 0.6,
+        "recall": 0.188,
+        "f1": 0.286,
+        "tp": 3,
+        "fp": 2,
+        "fn": 13
+      },
+      "errors": [
+        {
+          "text": "My thesis compares transformers with older recurrent networks for tagging medical notes.",
+          "extra": [],
+          "missed": [
+            "deep-learning",
+            "nlp"
+          ]
+        },
+        {
+          "text": "Put Nginx in front of three Flask services and added rate limits.",
+          "extra": [],
+          "missed": [
+            "flask"
+          ]
+        },
+        {
+          "text": "Wrote Ansible roles, then moved everything to Pulumi.",
+          "extra": [],
+          "missed": [
+            "oov:pulumi"
+          ]
+        },
+        {
+          "text": "Streamed sensor readings through Kafka into ClickHouse.",
+          "extra": [],
+          "missed": [
+            "oov:clickhouse"
+          ]
+        }
+      ]
+    }
+  },
+  "failures": {
+    "empty": "EMPTY_FILE",
+    "wrong_signature": "UNSUPPORTED_FORMAT",
+    "truncated_pdf": "CORRUPTED_PDF",
+    "broken_docx": "CORRUPTED_DOCX",
+    "oversized": "FILE_TOO_LARGE"
+  },
+  "latency": {
+    "parse_resume": {
+      "p50_ms": 0.8,
+      "p95_ms": 1.1
+    },
+    "evaluate_match": {
+      "p50_ms": 0.16,
+      "p95_ms": 0.18
+    },
+    "understand_query": {
+      "p50_ms": 0.16,
+      "p95_ms": 0.2
+    },
+    "rank_500_documents": {
+      "p50_ms": 10.34,
+      "p95_ms": 16.59
+    }
+  }
+}

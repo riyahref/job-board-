@@ -1,0 +1,36 @@
+{
+  "description": "Synthetic resumes and jobs with graded labels: 3 = strong fit, 2 = good, 1 = partial, absent = should not be recommended. Labels were written from the texts before the ranking was run, by the author of the ranking.",
+  "jobs": {
+    "api": {"title": "Backend Engineer", "requirements": ["3+ years building APIs", "Python", "PostgreSQL", "Docker is a plus"]},
+    "node": {"title": "Node.js Developer", "requirements": ["Node.js and Express", "MongoDB", "Redis"]},
+    "react": {"title": "Frontend Developer", "requirements": ["React", "TypeScript", "CSS", "Accessibility experience preferred"]},
+    "angular": {"title": "Angular Developer", "requirements": ["Angular", "TypeScript", "RxJS"]},
+    "full": {"title": "Full Stack Engineer", "requirements": ["React", "Node.js", "PostgreSQL"]},
+    "data": {"title": "Data Engineer", "requirements": ["Python", "Apache Spark", "Airflow", "SQL"]},
+    "analyst": {"title": "Data Analyst", "requirements": ["SQL", "Power BI or Tableau", "Excel"]},
+    "ml": {"title": "Machine Learning Engineer", "requirements": ["Python", "PyTorch or TensorFlow", "Deploying models with Docker"]},
+    "devops": {"title": "DevOps Engineer", "requirements": ["Kubernetes", "Terraform", "AWS", "CI/CD pipelines"]},
+    "java": {"title": "Java Developer", "requirements": ["Java", "Spring Boot", "Kafka", "MySQL"]},
+    "android": {"title": "Android Developer", "requirements": ["Kotlin", "Android SDK"]},
+    "nurse": {"title": "Staff Nurse", "requirements": ["Registered nurse", "Night shifts", "Patient care"]},
+    "sales": {"title": "Sales Manager", "requirements": ["B2B sales experience", "Salesforce", "Team leadership"]}
+  },
+  "cases": [
+    {"resume": "Person A\nEXPERIENCE\nBackend Developer, Alpha\nJan 2020 - Present\n- Wrote REST APIs in Python with Flask and PostgreSQL\n- Nightly Airflow jobs that load sales data\nSKILLS\nPython, Flask, PostgreSQL, SQL, Airflow, Git",
+     "relevance": {"api": 3, "data": 2, "ml": 1, "full": 1, "analyst": 1}},
+    {"resume": "Person B\nEXPERIENCE\nFrontend Engineer, Beta\nMar 2021 - Present\n- Moved a shop to React and TypeScript\n- Wrote accessible CSS components\nSKILLS\nReact, TypeScript, JavaScript, CSS, HTML, Jest",
+     "relevance": {"react": 3, "full": 1, "angular": 1}},
+    {"resume": "Person C\nEXPERIENCE\nAnalyst, Gamma\nJul 2019 - Present\n- Built Tableau dashboards from SQL queries\n- Monthly forecasts in Excel\nSKILLS\nSQL, Tableau, Excel, Power BI",
+     "relevance": {"analyst": 3, "data": 1}},
+    {"resume": "Person D\nEXPERIENCE\nPlatform Engineer, Delta\nFeb 2018 - Present\n- Ran Kubernetes clusters on AWS with Terraform\n- GitHub Actions pipelines for forty services\nSKILLS\nKubernetes, Terraform, AWS, Docker, Linux, Python",
+     "relevance": {"devops": 3, "api": 1, "ml": 1}},
+    {"resume": "Person E\nEXPERIENCE\nFull Stack Developer, Epsilon\nMay 2020 - Present\n- React front end and Express API on MongoDB\n- Cached sessions in Redis\nSKILLS\nReact, Node.js, Express, MongoDB, Redis, TypeScript",
+     "relevance": {"node": 3, "full": 2, "react": 2, "angular": 1}},
+    {"resume": "Person F\nEXPERIENCE\nResearch Assistant, Zeta University\nAug 2022 - Present\n- Trained image models in PyTorch\n- Packaged a model server with Docker\nSKILLS\nPython, PyTorch, NumPy, Docker",
+     "relevance": {"ml": 3, "api": 1, "data": 1}},
+    {"resume": "Person G\nEXPERIENCE\nSoftware Engineer, Eta\nJan 2017 - Present\n- Spring Boot services that publish events to Kafka\n- MySQL schema changes without downtime\nSKILLS\nJava, Spring Boot, Kafka, MySQL, Docker",
+     "relevance": {"java": 3}},
+    {"resume": "Person H\nEXPERIENCE\nRestaurant Manager, Theta\nJan 2015 - Present\n- Planned rotas for twenty people and ordered stock\nSKILLS\nCustomer service, Scheduling",
+     "relevance": {}}
+  ]
+}
