@@ -1,44 +1,129 @@
-version: '3.8'
+# Shared by the API and the AI worker, which run the same code. API-only secrets are not here.
+x-app-env: &app-env
+  # With NODE_ENV=production the API refuses to start on the example secrets below.
+  NODE_ENV: "${NODE_ENV:-development}"
+  MONGO_URI: "mongodb://mongo:27017/hirelens"
+  CLOUDINARY_CLOUD_NAME: "${CLOUDINARY_CLOUD_NAME:-}"
+  CLOUDINARY_API_KEY: "${CLOUDINARY_API_KEY:-}"
+  CLOUDINARY_API_SECRET: "${CLOUDINARY_API_SECRET:-}"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: ""
+  AI_SERVICE_URL: "http://ai-service:8000"
+  AI_INTERNAL_SECRET: "${AI_INTERNAL_SECRET:-dev-internal-secret}"
 
 services:
-  # Our Node.js API
+  mongo:
+    image: mongo:7
+    container_name: hirelens-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    container_name: hirelens-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ai-service:
+    build: ./ai-service
+    container_name: hirelens-ai-service
+    environment:
+      - AI_INTERNAL_SECRET=${AI_INTERNAL_SECRET:-dev-internal-secret}
+      - LLM_PROVIDER=${LLM_PROVIDER:-deterministic}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   api:
     build: .
-    container_name: job-board-api
+    container_name: hirelens-api
     ports:
       - "5000:5000"
     environment:
-      - NODE_ENV=production
-      - PORT=5000
-      - MONGO_URI=${MONGO_URI}
-      - JWT_SECRET=${JWT_SECRET}
-      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
-      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
-      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
-      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
-      - EMAIL_HOST=${EMAIL_HOST}
-      - EMAIL_PORT=${EMAIL_PORT}
-      - EMAIL_USER=${EMAIL_USER}
-      - EMAIL_PASS=${EMAIL_PASS}
-      - EMAIL_FROM=${EMAIL_FROM}
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
-      - REDIS_PASSWORD=
+      <<: *app-env
+      PORT: "5000"
+      CLIENT_URL: "${CLIENT_URL:-http://localhost:3000}"
+      JWT_SECRET: "${JWT_SECRET:-hirelens-local-dev-jwt-secret}"
+      JWT_EXPIRES_IN: "${JWT_EXPIRES_IN:-7d}"
+      EMAIL_HOST: "${EMAIL_HOST:-}"
+      EMAIL_PORT: "${EMAIL_PORT:-587}"
+      EMAIL_USER: "${EMAIL_USER:-}"
+      EMAIL_PASS: "${EMAIL_PASS:-}"
+      EMAIL_FROM: "${EMAIL_FROM:-noreply@hirelens.local}"
+      AI_WORKER_MODE: separate
     depends_on:
-      - redis
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     volumes:
-      - ./logs:/app/logs   # persist logs outside container
+      - ./logs:/app/logs
 
-  # Redis container
-  redis:
-    image: redis:alpine
-    container_name: job-board-redis
-    ports:
-      - "6379:6379"
+  ai-worker:
+    build: .
+    container_name: hirelens-ai-worker
+    command: ["node", "worker.js"]
+    environment:
+      <<: *app-env
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
     restart: unless-stopped
+    stop_grace_period: 40s
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "worker.js", "--check"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     volumes:
-      - redis_data:/data   # persist Redis data
+      - ./logs:/app/logs
+
+  frontend:
+    build: ./frontend
+    container_name: hirelens-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
 
 volumes:
+  mongo_data:
   redis_data:
