@@ -42,6 +42,7 @@ const USER_MESSAGES = {
   CORRUPTED_DOCX: 'This document could not be read. It may be damaged.',
   ENCRYPTED_PDF: 'This PDF is password protected. Please upload an unlocked copy.',
   NO_EXTRACTABLE_TEXT: 'No readable text was found. Scanned images are not supported yet.',
+  STORAGE_NOT_CONFIGURED: 'Resume storage is not available on this server yet.',
 };
 const DEFAULT_MESSAGE = 'Processing failed. Please try again later.';
 
@@ -58,7 +59,7 @@ async function tracked(jobRecordId, work) {
     result = await work();
   } catch (err) {
     // Retrying cannot fix a bad file or a deleted resume.
-    if (err.upstreamStatus === 422 || err.upstreamStatus === 413 || ['RESUME_NOT_FOUND', 'JOB_NOT_FOUND'].includes(err.code)) {
+    if (err.upstreamStatus === 422 || err.upstreamStatus === 413 || ['RESUME_NOT_FOUND', 'JOB_NOT_FOUND', 'STORAGE_NOT_CONFIGURED'].includes(err.code)) {
       throw Object.assign(new UnrecoverableError(err.message), { code: err.code });
     }
     throw err;

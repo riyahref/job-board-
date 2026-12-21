@@ -3,7 +3,8 @@ const AppError = require('../utils/AppError');
 const { currentRequestId } = require('../utils/requestContext');
 const { PARSER_VERSION, SCORE_VERSION, TAXONOMY_VERSION } = require('../config/aiVersions');
 
-const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
+// A trailing slash would make every path start with "//", which the AI service does not route.
+const AI_SERVICE_URL = (process.env.AI_SERVICE_URL || 'http://localhost:8000').replace(/\/+$/, '');
 // The example value is for development only; production does not start without a secret of its own.
 const AI_INTERNAL_SECRET =
   process.env.AI_INTERNAL_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-internal-secret');
@@ -77,3 +78,35 @@ exports.understandQueryViaAI = post('/api/v1/search/understand', (r) => ({
 }));
 exports.rankViaAI = post('/api/v1/search/rank', (r) => ({ taxonomy: r.taxonomy_version }));
 exports.listRolesViaAI = () => callAIService('/api/v1/gap/roles');
+
+// ─── Readiness ────────────────────────────────────────────
+// /api/readyz is public, so the answer is kept for a while: callers cannot make the API call the AI service at will.
+const PROBE_TIMEOUT_MS = 5000;
+const PROBE_CACHE_MS = 15000;
+let probe = null; // { at, promise }
+
+/** One authenticated round trip, so a wrong address and a wrong secret both show. Uses no language model. */
+async function probeAIService() {
+  let response;
+  try {
+    response = await fetch(`${AI_SERVICE_URL}/api/v1/gap/roles`, {
+      headers: { 'X-Internal-Secret': AI_INTERNAL_SECRET },
+      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+    });
+  } catch {
+    // Also a free AI service that is still waking up; the next check after that finds it.
+    return 'unreachable';
+  }
+  if (response.ok) return 'ready';
+  if (response.status === 401 || response.status === 403) return 'unauthorized';
+  return 'error';
+}
+
+/** 'ready', 'unreachable', 'unauthorized' (AI_INTERNAL_SECRET differs) or 'error'. Never throws. */
+exports.checkAIService = (now = Date.now()) => {
+  if (!probe || now - probe.at >= PROBE_CACHE_MS) {
+    probe = { at: now, promise: probeAIService().catch(() => 'error') };
+  }
+  return probe.promise;
+};
+exports.resetAIServiceCheck = () => { probe = null; };

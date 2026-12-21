@@ -32,6 +32,14 @@ const validatePdfMagicBytes = (buffer) => {
   return buffer.subarray(0, 5).toString('ascii') === '%PDF-';
 };
 
+/** Storage that was never configured is not a temporary fault: say so, and keep it out of the retries. */
+const STORAGE_OFF_MESSAGE = 'Resume storage is not available on this server yet.';
+const requireStorage = () => {
+  if (cloudinary.isStorageConfigured()) return;
+  logger.warn('Resume storage is off: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET are not all set.');
+  throw Object.assign(new AppError(STORAGE_OFF_MESSAGE, 503), { code: 'STORAGE_NOT_CONFIGURED' });
+};
+
 const QUICK_MS = 10000;
 /** No answer, or a fault at Cloudinary (the SDK reports a timeout as 499): asking again may help. */
 const isTemporary = (err) => !err?.http_code || err.http_code === 429 || err.http_code >= 499;
@@ -60,6 +68,7 @@ const uploadOnce = (publicId, buffer) =>
 
 /** Store a validated PDF so that it can only be read through a signed link. */
 const uploadResumeToPrivateStorage = async (buffer) => {
+  requireStorage();
   const publicId = `job-board-resumes/${crypto.randomUUID()}`;
   try {
     const result = await withRetry(() => uploadOnce(publicId, buffer));
@@ -74,6 +83,8 @@ const uploadResumeToPrivateStorage = async (buffer) => {
 
 /** Throws when the file may still be there. `invalidate` also clears copies in Cloudinary's delivery network. */
 const destroyStoredFile = async (publicId) => {
+  // Throwing keeps the deletion queued: the file may exist in the account that is configured later.
+  requireStorage();
   const { result } = await withRetry(() =>
     cloudinary.uploader.destroy(publicId, { resource_type: 'raw', type: 'authenticated', invalidate: true, timeout: 30000 })
   );
@@ -92,12 +103,14 @@ const deleteResumeFromStorage = async (publicId) => {
 };
 
 /** `cloudinary.url()` ignores `expires_at`. Cloudinary refuses this link once that time has passed. */
-const getSignedResumeUrl = (publicId, expiresInSeconds = 300) =>
-  cloudinary.utils.private_download_url(publicId, '', {
+const getSignedResumeUrl = (publicId, expiresInSeconds = 300) => {
+  requireStorage();
+  return cloudinary.utils.private_download_url(publicId, '', {
     resource_type: 'raw',
     type: 'authenticated',
     expires_at: Math.floor(Date.now() / 1000) + expiresInSeconds,
   });
+};
 
 upload.validatePdfMagicBytes = validatePdfMagicBytes;
 upload.uploadResumeToPrivateStorage = uploadResumeToPrivateStorage;

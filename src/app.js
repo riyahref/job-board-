@@ -66,6 +66,7 @@ app.use((req, res, next) => {
 
 const mongoose = require('mongoose');
 const redis = require('./config/redis');
+const { checkAIService } = require('./services/aiClient');
 
 // ─── Health & Readiness Checks ─────────────────────────────
 const healthPayload = () => ({
@@ -83,15 +84,19 @@ app.get('/api/health', (req, res) => {
   res.status(200).json(healthPayload());
 });
 
-app.get('/api/readyz', (req, res) => {
+// MongoDB and Redis decide readiness. The AI service is reported but does not: without it only the AI
+// features answer 503, and a free AI service that sleeps would otherwise make the whole API look down.
+app.get('/api/readyz', async (req, res) => {
   const mongoReady = mongoose.connection.readyState === 1;
   const redisReady = Boolean(redis && redis.status === 'ready');
   const ready = mongoReady && redisReady;
+  const aiService = await checkAIService();
   res.status(ready ? 200 : 503).json({
     success: ready,
     dependencies: {
       mongodb: mongoReady ? 'ready' : 'not_ready',
       redis: redisReady ? 'ready' : 'not_ready',
+      ai_service: aiService,
     },
   });
 });

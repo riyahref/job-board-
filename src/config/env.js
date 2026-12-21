@@ -15,6 +15,23 @@ const isSafeClientUrl = (value) => {
   }
 };
 
+// Browsers send the bare origin. CORS compares it as text, so "https://site/" would refuse the site itself.
+const isOrigin = (value) => {
+  try {
+    return new URL(value).origin === value;
+  } catch {
+    return false;
+  }
+};
+
+const isHttpUrl = (value) => {
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+};
+
 /** A secret that is missing, published or short. Development only needs one to be there. */
 const secretProblem = (name, value, production) => {
   if (!value) return `${name} is not set.`;
@@ -46,6 +63,11 @@ function checkEnv(env = process.env, { isApi = true } = {}) {
     if (!env.JWT_EXPIRES_IN) errors.push('JWT_EXPIRES_IN is not set.');
     if (production && !isSafeClientUrl(env.CLIENT_URL)) {
       errors.push('CLIENT_URL must be the https address of the website. It limits who may call the API, and emails link to it.');
+    } else if (env.CLIENT_URL && !isOrigin(env.CLIENT_URL)) {
+      errors.push('CLIENT_URL must be an origin only, such as https://hirelens.vercel.app: no path and no trailing slash.');
+    }
+    if (production && !isHttpUrl(env.AI_SERVICE_URL)) {
+      warnings.push('AI_SERVICE_URL is not an http(s) address: the AI features will answer 503.');
     }
     if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
       warnings.push('RESEND_API_KEY and EMAIL_FROM are not both set: no email will be sent, including password resets.');

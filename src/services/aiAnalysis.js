@@ -15,6 +15,7 @@ const JobMatch = require('../models/JobMatch');
 const FileDeletion = require('../models/FileDeletion');
 const logger = require('../utils/logger');
 const upload = require('../middleware/upload');
+const cloudinary = require('../config/cloudinary');
 const { parseResumeViaAI, parseJobViaAI } = require('./aiClient');
 const { PARSER_VERSION, SCORE_VERSION, TAXONOMY_VERSION } = require('../config/aiVersions');
 
@@ -182,6 +183,8 @@ async function releaseResumeFile(publicId) {
 
 /** Try again to delete files whose deletion failed, the longest waiting first. */
 async function retryFileDeletions() {
+  // Each attempt would fail at once. The records stay until storage is configured again.
+  if (!cloudinary.isStorageConfigured()) return;
   for (const { publicId } of await FileDeletion.find().sort('updatedAt').limit(100)) {
     try {
       if (!(await isFileInUse(publicId))) await upload.destroyStoredFile(publicId);
