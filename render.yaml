@@ -1,0 +1,109 @@
+# HireLens backend on Render's free plans. The website is deployed separately on Vercel (root directory: frontend).
+# Variables with `sync: false` are asked for once, when the Blueprint is first created.
+
+services:
+  # Node.js API. It also runs the AI job queue and the scheduled jobs, so it needs no worker service.
+  - type: web
+    name: hirelens-api
+    runtime: node
+    plan: free
+    region: singapore
+    repo: https://github.com/riyahref/job-board-
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      # The https address of the Vercel site, without a trailing slash. Required in production.
+      - key: CLIENT_URL
+        sync: false
+      # Key Value over the private network. REDIS_URL stays unset: with it the API would require TLS.
+      - key: REDIS_HOST
+        fromService:
+          name: hirelens-redis
+          type: keyvalue
+          property: host
+      - key: REDIS_PORT
+        fromService:
+          name: hirelens-redis
+          type: keyvalue
+          property: port
+      # The public https address of hirelens-ai. A free web service cannot receive private traffic.
+      - key: AI_SERVICE_URL
+        sync: false
+      - key: AI_INTERNAL_SECRET
+        fromService:
+          name: hirelens-ai
+          type: web
+          envVarKey: AI_INTERNAL_SECRET
+      # Long enough for a sleeping free AI service to wake up.
+      - key: AI_REQUEST_TIMEOUT_SECONDS
+        value: "60"
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      # An address on a domain verified in Resend.
+      - key: EMAIL_FROM
+        sync: false
+      # Signing secret of the Resend webhook for https://<api>/api/v1/webhooks/resend. Optional.
+      - key: RESEND_WEBHOOK_SECRET
+        sync: false
+
+  # FastAPI AI service. Public, because free services cannot receive private traffic;
+  # every endpoint except /health and /ready requires AI_INTERNAL_SECRET.
+  - type: web
+    name: hirelens-ai
+    runtime: python
+    plan: free
+    region: singapore
+    repo: https://github.com/riyahref/job-board-
+    branch: main
+    autoDeployTrigger: commit
+    rootDir: ai-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      # Generated once here; the API reads the same value.
+      - key: AI_INTERNAL_SECRET
+        generateValue: true
+      - key: LLM_PROVIDER
+        value: groq
+      # Groq API key. The service does not start without it while LLM_PROVIDER is groq.
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
+      # Candidate data stays in the service unless both are true and the user consents.
+      - key: LLM_ALLOW_CANDIDATE_DATA
+        value: "false"
+      - key: LLM_ZERO_DATA_RETENTION_CONFIRMED
+        value: "false"
+
+  # Rate limits and the AI job queue. Free: 25 MB, and its data is lost when it restarts.
+  - type: keyvalue
+    name: hirelens-redis
+    plan: free
+    region: singapore
+    # Reachable only from Render services in this workspace and region.
+    ipAllowList: []
+    # The job queue must not lose keys to eviction.
+    maxmemoryPolicy: noeviction
