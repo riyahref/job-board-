@@ -2,7 +2,9 @@ import uuid
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from app.config.logging import get_logger
+from app.config.settings import settings
 from app.providers.llm.factory import get_provider
+from app.security.authentication import internal_secret_problem
 from app.api.routes.health import router as health_router
 from app.api.routes.resume import router as resume_router
 from app.api.routes.job import router as job_router
@@ -15,6 +17,10 @@ logger = get_logger("hirelens-ai.main")
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    # A missing or published secret would let anyone call the service, so production stops here.
+    problem = internal_secret_problem(settings)
+    if problem:
+        raise RuntimeError(f"Invalid configuration: {problem}")
     provider = get_provider()  # Wrong provider settings stop the service here, not at the first request.
     logger.info(f"HireLens AI service starting, language model: {provider.name} {provider.model or ''}".strip())
     yield

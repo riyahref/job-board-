@@ -4,7 +4,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     ai_service_port: int = 8000
+    # The default is published, so it is accepted only outside production.
     ai_internal_secret: str = "dev-internal-secret"
+    # "production" turns on the startup checks. Render sets RENDER=true on every service, which counts too.
+    ai_env: str = "development"
+    render: bool = False
     ai_max_file_bytes: int = 5 * 1024 * 1024
     ai_request_timeout_seconds: int = 15
 
@@ -28,6 +32,10 @@ class Settings(BaseSettings):
     llm_zero_data_retention_confirmed: bool = False
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @property
+    def production(self) -> bool:
+        return self.ai_env.strip().lower() == "production" or self.render
 
 
 settings = Settings()
