@@ -1,0 +1,15 @@
+# Turns on the Groq language model for the AI service:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.llm.yml up -d
+#
+# LLM_API_KEY and the other LLM_ settings come from ai-service/.env when the container starts. They are
+# never part of an image (ai-service/.dockerignore leaves .env out) and never reach the API or the frontend.
+# The AI service then gets a way out to the internet, which it otherwise does not have.
+services:
+  ai-service:
+    env_file:
+      - path: ./ai-service/.env
+        required: true
+    environment:
+      - LLM_PROVIDER=groq
+    networks: [data, outside]

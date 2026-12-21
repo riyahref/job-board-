@@ -1,3 +1,10 @@
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
 # Shared by the API and the AI worker, which run the same code. API-only secrets are not here.
 x-app-env: &app-env
   # With NODE_ENV=production the API refuses to start on the example secrets below.
@@ -25,6 +32,9 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    networks: [data]
 
   redis:
     image: redis:7-alpine
@@ -38,40 +48,43 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    security_opt:
+      - no-new-privileges:true
+    networks: [data]
 
   ai-service:
+    <<: *hardening
     build: ./ai-service
     container_name: hirelens-ai-service
     environment:
       - AI_INTERNAL_SECRET=${AI_INTERNAL_SECRET:-dev-internal-secret}
-      - LLM_PROVIDER=${LLM_PROVIDER:-deterministic}
-      - LLM_API_KEY=${LLM_API_KEY:-}
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
+      # No language model: this service has no way out to the internet. docker-compose.llm.yml turns Groq on.
+      - LLM_PROVIDER=deterministic
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 15s
       timeout: 5s
       retries: 5
       start_period: 10s
+    networks: [data]
 
   api:
+    <<: *hardening
     build: .
     container_name: hirelens-api
     ports:
-      - "5000:5000"
+      # This computer only. Everyone else comes through the frontend, which reports their real address.
+      - "127.0.0.1:5000:5000"
     environment:
       <<: *app-env
       PORT: "5000"
       CLIENT_URL: "${CLIENT_URL:-http://localhost:3000}"
+      TRUST_PROXY_HOPS: "${TRUST_PROXY_HOPS:-1}"
       JWT_SECRET: "${JWT_SECRET:-hirelens-local-dev-jwt-secret}"
       JWT_EXPIRES_IN: "${JWT_EXPIRES_IN:-7d}"
-      EMAIL_HOST: "${EMAIL_HOST:-}"
-      EMAIL_PORT: "${EMAIL_PORT:-587}"
-      EMAIL_USER: "${EMAIL_USER:-}"
-      EMAIL_PASS: "${EMAIL_PASS:-}"
-      EMAIL_FROM: "${EMAIL_FROM:-noreply@hirelens.local}"
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      RESEND_WEBHOOK_SECRET: "${RESEND_WEBHOOK_SECRET:-}"
+      EMAIL_FROM: "${EMAIL_FROM:-}"
       AI_WORKER_MODE: separate
     depends_on:
       mongo:
@@ -80,13 +93,12 @@ services:
         condition: service_healthy
       ai-service:
         condition: service_healthy
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
     volumes:
       - ./logs:/app/logs
+    networks: [web, data, outside]
 
   ai-worker:
+    <<: *hardening
     build: .
     container_name: hirelens-ai-worker
     command: ["node", "worker.js"]
@@ -99,10 +111,7 @@ services:
         condition: service_healthy
       ai-service:
         condition: service_healthy
-    restart: unless-stopped
     stop_grace_period: 40s
-    security_opt:
-      - no-new-privileges:true
     healthcheck:
       test: ["CMD", "node", "worker.js", "--check"]
       interval: 15s
@@ -111,19 +120,27 @@ services:
       start_period: 20s
     volumes:
       - ./logs:/app/logs
+    networks: [data, outside]
 
   frontend:
+    <<: *hardening
     build: ./frontend
     container_name: hirelens-frontend
     ports:
-      - "3000:80"
+      - "3000:8080"
     depends_on:
       api:
         condition: service_healthy
-    security_opt:
-      - no-new-privileges:true
-    restart: unless-stopped
+    networks: [web]
 
 volumes:
   mongo_data:
   redis_data:
+
+networks:
+  # The database, Redis and the AI service hold private data and need no way in from or out to the internet.
+  data:
+    internal: true
+  web:
+  # For Cloudinary and Resend.
+  outside:

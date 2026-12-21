@@ -1,0 +1,1256 @@
+{
+ "notice": "SYNTHETIC. These companies and vacancies do not exist. Written by an AI assistant for HireLens as an initial evaluation set; not reviewed by a recruiter.",
+ "labels": "Skills are what the wording names, written before the parser was run on it. A list inside a list means any one of them. Ids starting with 'oov:' name skills that the HireLens taxonomy does not know, so that recall is not flattered. fit_for_cs_student is a provisional 0-3 judgement for a second-year computer science student with Node.js, Python and scikit-learn projects and no work experience: 3 apply, 2 reasonable, 1 a stretch, 0 no.",
+ "jobs": [
+  {
+   "id": "SJ-01",
+   "synthetic": true,
+   "role": "Backend Engineer",
+   "seniority": "intern",
+   "experience_years": 0,
+   "education": null,
+   "title": "Backend Engineering Intern (Node.js)",
+   "description": "Join the team behind our booking service. You will add endpoints, fix bugs and learn how we run software in production.",
+   "requirements": [
+    "Node.js and Express",
+    "Some experience with MongoDB or PostgreSQL",
+    "Git",
+    "Nice to have: Redis, Docker"
+   ],
+   "required_skills": [
+    "nodejs",
+    "express",
+    [
+     "mongodb",
+     "postgresql"
+    ],
+    "git"
+   ],
+   "preferred_skills": [
+    "redis",
+    "docker"
+   ],
+   "expected_relevant_skills": [
+    "docker",
+    "express",
+    "git",
+    "mongodb",
+    "nodejs",
+    "postgresql",
+    "redis"
+   ],
+   "evaluation_notes": "Entry level, MERN style",
+   "fit_for_cs_student": 3
+  },
+  {
+   "id": "SJ-02",
+   "synthetic": true,
+   "role": "Backend Engineer",
+   "seniority": "senior",
+   "experience_years": 6,
+   "education": null,
+   "title": "Senior Backend Engineer, Payments",
+   "description": "You own the ledger: correctness first, then speed. Expect design reviews, on-call weeks and a lot of SQL.",
+   "requirements": [
+    "6+ years building backend systems",
+    "Java or Kotlin",
+    "Spring Boot",
+    "PostgreSQL",
+    "Kafka",
+    "Experience with Kubernetes is a plus"
+   ],
+   "required_skills": [
+    [
+     "java",
+     "kotlin"
+    ],
+    "spring-boot",
+    "postgresql",
+    "kafka"
+   ],
+   "preferred_skills": [
+    "kubernetes"
+   ],
+   "expected_relevant_skills": [
+    "java",
+    "kafka",
+    "kotlin",
+    "kubernetes",
+    "postgresql",
+    "spring-boot"
+   ],
+   "evaluation_notes": "Needs many years; JVM stack",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-03",
+   "synthetic": true,
+   "role": "Backend Engineer",
+   "seniority": "mid",
+   "experience_years": 3,
+   "education": null,
+   "title": "Python Backend Developer",
+   "description": "Our logistics customers depend on our API every minute of the day. You will extend it and keep it quick.",
+   "requirements": [
+    "3+ years of Python",
+    "FastAPI or Django",
+    "PostgreSQL",
+    "Message queues such as RabbitMQ",
+    "Preferred: AWS"
+   ],
+   "required_skills": [
+    "python",
+    [
+     "fastapi",
+     "django"
+    ],
+    "postgresql",
+    "message-queues"
+   ],
+   "preferred_skills": [
+    "aws"
+   ],
+   "expected_relevant_skills": [
+    "aws",
+    "django",
+    "fastapi",
+    "message-queues",
+    "postgresql",
+    "python"
+   ],
+   "evaluation_notes": "RabbitMQ is only an example of a message queue",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-04",
+   "synthetic": true,
+   "role": "Backend Engineer",
+   "seniority": "junior",
+   "experience_years": 1,
+   "education": null,
+   "title": "Junior API Developer",
+   "description": "Small team, short feedback loops. You write REST endpoints in TypeScript and the tests that go with them.",
+   "requirements": [
+    "TypeScript",
+    "Node.js",
+    "REST API design",
+    "Jest or Mocha",
+    "Bonus: GraphQL"
+   ],
+   "required_skills": [
+    "typescript",
+    "nodejs",
+    "rest-api",
+    [
+     "jest",
+     "mocha"
+    ]
+   ],
+   "preferred_skills": [
+    "graphql"
+   ],
+   "expected_relevant_skills": [
+    "graphql",
+    "jest",
+    "mocha",
+    "nodejs",
+    "rest-api",
+    "typescript"
+   ],
+   "evaluation_notes": "Close to a student with Node projects",
+   "fit_for_cs_student": 3
+  },
+  {
+   "id": "SJ-05",
+   "synthetic": true,
+   "role": "Frontend Engineer",
+   "seniority": "mid",
+   "experience_years": 3,
+   "education": null,
+   "title": "Frontend Engineer, Design Systems",
+   "description": "You will look after the component library that nine product teams use.",
+   "requirements": [
+    "React",
+    "TypeScript",
+    "CSS",
+    "Accessibility knowledge",
+    "Storybook is a plus"
+   ],
+   "required_skills": [
+    "react",
+    "typescript",
+    "css",
+    "accessibility"
+   ],
+   "preferred_skills": [
+    "oov:storybook"
+   ],
+   "expected_relevant_skills": [
+    "accessibility",
+    "css",
+    "oov:storybook",
+    "react",
+    "typescript"
+   ],
+   "evaluation_notes": "Storybook is outside the taxonomy",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-06",
+   "synthetic": true,
+   "role": "Frontend Engineer",
+   "seniority": "junior",
+   "experience_years": 1,
+   "education": null,
+   "title": "Junior Frontend Developer (Vue)",
+   "description": "Help us rebuild a ticket shop used by theatres across the country.",
+   "requirements": [
+    "HTML and CSS",
+    "JavaScript",
+    "Vue.js",
+    "Preferred: Nuxt, Tailwind"
+   ],
+   "required_skills": [
+    "html",
+    "css",
+    "javascript",
+    "vue"
+   ],
+   "preferred_skills": [
+    "nuxt",
+    "tailwind"
+   ],
+   "expected_relevant_skills": [
+    "css",
+    "html",
+    "javascript",
+    "nuxt",
+    "tailwind",
+    "vue"
+   ],
+   "evaluation_notes": "Vue, not React",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-07",
+   "synthetic": true,
+   "role": "Full-Stack Engineer",
+   "seniority": "intern",
+   "experience_years": 0,
+   "education": null,
+   "title": "Full Stack Developer Intern (MERN)",
+   "description": "Build features end to end with a mentor at your side: the page, the endpoint and the data behind it.",
+   "requirements": [
+    "MongoDB, Express, React and Node.js",
+    "JavaScript",
+    "Git and GitHub",
+    "Preferred: JWT authentication, Socket.io"
+   ],
+   "required_skills": [
+    "mongodb",
+    "express",
+    "react",
+    "nodejs",
+    "javascript",
+    "git",
+    "github"
+   ],
+   "preferred_skills": [
+    "jwt",
+    "socketio"
+   ],
+   "expected_relevant_skills": [
+    "express",
+    "git",
+    "github",
+    "javascript",
+    "jwt",
+    "mongodb",
+    "nodejs",
+    "react",
+    "socketio"
+   ],
+   "evaluation_notes": "Typical MERN internship",
+   "fit_for_cs_student": 3
+  },
+  {
+   "id": "SJ-08",
+   "synthetic": true,
+   "role": "Full-Stack Engineer",
+   "seniority": "mid",
+   "experience_years": 4,
+   "education": null,
+   "title": "Full-Stack Engineer (Rails)",
+   "description": "One codebase, weekly releases and customers who answer the phone.",
+   "requirements": [
+    "4+ years of web development",
+    "Ruby on Rails",
+    "PostgreSQL",
+    "Comfortable with React",
+    "Nice to have: Heroku"
+   ],
+   "required_skills": [
+    "rails",
+    "postgresql",
+    "react"
+   ],
+   "preferred_skills": [
+    "oov:heroku"
+   ],
+   "expected_relevant_skills": [
+    "oov:heroku",
+    "postgresql",
+    "rails",
+    "react"
+   ],
+   "evaluation_notes": "'Ruby on Rails' names Rails; Ruby is implied",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-09",
+   "synthetic": true,
+   "role": "AI Engineer",
+   "seniority": "mid",
+   "experience_years": 2,
+   "education": null,
+   "title": "AI Engineer, Document Understanding",
+   "description": "You turn large language models into features that people in insurance can trust.",
+   "requirements": [
+    "Python",
+    "Experience with LLMs",
+    "Retrieval-augmented generation (RAG)",
+    "LangChain or similar",
+    "A vector database such as Pinecone or Qdrant",
+    "Preferred: FastAPI, Docker"
+   ],
+   "required_skills": [
+    "python",
+    "llm",
+    "rag",
+    "langchain",
+    [
+     "vector-databases",
+     "pinecone",
+     "qdrant"
+    ]
+   ],
+   "preferred_skills": [
+    "fastapi",
+    "docker"
+   ],
+   "expected_relevant_skills": [
+    "docker",
+    "fastapi",
+    "langchain",
+    "llm",
+    "pinecone",
+    "python",
+    "qdrant",
+    "rag",
+    "vector-databases"
+   ],
+   "evaluation_notes": "LLM application work",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-10",
+   "synthetic": true,
+   "role": "AI Engineer",
+   "seniority": "intern",
+   "experience_years": 0,
+   "education": null,
+   "title": "Generative AI Intern",
+   "description": "Prototype, measure, throw away, repeat. You will test prompts and build small demos for our support team.",
+   "requirements": [
+    "Python",
+    "Interest in generative AI and LLMs",
+    "Git",
+    "Preferred: Streamlit, NLP coursework"
+   ],
+   "required_skills": [
+    "python",
+    "llm",
+    "git"
+   ],
+   "preferred_skills": [
+    "oov:streamlit",
+    "nlp"
+   ],
+   "expected_relevant_skills": [
+    "git",
+    "llm",
+    "nlp",
+    "oov:streamlit",
+    "python"
+   ],
+   "evaluation_notes": "Entry level; Streamlit is outside the taxonomy",
+   "fit_for_cs_student": 2
+  },
+  {
+   "id": "SJ-11",
+   "synthetic": true,
+   "role": "Machine Learning Engineer",
+   "seniority": "intern",
+   "experience_years": 0,
+   "education": null,
+   "title": "Machine Learning Intern",
+   "description": "Work on demand forecasts for a grocery chain, from raw tables to a model someone uses.",
+   "requirements": [
+    "Python",
+    "scikit-learn",
+    "pandas and NumPy",
+    "Understanding of statistics",
+    "Preferred: XGBoost"
+   ],
+   "required_skills": [
+    "python",
+    "scikit-learn",
+    "pandas",
+    "numpy",
+    "statistics"
+   ],
+   "preferred_skills": [
+    "xgboost"
+   ],
+   "expected_relevant_skills": [
+    "numpy",
+    "pandas",
+    "python",
+    "scikit-learn",
+    "statistics",
+    "xgboost"
+   ],
+   "evaluation_notes": "Tabular ML, student friendly",
+   "fit_for_cs_student": 3
+  },
+  {
+   "id": "SJ-12",
+   "synthetic": true,
+   "role": "Machine Learning Engineer",
+   "seniority": "senior",
+   "experience_years": 5,
+   "education": "Degree in computer science or similar",
+   "title": "Senior Machine Learning Engineer, Ranking",
+   "description": "Our ranking models answer eleven thousand requests a second. You make them better and keep them cheap.",
+   "requirements": [
+    "5+ years in machine learning",
+    "PyTorch or TensorFlow",
+    "Spark",
+    "Airflow",
+    "Kubernetes",
+    "A degree in computer science or similar"
+   ],
+   "required_skills": [
+    "machine-learning",
+    [
+     "pytorch",
+     "tensorflow"
+    ],
+    "spark",
+    "airflow",
+    "kubernetes"
+   ],
+   "preferred_skills": [],
+   "expected_relevant_skills": [
+    "airflow",
+    "kubernetes",
+    "machine-learning",
+    "pytorch",
+    "spark",
+    "tensorflow"
+   ],
+   "evaluation_notes": "Senior, production scale",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-13",
+   "synthetic": true,
+   "role": "Computer Vision Engineer",
+   "seniority": "junior",
+   "experience_years": 1,
+   "education": null,
+   "title": "Computer Vision Engineer",
+   "description": "Teach cameras on farms to count fruit. Field trips included.",
+   "requirements": [
+    "Python",
+    "OpenCV",
+    "Deep learning with PyTorch",
+    "Preferred: C++"
+   ],
+   "required_skills": [
+    "python",
+    "opencv",
+    "deep-learning",
+    "pytorch"
+   ],
+   "preferred_skills": [
+    "cpp"
+   ],
+   "expected_relevant_skills": [
+    "cpp",
+    "deep-learning",
+    "opencv",
+    "python",
+    "pytorch"
+   ],
+   "evaluation_notes": "Student has OpenCV training only",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-14",
+   "synthetic": true,
+   "role": "Data Analyst",
+   "seniority": "junior",
+   "experience_years": 1,
+   "education": null,
+   "title": "Junior Data Analyst",
+   "description": "Answer questions from the sales and supply teams, and make sure the numbers agree with each other.",
+   "requirements": [
+    "SQL",
+    "Excel",
+    "Power BI or Tableau",
+    "Nice to have: Python"
+   ],
+   "required_skills": [
+    "sql",
+    "excel",
+    [
+     "power-bi",
+     "tableau"
+    ]
+   ],
+   "preferred_skills": [
+    "python"
+   ],
+   "expected_relevant_skills": [
+    "excel",
+    "power-bi",
+    "python",
+    "sql",
+    "tableau"
+   ],
+   "evaluation_notes": "BI tools, little code",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-15",
+   "synthetic": true,
+   "role": "Data Analyst",
+   "seniority": "mid",
+   "experience_years": 3,
+   "education": null,
+   "title": "Marketing Analyst",
+   "description": "You will explain which campaigns work, and say so when none do.",
+   "requirements": [
+    "3+ years in an analytics role",
+    "SQL and BigQuery",
+    "A/B testing",
+    "Looker Studio",
+    "Communication skills"
+   ],
+   "required_skills": [
+    "sql",
+    "bigquery",
+    "ab-testing",
+    "oov:looker-studio",
+    "communication"
+   ],
+   "preferred_skills": [],
+   "expected_relevant_skills": [
+    "ab-testing",
+    "bigquery",
+    "communication",
+    "oov:looker-studio",
+    "sql"
+   ],
+   "evaluation_notes": "Looker Studio is outside the taxonomy",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-16",
+   "synthetic": true,
+   "role": "Data Scientist",
+   "seniority": "junior",
+   "experience_years": 1,
+   "education": null,
+   "title": "Junior Data Scientist",
+   "description": "Study how patients move through a hospital and help planners avoid long waits.",
+   "requirements": [
+    "Python",
+    "pandas",
+    "Statistics",
+    "Machine learning basics",
+    "Preferred: data visualization with Matplotlib"
+   ],
+   "required_skills": [
+    "python",
+    "pandas",
+    "statistics",
+    "machine-learning"
+   ],
+   "preferred_skills": [
+    "data-visualization",
+    "matplotlib"
+   ],
+   "expected_relevant_skills": [
+    "data-visualization",
+    "machine-learning",
+    "matplotlib",
+    "pandas",
+    "python",
+    "statistics"
+   ],
+   "evaluation_notes": "Near the student's ML work",
+   "fit_for_cs_student": 2
+  },
+  {
+   "id": "SJ-17",
+   "synthetic": true,
+   "role": "Data Scientist",
+   "seniority": "senior",
+   "experience_years": 7,
+   "education": "Master's degree or PhD",
+   "title": "Lead Data Scientist, Credit Risk",
+   "description": "You lead four people and sign off models that a regulator will read.",
+   "requirements": [
+    "7+ years of experience",
+    "R or Python",
+    "Statistics",
+    "Leadership of a small team",
+    "Master's degree or PhD",
+    "SAS is welcome"
+   ],
+   "required_skills": [
+    [
+     "r",
+     "python"
+    ],
+    "statistics",
+    "leadership"
+   ],
+   "preferred_skills": [
+    "oov:sas"
+   ],
+   "expected_relevant_skills": [
+    "leadership",
+    "oov:sas",
+    "python",
+    "r",
+    "statistics"
+   ],
+   "evaluation_notes": "Seniority and degree rule out a student",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-18",
+   "synthetic": true,
+   "role": "Data Engineer",
+   "seniority": "mid",
+   "experience_years": 3,
+   "education": null,
+   "title": "Data Engineer",
+   "description": "You keep two hundred nightly jobs honest and replace the ones nobody understands.",
+   "requirements": [
+    "Python and SQL",
+    "Airflow",
+    "dbt",
+    "Snowflake",
+    "Preferred: Terraform"
+   ],
+   "required_skills": [
+    "python",
+    "sql",
+    "airflow",
+    "dbt",
+    "snowflake"
+   ],
+   "preferred_skills": [
+    "terraform"
+   ],
+   "expected_relevant_skills": [
+    "airflow",
+    "dbt",
+    "python",
+    "snowflake",
+    "sql",
+    "terraform"
+   ],
+   "evaluation_notes": "Modern warehouse stack",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-19",
+   "synthetic": true,
+   "role": "DevOps Engineer",
+   "seniority": "mid",
+   "experience_years": 3,
+   "education": null,
+   "title": "DevOps Engineer",
+   "description": "Forty services, one platform team. You make releases boring.",
+   "requirements": [
+    "Kubernetes",
+    "Terraform",
+    "AWS",
+    "CI/CD with GitHub Actions",
+    "Prometheus and Grafana",
+    "Bash"
+   ],
+   "required_skills": [
+    "kubernetes",
+    "terraform",
+    "aws",
+    "ci-cd",
+    "github-actions",
+    "prometheus",
+    "grafana",
+    "bash"
+   ],
+   "preferred_skills": [],
+   "expected_relevant_skills": [
+    "aws",
+    "bash",
+    "ci-cd",
+    "github-actions",
+    "grafana",
+    "kubernetes",
+    "prometheus",
+    "terraform"
+   ],
+   "evaluation_notes": "Student has Docker and GitHub Actions only",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-20",
+   "synthetic": true,
+   "role": "DevOps Engineer",
+   "seniority": "intern",
+   "experience_years": 0,
+   "education": null,
+   "title": "DevOps Intern",
+   "description": "Automate the things we still do by hand. There are many.",
+   "requirements": [
+    "Linux basics",
+    "Docker",
+    "Git",
+    "Interest in CI/CD pipelines",
+    "Preferred: GitHub Actions"
+   ],
+   "required_skills": [
+    "linux",
+    "docker",
+    "git",
+    "ci-cd"
+   ],
+   "preferred_skills": [
+    "github-actions"
+   ],
+   "expected_relevant_skills": [
+    "ci-cd",
+    "docker",
+    "git",
+    "github-actions",
+    "linux"
+   ],
+   "evaluation_notes": "Entry level platform work",
+   "fit_for_cs_student": 2
+  },
+  {
+   "id": "SJ-21",
+   "synthetic": true,
+   "role": "Cloud Engineer",
+   "seniority": "mid",
+   "experience_years": 4,
+   "education": null,
+   "title": "Cloud Engineer (Azure)",
+   "description": "Move a hospital group out of its basement data centre, one system at a time.",
+   "requirements": [
+    "4+ years in infrastructure",
+    "Microsoft Azure",
+    "Infrastructure as code with Terraform or Bicep",
+    "Networking",
+    "PowerShell"
+   ],
+   "required_skills": [
+    "azure",
+    "infrastructure-as-code",
+    [
+     "terraform",
+     "oov:bicep"
+    ],
+    "oov:networking",
+    "oov:powershell"
+   ],
+   "preferred_skills": [],
+   "expected_relevant_skills": [
+    "azure",
+    "infrastructure-as-code",
+    "oov:bicep",
+    "oov:networking",
+    "oov:powershell",
+    "terraform"
+   ],
+   "evaluation_notes": "Several skills are outside the taxonomy",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-22",
+   "synthetic": true,
+   "role": "Cloud Engineer",
+   "seniority": "junior",
+   "experience_years": 1,
+   "education": null,
+   "title": "Junior AWS Cloud Engineer",
+   "description": "You will run small cloud projects for local businesses and explain the bill to them.",
+   "requirements": [
+    "AWS",
+    "Linux",
+    "Python or Bash scripting",
+    "Serverless experience is a plus"
+   ],
+   "required_skills": [
+    "aws",
+    "linux",
+    [
+     "python",
+     "bash"
+    ]
+   ],
+   "preferred_skills": [
+    "serverless"
+   ],
+   "expected_relevant_skills": [
+    "aws",
+    "bash",
+    "linux",
+    "python",
+    "serverless"
+   ],
+   "evaluation_notes": "Student has no AWS",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-23",
+   "synthetic": true,
+   "role": "Cybersecurity Analyst",
+   "seniority": "junior",
+   "experience_years": 1,
+   "education": null,
+   "title": "SOC Analyst",
+   "description": "Watch, investigate, write it down. Shift work with a steady team.",
+   "requirements": [
+    "Knowledge of network security",
+    "SIEM tools such as Splunk",
+    "Linux",
+    "Incident response",
+    "Security+ certification preferred"
+   ],
+   "required_skills": [
+    "security",
+    "oov:siem",
+    "linux",
+    "oov:incident-response"
+   ],
+   "preferred_skills": [
+    "oov:security-plus"
+   ],
+   "expected_relevant_skills": [
+    "linux",
+    "oov:incident-response",
+    "oov:security-plus",
+    "oov:siem",
+    "security"
+   ],
+   "evaluation_notes": "Mostly outside the taxonomy",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-24",
+   "synthetic": true,
+   "role": "Cybersecurity Engineer",
+   "seniority": "mid",
+   "experience_years": 3,
+   "education": null,
+   "title": "Application Security Engineer",
+   "description": "Find the hole before someone else does, then help the team close it.",
+   "requirements": [
+    "Penetration testing",
+    "OWASP Top 10",
+    "Python",
+    "Secure code review",
+    "Preferred: Burp Suite"
+   ],
+   "required_skills": [
+    "penetration-testing",
+    "oov:owasp",
+    "python",
+    "oov:code-review"
+   ],
+   "preferred_skills": [
+    "oov:burp-suite"
+   ],
+   "expected_relevant_skills": [
+    "oov:burp-suite",
+    "oov:code-review",
+    "oov:owasp",
+    "penetration-testing",
+    "python"
+   ],
+   "evaluation_notes": "Specialist role",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-25",
+   "synthetic": true,
+   "role": "QA Engineer",
+   "seniority": "junior",
+   "experience_years": 1,
+   "education": null,
+   "title": "QA Automation Engineer",
+   "description": "Our checkout must work on a bad phone on a bad train. You prove that it does.",
+   "requirements": [
+    "JavaScript or TypeScript",
+    "Playwright or Cypress",
+    "API testing",
+    "CI/CD",
+    "Preferred: Jest"
+   ],
+   "required_skills": [
+    [
+     "javascript",
+     "typescript"
+    ],
+    [
+     "playwright",
+     "cypress"
+    ],
+    "oov:api-testing",
+    "ci-cd"
+   ],
+   "preferred_skills": [
+    "jest"
+   ],
+   "expected_relevant_skills": [
+    "ci-cd",
+    "cypress",
+    "javascript",
+    "jest",
+    "oov:api-testing",
+    "playwright",
+    "typescript"
+   ],
+   "evaluation_notes": "Partly covered by a JS student",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-26",
+   "synthetic": true,
+   "role": "QA Engineer",
+   "seniority": "mid",
+   "experience_years": 4,
+   "education": null,
+   "title": "Manual QA Specialist, Games",
+   "description": "Play it wrong on purpose and describe exactly how it broke.",
+   "requirements": [
+    "4+ years testing console games",
+    "Jira",
+    "Writing clear bug reports",
+    "Teamwork"
+   ],
+   "required_skills": [
+    "jira",
+    "teamwork"
+   ],
+   "preferred_skills": [],
+   "expected_relevant_skills": [
+    "jira",
+    "teamwork"
+   ],
+   "evaluation_notes": "Few technical skills",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-27",
+   "synthetic": true,
+   "role": "Product Analyst",
+   "seniority": "mid",
+   "experience_years": 2,
+   "education": null,
+   "title": "Product Analyst",
+   "description": "Sit with one product squad and tell them what users do, not what they say.",
+   "requirements": [
+    "SQL",
+    "A/B testing and experimentation",
+    "Product analytics tools like Mixpanel or Amplitude",
+    "Stakeholder management",
+    "Preferred: Python"
+   ],
+   "required_skills": [
+    "sql",
+    "ab-testing",
+    [
+     "oov:mixpanel",
+     "oov:amplitude"
+    ],
+    "stakeholder-management"
+   ],
+   "preferred_skills": [
+    "python"
+   ],
+   "expected_relevant_skills": [
+    "ab-testing",
+    "oov:amplitude",
+    "oov:mixpanel",
+    "python",
+    "sql",
+    "stakeholder-management"
+   ],
+   "evaluation_notes": "Analytics tools are outside the taxonomy",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-28",
+   "synthetic": true,
+   "role": "Product Designer",
+   "seniority": "intern",
+   "experience_years": 0,
+   "education": null,
+   "title": "Product Design Intern",
+   "description": "Sketch, test and redraw the flows that new customers see first.",
+   "requirements": [
+    "Figma",
+    "User research",
+    "Prototyping",
+    "A portfolio",
+    "HTML and CSS are a plus"
+   ],
+   "required_skills": [
+    "figma",
+    "oov:user-research",
+    "oov:prototyping"
+   ],
+   "preferred_skills": [
+    "html",
+    "css"
+   ],
+   "expected_relevant_skills": [
+    "css",
+    "figma",
+    "html",
+    "oov:prototyping",
+    "oov:user-research"
+   ],
+   "evaluation_notes": "Design role: the resume shows event design only",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-29",
+   "synthetic": true,
+   "role": "Mobile Developer",
+   "seniority": "junior",
+   "experience_years": 1,
+   "education": null,
+   "title": "React Native Developer",
+   "description": "One app, two stores, and a million commuters who notice every bug.",
+   "requirements": [
+    "React Native",
+    "TypeScript",
+    "REST APIs",
+    "Preferred: Firebase"
+   ],
+   "required_skills": [
+    "react-native",
+    "typescript",
+    "rest-api"
+   ],
+   "preferred_skills": [
+    "firebase"
+   ],
+   "expected_relevant_skills": [
+    "firebase",
+    "react-native",
+    "rest-api",
+    "typescript"
+   ],
+   "evaluation_notes": "React Native is listed on the resume, not shown in use",
+   "fit_for_cs_student": 2
+  },
+  {
+   "id": "SJ-30",
+   "synthetic": true,
+   "role": "Mobile Developer",
+   "seniority": "senior",
+   "experience_years": 6,
+   "education": null,
+   "title": "Senior iOS Engineer",
+   "description": "Own the player that four million people fall asleep to.",
+   "requirements": [
+    "6+ years of iOS development",
+    "Swift",
+    "SwiftUI",
+    "Unit testing",
+    "Mentoring"
+   ],
+   "required_skills": [
+    "ios",
+    "swift",
+    "oov:swiftui",
+    "unit-testing",
+    "mentoring"
+   ],
+   "preferred_skills": [],
+   "expected_relevant_skills": [
+    "ios",
+    "mentoring",
+    "oov:swiftui",
+    "swift",
+    "unit-testing"
+   ],
+   "evaluation_notes": "No overlap with the resume",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-31",
+   "synthetic": true,
+   "role": "Embedded Engineer",
+   "seniority": "mid",
+   "experience_years": 3,
+   "education": null,
+   "title": "Embedded Software Engineer",
+   "description": "Firmware for hearing aids: tiny memory, no second chances.",
+   "requirements": [
+    "C and C++",
+    "Real-time operating systems (RTOS)",
+    "Microcontrollers",
+    "Git"
+   ],
+   "required_skills": [
+    "c",
+    "cpp",
+    "oov:rtos",
+    "embedded-systems",
+    "git"
+   ],
+   "preferred_skills": [],
+   "expected_relevant_skills": [
+    "c",
+    "cpp",
+    "embedded-systems",
+    "git",
+    "oov:rtos"
+   ],
+   "evaluation_notes": "Must not match 'operating systems' coursework",
+   "fit_for_cs_student": 0
+  },
+  {
+   "id": "SJ-32",
+   "synthetic": true,
+   "role": "Site Reliability Engineer",
+   "seniority": "mid",
+   "experience_years": 3,
+   "education": null,
+   "title": "Site Reliability Engineer, Observability",
+   "description": "You build the alerts, dashboards and pipelines that tell others something is wrong.",
+   "requirements": [
+    "Go or Python",
+    "Monitoring and observability",
+    "Distributed systems",
+    "PostgreSQL and Redis",
+    "Docker",
+    "Preferred: OpenTelemetry"
+   ],
+   "required_skills": [
+    [
+     "go",
+     "python"
+    ],
+    "monitoring",
+    "distributed-systems",
+    "postgresql",
+    "redis",
+    "docker"
+   ],
+   "preferred_skills": [
+    "opentelemetry"
+   ],
+   "expected_relevant_skills": [
+    "distributed-systems",
+    "docker",
+    "go",
+    "monitoring",
+    "opentelemetry",
+    "postgresql",
+    "python",
+    "redis"
+   ],
+   "evaluation_notes": "Student built an observability platform, but has no years",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-33",
+   "synthetic": true,
+   "role": "Support Engineer",
+   "seniority": "junior",
+   "experience_years": 1,
+   "education": null,
+   "title": "Technical Support Engineer",
+   "description": "Customers write when something is broken. You read the logs, find the cause and answer in plain words.",
+   "requirements": [
+    "Clear written communication",
+    "SQL",
+    "Linux",
+    "Postman",
+    "Nice to have: Zendesk"
+   ],
+   "required_skills": [
+    "communication",
+    "sql",
+    "linux",
+    "postman"
+   ],
+   "preferred_skills": [
+    "oov:zendesk"
+   ],
+   "expected_relevant_skills": [
+    "communication",
+    "linux",
+    "oov:zendesk",
+    "postman",
+    "sql"
+   ],
+   "evaluation_notes": "Support, not development",
+   "fit_for_cs_student": 1
+  },
+  {
+   "id": "SJ-34",
+   "synthetic": true,
+   "role": "Blockchain Engineer",
+   "seniority": "mid",
+   "experience_years": 2,
+   "education": null,
+   "title": "Smart Contract Engineer",
+   "description": "Write contracts that hold other people's money. Sleep anyway.",
+   "requirements": [
+    "Solidity",
+    "Ethereum",
+    "Hardhat",
+    "TypeScript",
+    "No NFTs, we promise"
+   ],
+   "required_skills": [
+    "oov:solidity",
+    "oov:ethereum",
+    "oov:hardhat",
+    "typescript"
+   ],
+   "preferred_skills": [],
+   "expected_relevant_skills": [
+    "oov:ethereum",
+    "oov:hardhat",
+    "oov:solidity",
+    "typescript"
+   ],
+   "evaluation_notes": "Core skills are outside the taxonomy",
+   "fit_for_cs_student": 0
+  }
+ ]
+}

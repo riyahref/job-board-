@@ -1,41 +1,40 @@
-const net = require('net');
+const http = require('http');
 
-/** A real SMTP conversation on a local port. `silent` accepts connections and never answers. */
+/** A local stand-in for the Resend API. `silent` accepts requests and never answers. */
 module.exports = async function mailServer({ silent = false, port = 0 } = {}) {
   const messages = [];
-  const sockets = new Set();
-  const server = net.createServer((socket) => {
-    sockets.add(socket);
-    socket.on('error', () => {});
-    if (silent) return;
-    let data = null;
-    socket.write('220 test ESMTP\r\n');
-    let buffer = '';
-    socket.on('data', (chunk) => {
-      buffer += chunk;
-      let end;
-      while ((end = buffer.indexOf('\r\n')) >= 0) {
-        const line = buffer.slice(0, end);
-        buffer = buffer.slice(end + 2);
-        if (data !== null) {
-          if (line === '.') {
-            messages.push(data.replace(/=\r\n/g, '').replace(/=3D/g, '='));
-            data = null;
-            socket.write('250 stored\r\n');
-          } else data += `${line}\r\n`;
-        } else if (/^DATA/i.test(line)) {
-          data = '';
-          socket.write('354 go\r\n');
-        } else if (/^QUIT/i.test(line)) socket.end('221 bye\r\n');
-        else socket.write('250 ok\r\n');
+  const requests = [];
+  const ids = new Map();
+  const state = { answers: [] }; // Answers to give first: [status, body, headers], or 'lost' to store it and hang up.
+  const server = http.createServer((req, res) => {
+    let text = '';
+    req.on('data', (chunk) => { text += chunk; });
+    req.on('end', () => {
+      const key = req.headers['idempotency-key'];
+      const mail = JSON.parse(text);
+      requests.push({ key, authorization: req.headers.authorization, mail });
+      if (silent) return;
+      const answer = state.answers.shift();
+      if (Array.isArray(answer)) {
+        res.writeHead(answer[0], { 'content-type': 'application/json', ...answer[2] }).end(JSON.stringify(answer[1]));
+        return;
       }
+      if (!ids.has(key)) {
+        ids.set(key, `email-${ids.size + 1}-${Date.now()}`);
+        messages.push(`To: ${mail.to}\nFrom: ${mail.from}\nSubject: ${mail.subject}\n\n${mail.html}`);
+      }
+      if (answer === 'lost') return void req.socket.destroy();
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id: ids.get(key) }));
     });
   });
   await new Promise((r) => server.listen(port, '127.0.0.1', r));
-  const before = process.env.EMAIL_PORT;
-  process.env.EMAIL_PORT = String(server.address().port);
+  const before = process.env.RESEND_API_URL;
+  process.env.RESEND_API_URL = `http://127.0.0.1:${server.address().port}`;
   return {
     messages,
+    requests,
+    ids,
+    state,
     async next(match) {
       for (let i = 0; i < 60; i += 1) {
         const found = messages.find((m) => match.test(m));
@@ -45,8 +44,8 @@ module.exports = async function mailServer({ silent = false, port = 0 } = {}) {
       throw new Error(`No email matching ${match}`);
     },
     close() {
-      process.env.EMAIL_PORT = before;
-      sockets.forEach((s) => s.destroy());
+      process.env.RESEND_API_URL = before;
+      server.closeAllConnections();
       return new Promise((r) => server.close(r));
     },
   };

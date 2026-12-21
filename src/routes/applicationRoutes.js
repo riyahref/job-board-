@@ -35,7 +35,7 @@ router.delete('/:id/withdraw',
 
 // ─── Company routes ────────────────────────────────────────
 router.get('/company',
-  authorize('company', 'admin'),
+  authorize('company'),
   validate.query(lists.companyApplications),
   applicationController.getCompanyApplications
 );

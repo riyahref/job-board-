@@ -165,11 +165,11 @@ exports.getResumeDownloadUrl = catchAsync(async (req, res, next) => {
     return next(new AppError('Resume not found.', 404));
   }
 
-  const url = target.publicId
-    ? upload.getSignedResumeUrl(target.publicId)
-    : target.url;
+  if (!target.publicId) {
+    return next(new AppError('No file is stored for this resume. Please upload it again.', 404));
+  }
 
-  sendSuccess(res, { resumeUrl: url });
+  sendSuccess(res, { resumeUrl: upload.getSignedResumeUrl(target.publicId) });
 });
 
 // Consent to be found by verified companies. Off unless the candidate turns it on.

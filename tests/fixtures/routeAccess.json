@@ -1,0 +1,286 @@
+[
+  {
+    "route": "POST /auth/register",
+    "access": "all"
+  },
+  {
+    "route": "POST /auth/login",
+    "access": "all"
+  },
+  {
+    "route": "POST /auth/logout",
+    "access": "all"
+  },
+  {
+    "route": "POST /auth/forgot-password",
+    "access": "all"
+  },
+  {
+    "route": "POST /auth/reset-password",
+    "access": "all"
+  },
+  {
+    "route": "POST /auth/verify-email",
+    "access": "all"
+  },
+  {
+    "route": "GET /auth/me",
+    "access": "signed in"
+  },
+  {
+    "route": "PATCH /auth/password",
+    "access": "signed in"
+  },
+  {
+    "route": "POST /auth/resend-verification",
+    "access": "signed in"
+  },
+  {
+    "route": "DELETE /auth/account",
+    "access": "candidate"
+  },
+  {
+    "route": "GET /candidates/profile",
+    "access": "candidate"
+  },
+  {
+    "route": "PATCH /candidates/profile",
+    "access": "candidate"
+  },
+  {
+    "route": "PATCH /candidates/discoverability",
+    "access": "candidate"
+  },
+  {
+    "route": "GET /candidates/resumes",
+    "access": "candidate"
+  },
+  {
+    "route": "POST /candidates/resumes",
+    "access": "candidate"
+  },
+  {
+    "route": "PATCH /candidates/resumes/:resumeId/default",
+    "access": "candidate"
+  },
+  {
+    "route": "DELETE /candidates/resumes/:resumeId",
+    "access": "candidate"
+  },
+  {
+    "route": "GET /candidates/resumes/:resumeId/download",
+    "access": "candidate"
+  },
+  {
+    "route": "GET /companies",
+    "access": "public"
+  },
+  {
+    "route": "GET /companies/:id",
+    "access": "public"
+  },
+  {
+    "route": "GET /companies/me/profile",
+    "access": "company, admin"
+  },
+  {
+    "route": "POST /companies",
+    "access": "company"
+  },
+  {
+    "route": "PATCH /companies/:id",
+    "access": "owner, admin"
+  },
+  {
+    "route": "DELETE /companies/:id",
+    "access": "owner, admin"
+  },
+  {
+    "route": "PATCH /companies/:id/verify",
+    "access": "admin"
+  },
+  {
+    "route": "GET /jobs",
+    "access": "public"
+  },
+  {
+    "route": "GET /jobs/smart-search",
+    "access": "public"
+  },
+  {
+    "route": "GET /jobs/:id",
+    "access": "public"
+  },
+  {
+    "route": "GET /jobs/company/:companyId",
+    "access": "public"
+  },
+  {
+    "route": "GET /jobs/my/posted",
+    "access": "company, admin"
+  },
+  {
+    "route": "POST /jobs",
+    "access": "company"
+  },
+  {
+    "route": "PATCH /jobs/:id",
+    "access": "owner, admin"
+  },
+  {
+    "route": "DELETE /jobs/:id",
+    "access": "owner, admin"
+  },
+  {
+    "route": "POST /applications/job/:id",
+    "access": "candidate"
+  },
+  {
+    "route": "GET /applications/my",
+    "access": "candidate"
+  },
+  {
+    "route": "DELETE /applications/:id/withdraw",
+    "access": "candidate"
+  },
+  {
+    "route": "GET /applications/company",
+    "access": "company"
+  },
+  {
+    "route": "GET /applications/job/:jobId",
+    "access": "owner, admin"
+  },
+  {
+    "route": "GET /applications/:id",
+    "access": "applicant, company, admin"
+  },
+  {
+    "route": "GET /applications/:id/resume",
+    "access": "applicant, company, admin"
+  },
+  {
+    "route": "PATCH /applications/:id/status",
+    "access": "owner, admin"
+  },
+  {
+    "route": "POST /applications/:id/notes",
+    "access": "owner, admin"
+  },
+  {
+    "route": "GET /interviews",
+    "access": "signed in"
+  },
+  {
+    "route": "POST /interviews",
+    "access": "owner, admin"
+  },
+  {
+    "route": "PATCH /interviews/:id",
+    "access": "owner, admin"
+  },
+  {
+    "route": "PATCH /interviews/:id/cancel",
+    "access": "owner, admin"
+  },
+  {
+    "route": "GET /notifications",
+    "access": "signed in"
+  },
+  {
+    "route": "PATCH /notifications/read-all",
+    "access": "signed in"
+  },
+  {
+    "route": "PATCH /notifications/:id/read",
+    "access": "signed in"
+  },
+  {
+    "route": "POST /ai/resumes/:resumeId/process",
+    "access": "candidate"
+  },
+  {
+    "route": "GET /ai/resumes/:resumeId/status",
+    "access": "candidate"
+  },
+  {
+    "route": "GET /ai/resumes/:resumeId/analysis",
+    "access": "candidate"
+  },
+  {
+    "route": "GET /ai/recommended-jobs",
+    "access": "candidate"
+  },
+  {
+    "route": "GET /ai/career-gap",
+    "access": "candidate"
+  },
+  {
+    "route": "GET /ai/roles",
+    "access": "candidate"
+  },
+  {
+    "route": "POST /ai/matches",
+    "access": "candidate, company, admin"
+  },
+  {
+    "route": "GET /ai/matches/:matchId",
+    "access": "same people"
+  },
+  {
+    "route": "GET /ai/applications/:applicationId/match",
+    "access": "applicant, company, admin"
+  },
+  {
+    "route": "POST /ai/jobs/:jobId/analyze",
+    "access": "owner, admin"
+  },
+  {
+    "route": "GET /ai/jobs/:jobId/analysis",
+    "access": "signed in"
+  },
+  {
+    "route": "GET /ai/processing/:jobRecordId",
+    "access": "owner of the work"
+  },
+  {
+    "route": "POST /talent/search",
+    "access": "company"
+  },
+  {
+    "route": "GET /admin/overview",
+    "access": "admin"
+  },
+  {
+    "route": "GET /admin/users",
+    "access": "admin"
+  },
+  {
+    "route": "PATCH /admin/users/:id/status",
+    "access": "admin"
+  },
+  {
+    "route": "GET /admin/companies",
+    "access": "admin"
+  },
+  {
+    "route": "PATCH /admin/companies/:id/reject",
+    "access": "admin"
+  },
+  {
+    "route": "GET /admin/jobs",
+    "access": "admin"
+  },
+  {
+    "route": "PATCH /admin/jobs/:id/moderate",
+    "access": "admin"
+  },
+  {
+    "route": "GET /admin/audit-events",
+    "access": "admin"
+  },
+  {
+    "route": "POST /webhooks/resend",
+    "access": "Resend"
+  }
+]

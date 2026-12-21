@@ -29,6 +29,23 @@ Thumbs.db
 #Build and test output
 __pycache__/
 .pytest_cache/
+.venv/
 test-results/
+playwright-report/
+coverage/
+dist/
+build/
 frontend/dist/
 *.tsbuildinfo
+
+#Deployment tool state
+.vercel/
+
+
+#Private evaluation data: real resumes and anything derived from them
+HireLens-Test-Data/
+ai-service/evaluation/private/
+ai-service/evaluation/results/*_resumes_*.json
+
+#Design reference picture, a screenshot of another company's site
+/image.png

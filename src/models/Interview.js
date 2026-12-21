@@ -68,7 +68,8 @@ const interviewSchema = new mongoose.Schema(
       maxlength: 500,
     },
   },
-  { timestamps: true }
+  // Two changes at once: the second is refused instead of undoing the first, such as a cancellation.
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 interviewSchema.index({ application: 1 });

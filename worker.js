@@ -3,6 +3,7 @@
  * only adds work. Any number of workers may run; BullMQ gives each job to one of them.
  */
 require('dotenv').config();
+require('./src/config/network');
 
 const fs = require('fs');
 const os = require('os');
@@ -23,7 +24,7 @@ if (process.argv.includes('--check')) {
 }
 
 async function start() {
-  requireEnv({ needsJwt: false });
+  requireEnv({ isApi: false });
   await connectDB();
   const worker = startAIWorker();
   await worker.waitUntilReady();

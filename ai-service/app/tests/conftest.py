@@ -1,3 +1,10 @@
+import os
+
+# Tests never reach a real model, whatever ai-service/.env says. Environment variables win over that file.
+# test_llm_live.py builds its own provider and runs only when asked to.
+os.environ["LLM_PROVIDER"] = "deterministic"
+os.environ["LLM_API_KEY"] = ""
+
 from datetime import date
 
 import pytest

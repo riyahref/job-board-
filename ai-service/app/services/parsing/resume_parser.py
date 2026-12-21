@@ -39,10 +39,11 @@ SECTION_HEADERS = {
     r"work history|internships?|career history",
     "project": r"(?:personal |academic |key |selected |side |major |notable )?projects?|portfolio|open[- ]source(?: contributions)?",
     "education": r"education(?:al)?(?: (?:background|qualifications?|details))?|academics?|academic background|qualifications",
-    "certification": r"certifications?(?: (?:&|and) (?:courses|training|licenses))?|courses|licenses|training",
-    "achievement": r"achievements?|awards?(?: (?:&|and) (?:honou?rs|achievements))?|honou?rs|accomplishments|publications",
+    "certification": r"certifications?(?: (?:&|and) (?:courses|training|licenses|achievements?))?|courses|licenses|training",
+    "achievement": r"achievements?(?: (?:&|and) (?:certifications?|awards?))?|awards?(?: (?:&|and) (?:honou?rs|achievements))?|honou?rs|accomplishments|publications",
     "other": r"languages known|spoken languages|interests|hobbies|references|volunteer(?:ing)?(?: experience)?|"
-    r"extracurricular(?: activities)?|personal details|declaration",
+    r"extracurricular(?: activities)?|personal details|declaration|"
+    r"leadership(?: (?:(?:&|and) (?:community|activities|volunteering|involvement)|experience|roles))?|positions? of responsibility",
 }
 HEADER_PATTERNS = {name: re.compile(rf"^(?:{body})\s*:?$", re.IGNORECASE) for name, body in SECTION_HEADERS.items()}
 INLINE_HEADER = re.compile(
@@ -162,6 +163,19 @@ def _split_sections(text: str) -> tuple[list[_Line], list[str]]:
             # A labelled line stands on its own unless it already sits in that section.
             keep = content if inline_section == "project" else inline.group(2)
             lines.append(_Line(inline_section, keep, False))
+            continue
+        previous = lines[-1] if lines else None
+        if (
+            section == "skills"
+            and previous
+            and previous.section == "skills"
+            and not bullet
+            and ":" not in content
+            and re.match(r"[^:,]{2,40}:", previous.text)
+            and previous.text.count(",") >= 2
+        ):
+            # "Data: Python, SQL, Feature" + "Engineering": the list went on to the next line.
+            previous.text = f"{previous.text} {content}"
             continue
         lines.append(_Line(section, content, bullet))
     return lines, list(dict.fromkeys(found))

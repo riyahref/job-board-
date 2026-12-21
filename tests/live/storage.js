@@ -11,6 +11,10 @@ module.exports = async ({ port = 0 } = {}) => {
       const body = Buffer.concat(chunks);
       const url = new URL(req.url, 'http://x');
       const json = (status, value) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(value));
+      if (state.failOnce) {
+        state.failOnce = false;
+        return void req.socket.destroy();
+      }
       if (state.fail) return json(500, { error: { message: 'storage is down' } });
       if (url.pathname.endsWith('/upload')) {
         const text = body.toString('latin1');
@@ -26,6 +30,7 @@ module.exports = async ({ port = 0 } = {}) => {
       }
       if (url.pathname.endsWith('/destroy')) {
         const asked = decodeURIComponent(body.toString());
+        state.lastDestroy = asked;
         for (const id of files.keys()) if (asked.includes(id)) files.delete(id);
         return json(200, { result: 'ok' });
       }

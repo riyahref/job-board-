@@ -134,7 +134,10 @@ exports.getJobAnalysis = catchAsync(async (req, res, next) => {
   if (!analysis) {
     return next(new AppError('Job analysis not found.', 404));
   }
-  sendSuccess(res, { analysis });
+  // A language model's reading, and why it failed, are for the people who manage the job.
+  const body = analysis.toObject();
+  if (!ownsJob(job, req.user) && body.parsedRequirements) delete body.parsedRequirements.llm_review;
+  sendSuccess(res, { analysis: body });
 });
 
 exports.getProcessingJob = catchAsync(async (req, res, next) => {
@@ -175,13 +178,16 @@ exports.requestMatch = catchAsync(async (req, res, next) => {
     if (!applicationId) {
       return next(new AppError('applicationId is required for recruiter match evaluation.', 400));
     }
-    const application = await Application.findById(applicationId).populate('company', 'user');
+    const application = await Application.findById(applicationId).select('+resumePublicId').populate('company', 'user');
     if (!application) {
       return next(new AppError('Application not found.', 404));
     }
     const isOwner = application.company?.user?.toString() === req.user.userId;
     if (!isOwner && req.user.role !== 'admin') {
       return next(new AppError('You are not authorized to evaluate this application.', 403));
+    }
+    if (!application.resumePublicId) {
+      return next(new AppError('No resume file is attached to this application.', 404));
     }
     if (jobId && jobId !== application.job.toString()) {
       return next(new AppError('This application is for a different job.', 400));

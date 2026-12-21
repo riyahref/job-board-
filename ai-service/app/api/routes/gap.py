@@ -1,8 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from starlette.concurrency import run_in_threadpool
+
+from app.providers.llm.factory import get_provider
 
 from app.schemas.gap import GapRequest, GapResponse, RolesResponse, RoleSummary
 from app.security.authentication import verify_internal_secret
 from app.services.gap.gap_analyzer import UnknownRoleError, analyze_gap
+from app.services.llm.gap_advice import advise
 from app.services.skills.taxonomy import get_role_profiles
 
 router = APIRouter(prefix="/api/v1/gap", dependencies=[Depends(verify_internal_secret)])
@@ -19,12 +23,19 @@ def list_roles():
 
 
 @router.post("/analyze", response_model=GapResponse)
-def analyze(payload: GapRequest):
+async def analyze(payload: GapRequest, request: Request):
     try:
-        analysis = analyze_gap(payload.parsed_resume, payload.parsed_job, payload.role_id, payload.as_of)
+        analysis = await run_in_threadpool(
+            analyze_gap, payload.parsed_resume, payload.parsed_job, payload.role_id, payload.as_of
+        )
     except UnknownRoleError as err:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"code": "UNKNOWN_ROLE", "message": "Unknown target role."},
         ) from err
+    advice = await advise(
+        analysis, get_provider(), payload.external_processing_consent, request.headers.get("X-Correlation-Id")
+    )
+    if advice is not None:
+        analysis = analysis.model_copy(update={"llm_advice": advice})
     return GapResponse(analysis=analysis)

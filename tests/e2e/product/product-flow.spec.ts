@@ -1,6 +1,6 @@
 /**
  * The whole product in a browser: real uploads, email links, hiring steps and moderation.
- * The API must send files to http://127.0.0.1:15099 and email to port 15025 (see docs/product-completion/TESTING.md).
+ * The API must send files to http://127.0.0.1:15099 and email to port 15025 (see playwright.config.ts).
  */
 import mongoose from 'mongoose';
 import { test, expect, type Page } from '@playwright/test';
@@ -75,6 +75,7 @@ test('from a draft job to an interview, a withdrawal and a deleted account', asy
     await expect(rec.getByText('Company profile saved.')).toBeVisible();
 
     await rec.getByRole('link', { name: 'Manage Jobs' }).click();
+    await rec.getByRole('link', { name: 'New job' }).click();
     await rec.getByLabel('Job title').fill(title);
     await rec.getByLabel('Description (min 50 chars)').fill('Own payment services from design to production with a small team.');
     await rec.getByLabel('Requirements (one per line)').fill('Python\nPostgreSQL\nTerraform');
@@ -93,10 +94,13 @@ test('from a draft job to an interview, a withdrawal and a deleted account', asy
     expect(saved?.applicationDeadline.toISOString()).toBe(new Date(`${day}T23:59:59+05:30`).toISOString());
 
     const card = rec.getByRole('article', { name: title });
-    await card.getByRole('button', { name: 'Edit' }).click();
-    await expect(card.getByLabel('Salary to', { exact: true })).toHaveValue('3000000');
-    await card.getByLabel('City').fill('Bengaluru');
-    await card.getByRole('button', { name: 'Save Changes' }).click();
+    await card.getByRole('link', { name: 'Edit' }).click();
+    await expect(rec.getByLabel('Salary to', { exact: true })).toHaveValue('3000000');
+    await rec.getByLabel('City').fill('Bengaluru');
+    await rec.getByRole('button', { name: 'Save Changes' }).click();
+    await expect(rec.getByRole('heading', { name: title })).toBeVisible();
+    await expect(rec.getByText('Bengaluru, India')).toBeVisible();
+    await rec.getByRole('link', { name: 'Manage Jobs' }).click();
     await card.getByRole('button', { name: 'Publish' }).click();
     await expect(card.getByText('active', { exact: true })).toBeVisible();
   });
@@ -149,6 +153,9 @@ test('from a draft job to an interview, a withdrawal and a deleted account', asy
     await expect(item).toContainText('Not found: Terraform');
     if (process.env.E2E_SHOTS) await me.screenshot({ path: `${process.env.E2E_SHOTS}/dashboard.png`, fullPage: true });
     await item.getByRole('link', { name: title, exact: true }).click();
+    await expect(me).toHaveURL(/\/jobs\/[0-9a-f]{24}/);
+    // The dashboard stays on screen until the job page has loaded.
+    await expect(me.getByRole('heading', { level: 1, name: title })).toBeVisible();
     await expect(me.getByText('Bengaluru, India')).toBeVisible();
     await expect(me.getByText(/20,00,000|2,000,000/)).toBeVisible();
     await me.getByLabel('Select Saved Resume').selectOption({ index: 1 });
@@ -196,6 +203,8 @@ test('from a draft job to an interview, a withdrawal and a deleted account', asy
   await test.step('password reset by email, then account deletion', async () => {
     await me.getByRole('button', { name: 'Logout' }).click();
     await me.getByRole('link', { name: 'Forgot your password?' }).click();
+    await expect(me).toHaveURL(/forgot-password/);
+    await expect(me.getByRole('heading', { level: 1, name: 'Forgotten password' })).toBeVisible();
     await me.getByLabel('Email').fill(email);
     await me.getByRole('button', { name: 'Send link' }).click();
     await expect(me.getByText(/If that address has an account/)).toBeVisible();

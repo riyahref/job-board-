@@ -8,7 +8,20 @@ describe('HireLens Frontend', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders HireLens navigation and jobs discovery by default', async () => {
+  it('opens with the landing page, with a way in for candidates and for recruiters', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    window.history.pushState({}, '', '/');
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 1, name: /Find the Right Opportunity/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Find a job' })).toHaveAttribute('href', '/register?role=candidate');
+    expect(screen.getByRole('link', { name: 'Hire someone' })).toHaveAttribute('href', '/register?role=company');
+    fireEvent.click(screen.getByRole('button', { name: /Terraform/ }));
+    expect(screen.getByText(/It is never guessed/)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled(); // Visitors need no API to read it.
+  });
+
+  it('renders HireLens navigation and jobs discovery', async () => {
+    window.history.pushState({}, '', '/jobs');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
         JSON.stringify({

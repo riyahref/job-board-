@@ -37,12 +37,16 @@ async function deleteCandidate(userId) {
     talentDiscovery: { isDiscoverable: false, consentedAt: null },
   }).select('+resumes.publicId');
 
-  for (const application of await Application.find({ candidate: userId }).select('+resumePublicId')) {
-    await withdraw(application);
-  }
+  const withdrawAll = async () => {
+    for (const application of await Application.find({ candidate: userId }).select('+resumePublicId')) {
+      await withdraw(application);
+    }
+  };
+  await withdrawAll();
   const files = user.resumes.map((r) => r.publicId);
   // Before the files: a file is only deleted when nothing refers to it.
   await User.deleteOne({ _id: userId });
+  await withdrawAll(); // Again, for an application sent in between.
   for (const file of files) await releaseResumeFile(file);
 
   await Promise.all([

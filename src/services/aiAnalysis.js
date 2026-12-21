@@ -12,6 +12,8 @@ const Job = require('../models/Job');
 const ResumeAnalysis = require('../models/ResumeAnalysis');
 const JobAnalysis = require('../models/JobAnalysis');
 const JobMatch = require('../models/JobMatch');
+const FileDeletion = require('../models/FileDeletion');
+const logger = require('../utils/logger');
 const upload = require('../middleware/upload');
 const { parseResumeViaAI, parseJobViaAI } = require('./aiClient');
 const { PARSER_VERSION, SCORE_VERSION, TAXONOMY_VERSION } = require('../config/aiVersions');
@@ -52,12 +54,11 @@ const isCurrentMatch = (match, job) =>
 async function findResumeFile({ userId, resumeId, source }) {
   if (source === 'application') {
     const application = await Application.findOne({ _id: resumeId, candidate: userId }).select(
-      '+resumePublicId resumeUrl'
+      '+resumePublicId'
     );
     return (
       application && {
         filename: 'resume.pdf',
-        url: application.resumeUrl,
         publicId: application.resumePublicId,
       }
     );
@@ -69,7 +70,7 @@ async function findResumeFile({ userId, resumeId, source }) {
 async function analyzeResume({ userId, resumeId, source = 'saved' }) {
   const key = { userId, resumeId, parserVersion: PARSER_VERSION };
   const resume = await findResumeFile({ userId, resumeId, source });
-  if (!resume) throw processingError('RESUME_NOT_FOUND', 'Resume not found for processing.');
+  if (!resume?.publicId) throw processingError('RESUME_NOT_FOUND', 'Resume not found for processing.');
 
   await ResumeAnalysis.findOneAndUpdate(
     key,
@@ -77,8 +78,7 @@ async function analyzeResume({ userId, resumeId, source = 'saved' }) {
     { upsert: true, returnDocument: 'after' }
   );
 
-  const downloadUrl = resume.publicId ? upload.getSignedResumeUrl(resume.publicId) : resume.url;
-  const response = await fetch(downloadUrl, { signal: AbortSignal.timeout(15000) });
+  const response = await fetch(upload.getSignedResumeUrl(resume.publicId), { signal: AbortSignal.timeout(15000) });
   if (!response.ok) {
     throw processingError('STORAGE_ERROR', `Failed to fetch resume from storage (${response.status}).`);
   }
@@ -170,12 +170,27 @@ async function ensureJobAnalysis(job) {
   return analysis;
 }
 
+const isFileInUse = async (publicId) =>
+  Boolean(
+    (await Application.exists({ resumePublicId: publicId })) || (await User.exists({ 'resumes.publicId': publicId }))
+  );
+
 /** Delete a stored file unless a saved resume or an application still points to it. */
 async function releaseResumeFile(publicId) {
-  if (!publicId) return;
-  const inUse =
-    (await Application.exists({ resumePublicId: publicId })) || (await User.exists({ 'resumes.publicId': publicId }));
-  if (!inUse) await upload.deleteResumeFromStorage(publicId);
+  if (publicId && !(await isFileInUse(publicId))) await upload.deleteResumeFromStorage(publicId);
+}
+
+/** Try again to delete files whose deletion failed, the longest waiting first. */
+async function retryFileDeletions() {
+  for (const { publicId } of await FileDeletion.find().sort('updatedAt').limit(100)) {
+    try {
+      if (!(await isFileInUse(publicId))) await upload.destroyStoredFile(publicId);
+      await FileDeletion.deleteOne({ publicId });
+    } catch (err) {
+      logger.warn(`Stored file still not deleted: ${err?.http_code || err?.message || 'no answer'}`);
+      await FileDeletion.add(publicId);
+    }
+  }
 }
 
 /** Remove everything derived from a resume. */
@@ -200,4 +215,5 @@ module.exports = {
   purgeResume,
   purgeJob,
   releaseResumeFile,
+  retryFileDeletions,
 };

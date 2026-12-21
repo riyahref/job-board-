@@ -1,13 +1,12 @@
 /**
- * Browser check of the Phase 4 features. Resumes live in Cloudinary in normal use, so this
- * spec seeds one straight into a throwaway database and serves the PDF itself.
+ * Browser check of the AI features. Resumes live in private storage, so this spec puts one
+ * straight into a throwaway database and into the stand-in for that storage (see playwright.config.ts).
  * Skipped unless E2E_SEED_MONGO_URI is set to a local "*_live_test" database.
  */
-import http from 'node:http';
-import type { AddressInfo } from 'node:net';
 import mongoose from 'mongoose';
 import { test, expect, type Page } from '@playwright/test';
 import makePdf from '../../live/pdf.js';
+import startStorage from '../../live/storage.js';
 import { apiCall, TEST_PASSWORD, uniqueEmail } from '../helpers/api';
 
 const SEED_URI = process.env.E2E_SEED_MONGO_URI || '';
@@ -23,18 +22,16 @@ Mar 2021 - Present
 SKILLS
 Python, FastAPI, PostgreSQL, Kafka, Docker`;
 
-let fileIsBroken = false;
-let server: http.Server;
+let storage: Awaited<ReturnType<typeof startStorage>>;
 let db: mongoose.Connection;
 
 test.beforeAll(async () => {
-  server = http.createServer((_req, res) => res.end(fileIsBroken ? '%PDF-1.4 broken' : makePdf(RESUME)));
-  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+  storage = await startStorage({ port: 15099 });
   db = await mongoose.createConnection(SEED_URI).asPromise();
 });
 test.afterAll(async () => {
   await db.close();
-  server.close();
+  await storage.close();
 });
 
 async function register(role: string, name: string) {
@@ -45,6 +42,17 @@ async function register(role: string, name: string) {
   expect(res.status).toBe(201);
   return { email, token: res.body.data.token as string };
 }
+/** A stored resume, as an upload would leave it. Returns its id and the key of its file. */
+async function seedResume(email: string, filename: string) {
+  const _id = new mongoose.Types.ObjectId();
+  const publicId = `e2e/${_id}`;
+  storage.files.set(publicId, makePdf(RESUME));
+  await db.collection('users').updateOne(
+    { email },
+    { $set: { resumes: [{ _id, filename, publicId, url: `https://permanent.example/${publicId}`, isDefault: true, uploadedAt: new Date() }] } }
+  );
+  return { resumeId: _id, publicId };
+}
 async function loginAs(page: Page, token: string, path: string) {
   await page.goto('/login');
   await page.evaluate((t) => localStorage.setItem('hirelens_token', t), token);
@@ -54,12 +62,7 @@ async function loginAs(page: Page, token: string, path: string) {
 test('candidate and recruiter use the AI features end to end', async ({ browser }) => {
   const candidate = await register('candidate', 'Asha Rao');
   const recruiter = await register('company', 'Rec Owner');
-  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/cv`;
-  const resumeId = new mongoose.Types.ObjectId();
-  await db.collection('users').updateOne(
-    { email: candidate.email },
-    { $set: { resumes: [{ _id: resumeId, filename: 'asha.pdf', url, isDefault: true, uploadedAt: new Date() }] } }
-  );
+  const { resumeId } = await seedResume(candidate.email, 'asha.pdf');
   await apiCall('/companies', {
     method: 'POST',
     body: JSON.stringify({ name: 'E2E Co', description: 'A company used by browser tests.', industry: 'Technology' }),
@@ -136,18 +139,13 @@ test('candidate and recruiter use the AI features end to end', async ({ browser 
 
 test('a failed analysis can be retried, and deleting the resume removes it', async ({ page }) => {
   const candidate = await register('candidate', 'Retry Person');
-  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/cv`;
-  const resumeId = new mongoose.Types.ObjectId();
-  await db.collection('users').updateOne(
-    { email: candidate.email },
-    { $set: { resumes: [{ _id: resumeId, filename: 'retry.pdf', url, isDefault: true, uploadedAt: new Date() }] } }
-  );
+  const { resumeId, publicId } = await seedResume(candidate.email, 'retry.pdf');
   await loginAs(page, candidate.token, '/candidate/resumes');
 
-  fileIsBroken = true;
+  storage.files.set(publicId, Buffer.from('%PDF-1.4 broken'));
   await page.getByRole('button', { name: 'Analyze with AI' }).click();
   await expect(page.getByRole('alert')).toContainText('could not be read', { timeout: 20_000 });
-  fileIsBroken = false;
+  storage.files.set(publicId, makePdf(RESUME));
   await page.getByRole('button', { name: 'Analyze with AI' }).click();
   await expect(page.getByTestId('skill-profile')).toContainText('FastAPI', { timeout: 20_000 });
 

@@ -9,9 +9,22 @@ const { sendSuccess } = require('../utils/response');
 const { findPage } = require('../utils/paging');
 const { createNotification } = require('../utils/notify');
 const { recordAudit } = require('../utils/audit');
-const { sendStatusUpdateEmail } = require('../utils/email');
+const { sendInterviewEmail } = require('../utils/email');
 
 const UPCOMING = ['scheduled', 'rescheduled'];
+const CLOSED = ['accepted', 'rejected', 'withdrawn'];
+
+async function emailCandidate(event, interview) {
+  const [candidate, company, job] = await Promise.all([
+    User.findById(interview.candidate).select('name email'),
+    Company.findById(interview.company).select('name'),
+    Job.findById(interview.job).select('title'),
+  ]);
+  if (!candidate || !company || !job) return;
+  sendInterviewEmail({
+    event, interview, candidateName: candidate.name, candidateEmail: candidate.email, jobTitle: job.title, companyName: company.name,
+  });
+}
 
 exports.listInterviews = catchAsync(async (req, res) => {
   const filter = {};
@@ -51,7 +64,7 @@ exports.scheduleInterview = catchAsync(async (req, res, next) => {
   if (job.postedBy.toString() !== req.user.userId && req.user.role !== 'admin') {
     return next(new AppError('You are not authorized to schedule interviews for this application.', 403));
   }
-  if (['accepted', 'rejected', 'withdrawn'].includes(application.status)) {
+  if (CLOSED.includes(application.status)) {
     return next(new AppError(`This application is already ${application.status}.`, 400));
   }
 
@@ -69,18 +82,16 @@ exports.scheduleInterview = catchAsync(async (req, res, next) => {
     notes,
   });
 
-  if (application.status !== 'interview_scheduled') {
-    application.status = 'interview_scheduled';
-    application.statusHistory.push({
-      status: 'interview_scheduled', changedBy: req.user.userId, note: 'Interview scheduled',
-    });
-    await application.save();
-  }
-
-  // A withdrawal at the same moment found no interview to cancel.
-  if (!(await Application.exists({ _id: application._id }))) {
+  // Only while the application is still open: it may have been rejected or withdrawn in the meantime.
+  const scheduled = application.status === 'interview_scheduled'
+    ? {}
+    : {
+        $set: { status: 'interview_scheduled', statusUpdatedAt: new Date() },
+        $push: { statusHistory: { status: 'interview_scheduled', changedBy: req.user.userId, note: 'Interview scheduled' } },
+      };
+  if (!(await Application.findOneAndUpdate({ _id: application._id, status: { $nin: CLOSED } }, scheduled))) {
     await Interview.deleteOne({ _id: interview._id });
-    return next(new AppError('The candidate has just withdrawn this application.', 409));
+    return next(new AppError('This application was withdrawn or decided meanwhile.', 409));
   }
 
   await createNotification({
@@ -99,16 +110,7 @@ exports.scheduleInterview = catchAsync(async (req, res, next) => {
     metadata: { applicationId: application._id },
   });
 
-  const [candidate, company] = await Promise.all([
-    User.findById(application.candidate).select('name email'),
-    Company.findById(application.company).select('name'),
-  ]);
-  if (candidate && company) {
-    sendStatusUpdateEmail({
-      candidateName: candidate.name, candidateEmail: candidate.email, jobTitle: job.title, companyName: company.name,
-      newStatus: 'interview_scheduled',
-    });
-  }
+  await emailCandidate('scheduled', interview);
 
   sendSuccess(res, { interview }, 201);
 });
@@ -150,6 +152,7 @@ exports.updateInterview = catchAsync(async (req, res, next) => {
       message: 'Your scheduled interview details have been updated.',
       metadata: { interviewId: interview._id },
     });
+    await emailCandidate('updated', interview);
   }
 
   sendSuccess(res, { interview });
@@ -169,6 +172,7 @@ exports.cancelInterview = catchAsync(async (req, res) => {
     message: 'Your scheduled interview has been cancelled.',
     metadata: { interviewId: interview._id },
   });
+  await emailCandidate('cancelled', interview);
 
   sendSuccess(res, { interview });
 });

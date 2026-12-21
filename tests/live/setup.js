@@ -15,7 +15,9 @@ Object.assign(process.env, {
   // A test may start ./storage.js on this port. The SDK chooses between http and https once, when it loads.
   CLOUDINARY_URL: 'cloudinary://none:none@none?upload_prefix=http://127.0.0.1:15099',
   CLOUDINARY_CLOUD_NAME: 'none', CLOUDINARY_API_KEY: 'none', CLOUDINARY_API_SECRET: 'none',
-  EMAIL_HOST: '127.0.0.1', EMAIL_PORT: '1', EMAIL_USER: '', EMAIL_PASS: '',
+  // Nothing listens here unless a test starts ./mail.js, so no test can reach the real service.
+  RESEND_API_KEY: 'test-key', RESEND_API_URL: 'http://127.0.0.1:1', EMAIL_FROM: 'HireLens <test@hirelens.test>',
+  RESEND_WEBHOOK_SECRET: 'whsec_bGl2ZS10ZXN0LXNlY3JldA==',
 });
 
 const mongoose = require('mongoose');

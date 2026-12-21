@@ -61,6 +61,7 @@ export interface UserProfile {
   resumes?: ResumeItem[];
   talentDiscovery?: { isDiscoverable: boolean; consentedAt?: string | null };
   isProfileComplete?: boolean;
+  createdAt?: string;
 }
 
 export interface Company {
@@ -90,6 +91,7 @@ export interface Job {
   applicationDeadline: string;
   status: 'active' | 'paused' | 'closed' | 'draft';
   totalApplications: number;
+  createdAt?: string;
   isModerated?: boolean;
   moderationReason?: string | null;
   company?: Company;
@@ -110,6 +112,8 @@ export interface Application {
   candidate: UserProfile;
   company: Company;
   coverLetter?: string;
+  /** False when no resume file is stored, so there is nothing to open or evaluate. */
+  hasResume?: boolean;
   status: ApplicationStatus;
   statusHistory?: Array<{ status: string; note?: string; changedAt: string }>;
   notes?: Array<{ _id?: string; text: string; createdAt: string }>;
@@ -139,6 +143,7 @@ export interface NotificationItem {
   message: string;
   isRead: boolean;
   createdAt: string;
+  metadata?: { applicationId?: string; jobId?: string; interviewId?: string; resumeId?: string; companyId?: string };
 }
 
 export interface AuditEventItem {
@@ -167,10 +172,31 @@ export interface ResumeAnalysis {
       languages: string[];
       frameworks: string[];
     };
-    experience?: Array<{ title?: string | null; description: string[] }>;
-    projects?: Array<{ name?: string | null; description?: string | null }>;
+    experience?: Array<{
+      title?: string | null;
+      company?: string | null;
+      duration?: string | null;
+      description?: string[];
+      skills_used?: string[];
+    }>;
+    projects?: Array<{ name?: string | null; description?: string | null; technologies?: string[] }>;
   } | null;
   updatedAt: string;
+}
+
+export interface JobAnalysis {
+  _id: string;
+  analysisStatus: ResumeAnalysis['processingStatus'];
+  parsedRequirements?: {
+    requirements?: Array<{ label: string; kind: RequirementKind; evidence?: string | null }>;
+    /** Only for the job's owner and admins. Never changes estimates. */
+    llm_review?: {
+      status: 'completed' | 'failed' | 'skipped';
+      reason?: string | null;
+      skills: Array<{ label: string; kind: 'required' | 'preferred'; evidence: string; also_found_by_rules: boolean }>;
+      notice: string;
+    } | null;
+  } | null;
 }
 
 export interface SkillEvidence {

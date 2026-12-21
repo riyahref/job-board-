@@ -2,13 +2,12 @@ FROM python:3.12-alpine
 
 WORKDIR /app
 
-RUN apk upgrade --no-cache \
-    && apk add --no-cache libxml2-dev libxslt-dev gcc musl-dev \
-    && pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1"
-
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt \
-    && apk del gcc musl-dev
+# The service never installs anything, so the installers do not stay in the image.
+RUN apk upgrade --no-cache \
+    && pip install --no-cache-dir --only-binary :all: -r requirements.txt \
+    && pip uninstall -y --root-user-action=ignore setuptools wheel pip \
+    && rm -rf /usr/local/lib/python3.12/ensurepip
 
 COPY app ./app
 

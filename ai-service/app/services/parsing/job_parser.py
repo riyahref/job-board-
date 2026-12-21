@@ -32,6 +32,58 @@ EXPERIENCE_WORD = re.compile(r"\b(?:experience|exp|background|hands[- ]on|profes
 COMPANY_AGE = re.compile(r"\b(?:we have|we've|our company|founded|in business|history|over the (?:last|past))\b", re.IGNORECASE)
 
 
+EXAMPLES = re.compile(r"\s*[(,]?\s*(?:such as|like|e\.g\.,?|for example,?)\s*", re.IGNORECASE)
+
+# Phrases around the name of a skill: "Some experience with Solidity", "Figma skills".
+SKILL_PHRASE = re.compile(
+    r"^(?:(?:some|strong|good|solid|basic|proven|deep|hands[- ]on|working|practical|professional)\s+)*"
+    r"(?:(?:experience|knowledge|understanding|familiarity|proficiency|expertise|skills?)\s+(?:of|with|in)\s+)?",
+    re.IGNORECASE,
+)
+SKILL_PHRASE_END = re.compile(r"\s+(?:experience|knowledge|skills?|expertise|proficiency|basics)$", re.IGNORECASE)
+# Words that show a line is about the person, the contract or the work and does not name a skill.
+NOT_A_SKILL = re.compile(
+    r"\b(?:a|an|the|to|of|for|on|at|with|from|your|our|you|we|us|i|is|are|be|no|not|without|years?|yrs?|months?|degree|diploma|bachelor\S*|"
+    r"master\S*|ph\.?d|graduates?|students?|shifts?|hours?|time|weekends?|travel|office|remote|hybrid|relocat\w*|visa|permit|licen[cs]e|"
+    r"salary|portfolio|resume|cv|english|fluent|fluency|native|attitude|motivated|passion\w*|learner|player|thinker|willing\w*|able|ability|"
+    r"interest\w*|comfortable|curious|clear|friendly|reliable|similar|etc|background|immediate\w*|joiners?|citizen\w*)\b|\d{3,}",
+    re.IGNORECASE,
+)
+
+
+KNOWN = "\0"
+
+
+def _unknown_skills(clause: str) -> list[list[str]]:
+    """Names in a requirement line that the taxonomy does not have, as `custom:` ids.
+
+    Leaving them out would let a job for a Solidity developer look like a perfect fit on TypeScript alone.
+    """
+    # Known names become a mark first, so that "CI/CD" and "A/B testing" are not cut at the slash.
+    text = clause
+    for m in sorted(find_skill_mentions(clause, skill_list=True), key=lambda m: -m.start):
+        text = f"{text[: m.start]}{KNOWN}{text[m.end:]}"
+    text = PREFERRED_CUE.sub(" ", REQUIRED_CUE.sub(" ", text)).replace("&", " and ")
+    text = re.sub(r"\([^)]*\)", " ", text).strip(" .:;,-•*")
+    parts = [p for p in re.split(r"\s*(?:,|/|\band\b|\bor\b)\s*", text, flags=re.IGNORECASE) if p]
+    names = []
+    for part in parts:
+        if KNOWN in part:
+            names.append(None)
+            continue
+        name = SKILL_PHRASE_END.sub("", SKILL_PHRASE.sub("", part.strip())).strip(" .:;-")
+        words = name.split()
+        # Inside a longer line only capitalized names count; a short line of its own is a name as it stands.
+        is_name = 1 <= len(words) <= 3 and len(name) > 1 and not NOT_A_SKILL.search(name)
+        if is_name and (len(parts) == 1 or re.search(r"[A-Z]", name)):
+            names.append(normalize_skill(name))
+    is_choice = re.search(r"\bor\b|/", text, re.IGNORECASE)
+    if is_choice and None in names:
+        return []  # An alternative to a skill we do know.
+    found = [n for n in names if n and n.startswith("custom:")]
+    return [found] if is_choice and found else [[n] for n in found]
+
+
 def _groups(line: str, mentions: list[Mention]) -> list[list[str]]:
     """Join skills that the text offers as alternatives: "AWS, GCP or Azure", "React/Vue"."""
     groups: list[list[str]] = []
@@ -47,7 +99,12 @@ def _groups(line: str, mentions: list[Mention]) -> list[list[str]]:
     previous: Mention | None = None
     for mention in mentions:
         gap = line[previous.end: mention.start] if previous else ""
-        if previous and re.fullmatch(r"\s*(?:,|/|,?\s*(?:or|and/or))\s*", gap, re.IGNORECASE):
+        if previous and EXAMPLES.fullmatch(gap):
+            # "Message queues such as RabbitMQ": either will do. What was listed before stays as it is.
+            last = run.pop()
+            close()
+            run, run_is_choice = [last], True
+        elif previous and re.fullmatch(r"\s*(?:,|/|,?\s*(?:or|and/or))\s*", gap, re.IGNORECASE):
             if re.search(r"or|/", gap, re.IGNORECASE):
                 run_is_choice = True
         else:
@@ -115,7 +172,8 @@ def parse_job_description(req: JobParseRequest) -> ParsedJob:
         # "Python is required, Go is a plus" carries both kinds, so decide per clause.
         for clause in re.split(r"[;.]\s|,\s+(?=[^,]*\b(?:is|are|would be)\b[^,]*\b(?:plus|bonus|preferred|required|advantage)\b)|\bbut\b", line):
             mentions = [m for m in find_skill_mentions(clause, skill_list=source == "requirements") if not m.negated]
-            if not mentions:
+            unknown = _unknown_skills(clause) if source == "requirements" else []
+            if not mentions and not unknown:
                 continue
             if PREFERRED_CUE.search(clause):
                 kind = "preferred"
@@ -125,7 +183,7 @@ def parse_job_description(req: JobParseRequest) -> ParsedJob:
                 kind = mode
             else:
                 kind = "required" if source == "requirements" else "mentioned"
-            for options in _groups(clause, mentions):
+            for options in _groups(clause, mentions) + unknown:
                 add(options, "preferred" if kind == "mentioned" else kind, source, clause.strip())
 
     for mention in find_skill_mentions(req.title):

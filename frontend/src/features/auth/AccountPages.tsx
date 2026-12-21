@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
-import { Message } from '../../components/ui/Controls';
+import { roleHome } from '../../app/router/paths';
+import { Message, PasswordField } from '../../components/ui/Controls';
+import { Card, PageHeader, useTitle } from '../../components/ui/Page';
+import { toast } from '../../components/ui/Toasts';
 import { apiRequest } from '../../services/api/client';
 import { errorText } from '../../services/format';
 
@@ -39,12 +42,13 @@ function useLinkToken() {
 }
 
 export const ForgotPasswordPage: React.FC = () => {
+  useTitle('Forgotten password');
   const [email, setEmail] = useState('');
   const { busy, message, run } = useAction();
   return (
-    <div className="card" style={{ maxWidth: 440, margin: '2rem auto' }}>
+    <div className="stack stack-loose">
       <h1>Forgotten password</h1>
-      <p className="ai-muted">We send you a link to choose a new one. It works for 30 minutes.</p>
+      <p className="muted">We send you a link to choose a new one. It works for 30 minutes.</p>
       <Message value={message} />
       <form
         className="stack"
@@ -56,18 +60,19 @@ export const ForgotPasswordPage: React.FC = () => {
         <label>Email<input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Sending...' : 'Send link'}</button>
       </form>
-      <p><Link to="/login">Back to sign in</Link></p>
+      <p className="ui"><Link to="/login">Back to sign in</Link></p>
     </div>
   );
 };
 
 export const ResetPasswordPage: React.FC = () => {
+  useTitle('Choose a new password');
   const token = useLinkToken();
   const [password, setPassword] = useState('');
   const [done, setDone] = useState(false);
   const { busy, message, run } = useAction();
   return (
-    <div className="card" style={{ maxWidth: 440, margin: '2rem auto' }}>
+    <div className="stack stack-loose">
       <h1>Choose a new password</h1>
       <Message value={message} />
       {done ? (
@@ -82,12 +87,9 @@ export const ResetPasswordPage: React.FC = () => {
             void run(() => post('/auth/reset-password', { token, password })).then(setDone);
           }}
         >
-          <label>
-            New password (min 8 chars)
-            <input className="input" type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} />
-          </label>
+          <PasswordField label="New password (min 8 chars)" isNew value={password} onChange={setPassword} />
           <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Saving...' : 'Save password'}</button>
-          <Link to="/forgot-password">Ask for a new link</Link>
+          <p className="ui"><Link to="/forgot-password">Ask for a new link</Link></p>
         </form>
       )}
     </div>
@@ -95,23 +97,24 @@ export const ResetPasswordPage: React.FC = () => {
 };
 
 export const VerifyEmailPage: React.FC = () => {
+  useTitle('Confirm your email address');
   const token = useLinkToken();
   const { user, refreshUser } = useAuth();
   const [done, setDone] = useState(false);
   const { busy, message, run } = useAction();
   return (
-    <div className="card" style={{ maxWidth: 440, margin: '2rem auto' }}>
+    <div className="card stack measure">
       <h1>Confirm your email address</h1>
       <Message value={message} />
       {done ? (
-        <Link to={user ? '/' : '/login'} className="btn btn-primary">Continue</Link>
+        <div><Link to={user ? roleHome(user.role) : '/login'} className="btn btn-primary">Continue</Link></div>
       ) : !token ? (
         <p>This link is not complete. You can ask for a new one in <Link to="/settings">Settings</Link>.</p>
       ) : (
         // A click, so that mail programs which open links in advance do not use it up.
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-primary self-start"
           disabled={busy}
           onClick={() => void run(() => post('/auth/verify-email', { token })).then((ok) => {
             setDone(ok);
@@ -135,65 +138,70 @@ export const SettingsPage: React.FC = () => {
   const removal = useAction();
 
   return (
-    <div className="stack" style={{ maxWidth: 560 }}>
-      <h1>Settings</h1>
+    <div className="narrow">
+      <PageHeader title="Settings" description="Your sign-in details." />
+      <div className="stack">
+        <Card title="Email address">
+          <div className="stack">
+            <p className="row ui">{user?.email} <span className={`badge ${user?.isEmailVerified ? 'badge-success' : 'badge-warning'}`}>{user?.isEmailVerified ? 'Confirmed' : 'Not confirmed'}</span></p>
+            <Message value={email.message} />
+            {!user?.isEmailVerified && (
+              <div>
+                <button type="button" className="btn btn-secondary" disabled={email.busy} onClick={() => void email.run(() => post('/auth/resend-verification'))}>
+                  Send a new link
+                </button>
+              </div>
+            )}
+          </div>
+        </Card>
 
-      <section className="card">
-        <h2 style={{ marginTop: 0 }}>Email address</h2>
-        <p>{user?.email} <span className={`badge ${user?.isEmailVerified ? 'badge-success' : 'badge-warning'}`}>{user?.isEmailVerified ? 'Confirmed' : 'Not confirmed'}</span></p>
-        <Message value={email.message} />
-        {!user?.isEmailVerified && (
-          <button type="button" className="btn btn-secondary" disabled={email.busy} onClick={() => void email.run(() => post('/auth/resend-verification'))}>
-            Send a new link
-          </button>
-        )}
-      </section>
-
-      <section className="card">
-        <h2 style={{ marginTop: 0 }}>Change password</h2>
-        <p className="ai-muted">This signs you out everywhere else.</p>
-        <Message value={password.message} />
-        <form
-          className="stack"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void password.run(async () => {
-              await changePassword(current, next);
-              setCurrent('');
-              setNext('');
-              return 'Your password was changed.';
-            });
-          }}
-        >
-          <label>Current password<input className="input" type="password" autoComplete="current-password" required minLength={8} value={current} onChange={(e) => setCurrent(e.target.value)} /></label>
-          <label>New password (min 8 chars)<input className="input" type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={next} onChange={(e) => setNext(e.target.value)} /></label>
-          <button type="submit" className="btn btn-primary" disabled={password.busy}>Change password</button>
-        </form>
-      </section>
-
-      {user?.role === 'candidate' && (
-        <section className="card" style={{ borderColor: 'var(--danger)' }}>
-          <h2 style={{ marginTop: 0 }}>Delete account</h2>
-          <p>
-            This withdraws all your applications and permanently deletes your profile, resumes and their analyses. It cannot
-            be undone.
-          </p>
-          <Message value={removal.message} />
+        <Card title="Change password">
           <form
             className="stack"
             onSubmit={(e) => {
               e.preventDefault();
-              void removal.run(async () => {
-                await deleteAccount(confirmation);
+              void password.run(async () => {
+                await changePassword(current, next);
+                setCurrent('');
+                setNext('');
+                toast('Your password was changed.');
                 return undefined;
               });
             }}
           >
-            <label>Your password<input className="input" type="password" autoComplete="current-password" required minLength={8} value={confirmation} onChange={(e) => setConfirmation(e.target.value)} /></label>
-            <button type="submit" className="btn btn-danger" disabled={removal.busy}>{removal.busy ? 'Deleting...' : 'Delete my account'}</button>
+            <p className="muted ui">This signs you out everywhere else.</p>
+            <Message value={password.message} />
+            <div className="grid-2">
+              <PasswordField label="Current password" value={current} onChange={setCurrent} />
+              <PasswordField label="New password (min 8 chars)" isNew value={next} onChange={setNext} />
+            </div>
+            <div><button type="submit" className="btn btn-primary" disabled={password.busy}>{password.busy ? 'Changing...' : 'Change password'}</button></div>
           </form>
-        </section>
-      )}
+        </Card>
+
+        {user?.role === 'candidate' && (
+          <Card title="Delete account" className="card-danger">
+            <form
+              className="stack"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void removal.run(async () => {
+                  await deleteAccount(confirmation);
+                  return undefined;
+                });
+              }}
+            >
+              <p className="ui">
+                This withdraws all your applications and permanently deletes your profile, resumes and their analyses. It cannot
+                be undone.
+              </p>
+              <Message value={removal.message} />
+              <PasswordField label="Your password" value={confirmation} onChange={setConfirmation} />
+              <div><button type="submit" className="btn btn-danger" disabled={removal.busy}>{removal.busy ? 'Deleting...' : 'Delete my account'}</button></div>
+            </form>
+          </Card>
+        )}
+      </div>
     </div>
   );
 };

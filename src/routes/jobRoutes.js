@@ -23,10 +23,10 @@ router.get('/company/:companyId', cache(600), validate.query(longList), jobContr
 //protected routes
 router.use(protect);
 
-router.get('/my/posted', validate.query(longList), jobController.getMyJobs);
+router.get('/my/posted', authorize('company', 'admin'), validate.query(longList), jobController.getMyJobs);
 
 router.post('/', 
-    authorize('company', 'admin'), 
+    authorize('company'),
     validate(createJobSchema), 
     jobController.createJob
 );

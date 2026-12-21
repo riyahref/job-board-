@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { apiRequest } from '../../services/api/client';
-import { EmptyState, ErrorState, LoadingState, StatusBadge } from '../../components/ui/StateViews';
-import type { SmartJobSearchResult } from '../../types/api';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui/StateViews';
+import { errorText } from '../../services/format';
+import type { Job, SmartJobSearchResult } from '../../types/api';
+import { JobCard } from '../jobs/JobCard';
 
 /** Search jobs in plain words. Falls back to keyword search on the server when needed. */
-export const SmartJobSearch: React.FC = () => {
+export const SmartJobSearch: React.FC<{ base?: string; actionFor?: (job: Job) => React.ReactNode }> = ({ base = '/jobs', actionFor }) => {
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
 
@@ -19,16 +20,15 @@ export const SmartJobSearch: React.FC = () => {
   const result = data?.data;
 
   return (
-    <div style={{ display: 'grid', gap: '1rem' }}>
+    <div className="stack">
       <form
-        className="card"
-        style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'end' }}
+        className="toolbar smart-search"
         onSubmit={(e) => {
           e.preventDefault();
           setQuery(text.trim());
         }}
       >
-        <label style={{ flex: '1 1 260px' }}>
+        <label className="grow">
           Describe the job you want
           <input
             className="input"
@@ -42,10 +42,10 @@ export const SmartJobSearch: React.FC = () => {
       </form>
 
       {isFetching && <LoadingState message="Searching jobs..." />}
-      {!isFetching && error && <ErrorState message={(error as Error).message} onRetry={() => void refetch()} />}
+      {!isFetching && error && <ErrorState message={errorText(error)} onRetry={() => void refetch()} />}
       {!isFetching && result && (
         <>
-          <p className="ai-muted" style={{ margin: 0 }} role="status">
+          <p className="muted ui" role="status">
             {result.mode === 'concept' && result.understanding
               ? `Matched on skills: ${result.understanding.requirements.map((r) => r.label).join(', ')}`
               : 'Showing keyword results.'}
@@ -55,20 +55,15 @@ export const SmartJobSearch: React.FC = () => {
           )}
           <div className="grid-2">
             {result.results.map(({ job, matched }) => (
-              <article key={job._id} className="card">
-                <div className="ai-row">
-                  <h2 style={{ margin: 0, fontSize: '1.1rem' }}><Link to={`/jobs/${job._id}`}>{job.title}</Link></h2>
-                  <StatusBadge status={job.jobType} />
-                </div>
-                <p className="ai-muted" style={{ margin: '0.35rem 0' }}>{job.company?.name || 'Company'}</p>
+              <JobCard key={job._id} job={job} base={base} action={actionFor?.(job)}>
                 {matched.length > 0 && (
-                  <p style={{ margin: 0, fontSize: '0.9rem' }}>
-                    Why: {matched
+                  <p className="ui why-line">
+                    <strong>Why:</strong> {matched
                       .map((m) => (m.status === 'matched' ? m.label : `${m.label} (through ${m.via.join(', ')})`))
                       .join('; ')}
                   </p>
                 )}
-              </article>
+              </JobCard>
             ))}
           </div>
         </>

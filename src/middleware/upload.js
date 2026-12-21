@@ -3,6 +3,7 @@ const multer = require('multer');
 const cloudinary = require('../config/cloudinary');
 const AppError = require('../utils/AppError');
 const logger = require('../utils/logger');
+const FileDeletion = require('../models/FileDeletion');
 
 const ALLOWED_MIME_TYPES = ['application/pdf'];
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -31,45 +32,62 @@ const validatePdfMagicBytes = (buffer) => {
   return buffer.subarray(0, 5).toString('ascii') === '%PDF-';
 };
 
-/**
- * Upload validated PDF buffer to Cloudinary with authenticated (private) access.
- */
-const uploadResumeToPrivateStorage = (buffer) => {
-  const publicId = `job-board-resumes/${crypto.randomUUID()}`;
-  return new Promise((resolve, reject) => {
+const QUICK_MS = 10000;
+/** No answer, or a fault at Cloudinary (the SDK reports a timeout as 499): asking again may help. */
+const isTemporary = (err) => !err?.http_code || err.http_code === 429 || err.http_code >= 499;
+
+/** Repeat a call once after a temporary failure, unless the person has been waiting for long already. */
+async function withRetry(call) {
+  const started = Date.now();
+  try {
+    return await call();
+  } catch (err) {
+    if (!isTemporary(err) || Date.now() - started > QUICK_MS) throw err;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return call();
+  }
+}
+
+const uploadOnce = (publicId, buffer) =>
+  new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      {
-        public_id: publicId,
-        resource_type: 'raw',
-        type: 'authenticated',
-        overwrite: false,
-        timeout: 30000,
-      },
-      (error, result) => {
-        if (error) {
-          logger.error(`Resume upload failed: ${error.http_code || ''} ${error.message || 'no answer'}`);
-          return reject(new AppError('The file could not be stored. Please try again shortly.', 503));
-        }
-        resolve({
-          url: result.secure_url,
-          publicId: result.public_id,
-        });
-      }
+      // Without overwriting, a repeat finds the file of an attempt whose answer was lost.
+      { public_id: publicId, resource_type: 'raw', type: 'authenticated', overwrite: false, timeout: 30000 },
+      (error, result) => (error ? reject(error) : resolve(result))
     );
     stream.end(buffer);
   });
+
+/** Store a validated PDF so that it can only be read through a signed link. */
+const uploadResumeToPrivateStorage = async (buffer) => {
+  const publicId = `job-board-resumes/${crypto.randomUUID()}`;
+  try {
+    const result = await withRetry(() => uploadOnce(publicId, buffer));
+    return { url: result.secure_url, publicId: result.public_id };
+  } catch (err) {
+    logger.error(`Resume upload failed: ${err?.http_code || ''} ${err?.message || 'no answer'}`);
+    // It may have arrived although the answer did not, and nothing would refer to it.
+    if (isTemporary(err)) await FileDeletion.add(publicId);
+    throw new AppError('The file could not be stored. Please try again shortly.', 503);
+  }
 };
 
+/** Throws when the file may still be there. `invalidate` also clears copies in Cloudinary's delivery network. */
+const destroyStoredFile = async (publicId) => {
+  const { result } = await withRetry(() =>
+    cloudinary.uploader.destroy(publicId, { resource_type: 'raw', type: 'authenticated', invalidate: true, timeout: 30000 })
+  );
+  if (result !== 'ok' && result !== 'not found') throw new Error(`Unexpected answer: ${result}`);
+};
+
+/** The record is already gone, so the request succeeds either way. A failed deletion is repeated every hour. */
 const deleteResumeFromStorage = async (publicId) => {
   if (!publicId) return;
   try {
-    await cloudinary.uploader.destroy(publicId, {
-      resource_type: 'raw',
-      type: 'authenticated',
-    });
+    await destroyStoredFile(publicId);
   } catch (err) {
-    // The record is already gone, so the request still succeeds. The id allows a manual clean-up.
-    logger.error(`Stored resume not deleted: ${publicId} ${err?.http_code || ''}`);
+    logger.error(`Stored resume not deleted yet: ${err?.http_code || err?.message || 'no answer'}`);
+    await FileDeletion.add(publicId);
   }
 };
 
@@ -83,6 +101,7 @@ const getSignedResumeUrl = (publicId, expiresInSeconds = 300) =>
 
 upload.validatePdfMagicBytes = validatePdfMagicBytes;
 upload.uploadResumeToPrivateStorage = uploadResumeToPrivateStorage;
+upload.destroyStoredFile = destroyStoredFile;
 upload.deleteResumeFromStorage = deleteResumeFromStorage;
 upload.getSignedResumeUrl = getSignedResumeUrl;
 

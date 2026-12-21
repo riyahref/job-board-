@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+const bcrypt = require('bcrypt');
 const hide = require('./hide');
 
 const resumeSchema = new mongoose.Schema(

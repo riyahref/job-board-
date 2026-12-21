@@ -36,6 +36,7 @@ module.exports = (err, req, res, next) => {
   if (err.name === 'ValidationError') error = handleValidationError(err);
   if (err.name === 'JsonWebTokenError') error = handleJWTError();
   if (err.name === 'TokenExpiredError') error = handleJWTExpired();
+  if (err.name === 'VersionError') error = new AppError('This was changed meanwhile. Please reload it.', 409);
   if (err.name === 'MulterError') error = handleUploadError(err);
   // Express body errors (bad JSON, too large). Their own message can quote the request.
   if (err.type && err.status >= 400 && err.status < 500) {

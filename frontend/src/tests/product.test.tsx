@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { App } from '../App';
 import { ConfirmButton, MaybeLink } from '../components/ui/Controls';
 import { endOfDay, localDate, placeText, salaryText } from '../services/format';
@@ -101,6 +101,39 @@ describe('emailed links', () => {
     fireEvent.change(await screen.findByLabelText('Email'), { target: { value: 'a@b' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send link' }));
     expect(await screen.findByText('Please provide a valid email address')).toBeInTheDocument();
+  });
+});
+
+describe('applications without a resume file', () => {
+  const application = (id: string, hasResume: boolean) => ({
+    _id: id, status: 'pending', createdAt: '2026-06-30T00:00:00Z', hasResume,
+    job: { _id: 'j', title: `Job ${id}` }, candidate: { _id: 'c', name: id, email: 'c@test.com' }, company: { _id: 'co', name: 'Acme' },
+  });
+  const signInAs = (role: string) => {
+    localStorage.setItem('hirelens_token', 't');
+    mockApi((path) => {
+      if (path === '/auth/me') return ok({ user: { ...user('me'), role } });
+      if (path.startsWith('/applications/')) return ok({ applications: [application('with', true), application('without', false)] });
+      if (path.startsWith('/jobs/')) return ok({ jobs: [] });
+      return ok({ unreadCount: 0 });
+    });
+  };
+
+  it('tells the recruiter, and offers nothing to open or evaluate', async () => {
+    signInAs('company');
+    visit('/recruiter/applicants');
+    const without = within(await screen.findByRole('article', { name: /without/ }));
+    expect(without.getByText('No resume file attached')).toBeInTheDocument();
+    expect(without.queryByRole('button', { name: 'View Authorized Resume' })).toBeNull();
+    expect(without.queryByRole('button', { name: 'AI Compatibility' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'View Authorized Resume' })).toHaveLength(1);
+  });
+
+  it('tells the candidate', async () => {
+    signInAs('candidate');
+    visit('/candidate/applications');
+    await screen.findByRole('article', { name: 'Job without' });
+    expect(screen.getAllByText('No resume file attached')).toHaveLength(1);
   });
 });
 

@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '../../app/providers/AuthProvider';
 import { apiRequest } from '../../services/api/client';
 import { LoadingState, ErrorState } from '../../components/ui/StateViews';
 import { Message } from '../../components/ui/Controls';
+import { Card, PageHeader } from '../../components/ui/Page';
+import { toast } from '../../components/ui/Toasts';
 import { errorText, splitList } from '../../services/format';
 import type { EducationItem, ExperienceItem, UserProfile } from '../../types/api';
 
@@ -19,17 +22,19 @@ function Entries<T extends object>({ title, noun, items, empty, onChange, childr
   children: (item: T, set: (change: Partial<T>) => void) => React.ReactNode;
 }) {
   return (
-    <fieldset className="stack" style={{ border: '1px solid var(--border)', borderRadius: 8 }}>
+    <fieldset className="form-section">
       <legend>{title}</legend>
       {items.map((item, i) => (
-        <div key={i} className="ai-panel" role="group" aria-label={`${noun} ${i + 1}`}>
+        <div key={i} className="entry" role="group" aria-label={`${noun} ${i + 1}`}>
           {children(item, (change) => onChange(items.map((x, j) => (j === i ? { ...x, ...change } : x))))}
-          <button type="button" className="btn btn-secondary" onClick={() => onChange(items.filter((_, j) => j !== i))}>
-            Remove this {noun.toLowerCase()}
-          </button>
+          <div>
+            <button type="button" className="btn btn-danger" onClick={() => onChange(items.filter((_, j) => j !== i))}>
+              Remove this {noun.toLowerCase()}
+            </button>
+          </div>
         </div>
       ))}
-      <button type="button" className="btn btn-secondary" onClick={() => onChange([...items, empty])}>Add {noun.toLowerCase()}</button>
+      <div><button type="button" className="btn btn-secondary" onClick={() => onChange([...items, empty])}>Add {noun.toLowerCase()}</button></div>
     </fieldset>
   );
 }
@@ -38,6 +43,7 @@ const yearOrNull = (text: string) => (text ? Number(text) : null);
 
 const ProfileForm: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const queryClient = useQueryClient();
+  const { refreshUser } = useAuth();
   const [form, setForm] = useState({
     name: profile.name || '',
     headline: profile.headline || '',
@@ -75,22 +81,21 @@ const ProfileForm: React.FC<{ profile: UserProfile }> = ({ profile }) => {
         }),
       });
     },
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['candidate-profile'] }),
+    onSuccess: () => {
+      toast('Profile updated successfully.');
+      void queryClient.invalidateQueries({ queryKey: ['candidate-profile'] });
+      void refreshUser(); // The name is shown around the page too.
+    },
   });
 
   return (
-    <div className="card">
-      <h1>Candidate Profile</h1>
-      <Message
-        value={
-          mutation.isSuccess ? { ok: true, text: 'Profile updated successfully.' }
-            : mutation.error ? { ok: false, text: errorText(mutation.error) } : null
-        }
-      />
+    <Card title="About you">
       <form className="stack" onSubmit={(e) => { e.preventDefault(); mutation.mutate(); }}>
-        <label>Full Name<input {...field('name')} required minLength={2} maxLength={50} /></label>
-        <label>Headline<input {...field('headline')} maxLength={120} /></label>
-        <label>Phone<input {...field('phone')} type="tel" maxLength={30} /></label>
+        <div className="grid-2">
+          <label>Full Name<input {...field('name')} required minLength={2} maxLength={50} /></label>
+          <label>Phone<input {...field('phone')} type="tel" maxLength={30} /></label>
+        </div>
+        <label>Headline<input {...field('headline')} maxLength={120} placeholder="Backend engineer, payments" /></label>
         <div className="grid-3">
           <label>City<input {...field('city')} maxLength={100} /></label>
           <label>State<input {...field('state')} maxLength={100} /></label>
@@ -101,9 +106,11 @@ const ProfileForm: React.FC<{ profile: UserProfile }> = ({ profile }) => {
           Summary / Bio
           <textarea className="textarea" rows={4} maxLength={500} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
         </label>
-        <label>Portfolio URL<input {...field('portfolio')} /></label>
-        <label>LinkedIn URL<input {...field('linkedin')} /></label>
-        <label>GitHub URL<input {...field('github')} /></label>
+        <div className="grid-3">
+          <label>Portfolio URL<input {...field('portfolio')} /></label>
+          <label>LinkedIn URL<input {...field('linkedin')} /></label>
+          <label>GitHub URL<input {...field('github')} /></label>
+        </div>
 
         <Entries title="Experience" noun="Position" items={experience} empty={EMPTY_EXPERIENCE} onChange={setExperience}>
           {(x, set) => (
@@ -114,7 +121,7 @@ const ProfileForm: React.FC<{ profile: UserProfile }> = ({ profile }) => {
                 <label>From<input className="input" type="date" value={x.startDate?.slice(0, 10) || ''} onChange={(e) => set({ startDate: e.target.value || null })} /></label>
                 <label>To<input className="input" type="date" disabled={x.isCurrent} value={(!x.isCurrent && x.endDate?.slice(0, 10)) || ''} onChange={(e) => set({ endDate: e.target.value || null })} /></label>
               </div>
-              <label className="row"><input type="checkbox" checked={Boolean(x.isCurrent)} onChange={(e) => set({ isCurrent: e.target.checked })} /> I work here now</label>
+              <label className="check"><input type="checkbox" checked={Boolean(x.isCurrent)} onChange={(e) => set({ isCurrent: e.target.checked })} /> I work here now</label>
               <label>What you did<textarea className="textarea" rows={2} maxLength={1000} value={x.description || ''} onChange={(e) => set({ description: e.target.value })} /></label>
             </>
           )}
@@ -134,17 +141,20 @@ const ProfileForm: React.FC<{ profile: UserProfile }> = ({ profile }) => {
           )}
         </Entries>
 
-        <button className="btn btn-primary" type="submit" disabled={mutation.isPending}>
-          {mutation.isPending ? 'Saving...' : 'Save Profile'}
-        </button>
+        {mutation.error && <Message value={{ ok: false, text: errorText(mutation.error) }} />}
+        <div>
+          <button className="btn btn-primary" type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Saving...' : 'Save Profile'}
+          </button>
+        </div>
       </form>
-    </div>
+    </Card>
   );
 };
 
 export const CandidateProfilePage: React.FC = () => {
   const queryClient = useQueryClient();
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['candidate-profile'],
     queryFn: () => apiRequest<{ profile: UserProfile }>('/candidates/profile'),
   });
@@ -155,29 +165,33 @@ export const CandidateProfilePage: React.FC = () => {
   });
 
   if (isLoading) return <LoadingState />;
-  if (error || !data) return <ErrorState message={errorText(error)} />;
+  if (error || !data) return <ErrorState message={errorText(error)} onRetry={() => void refetch()} />;
   const { profile } = data.data;
 
   return (
-    <div className="stack" style={{ maxWidth: 700 }}>
-      <section className="card">
-        <h2 style={{ marginTop: 0 }}>Be found by employers</h2>
-        <label className="row">
-          <input
-            type="checkbox"
-            checked={Boolean(profile.talentDiscovery?.isDiscoverable)}
-            disabled={discoverMut.isPending}
-            onChange={(e) => discoverMut.mutate(e.target.checked)}
-          />
-          Let verified companies find me by skill
-        </label>
-        <small className="ai-muted">
-          They see your name, headline and skills from your default resume. They do not see your contact details or the
-          resume itself. You can turn this off at any time.
-        </small>
-        {discoverMut.error && <Message value={{ ok: false, text: errorText(discoverMut.error) }} />}
-      </section>
-      <ProfileForm profile={profile} />
-    </div>
+    <>
+      <PageHeader title="Your profile" description="What employers see when you apply." />
+      <div className="split">
+        <ProfileForm profile={profile} />
+        <Card title="Being found">
+          <div className="stack">
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={Boolean(profile.talentDiscovery?.isDiscoverable)}
+                disabled={discoverMut.isPending}
+                onChange={(e) => discoverMut.mutate(e.target.checked)}
+              />
+              Let verified companies find me by skill
+            </label>
+            <p className="muted small">
+              They see your name, headline and skills from your default resume. They do not see your contact details or the
+              resume itself. You can turn this off at any time.
+            </p>
+            {discoverMut.error && <Message value={{ ok: false, text: errorText(discoverMut.error) }} />}
+          </div>
+        </Card>
+      </div>
+    </>
   );
 };

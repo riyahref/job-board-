@@ -4,7 +4,9 @@ const { currentRequestId } = require('../utils/requestContext');
 const { PARSER_VERSION, SCORE_VERSION, TAXONOMY_VERSION } = require('../config/aiVersions');
 
 const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
-const AI_INTERNAL_SECRET = process.env.AI_INTERNAL_SECRET || 'dev-internal-secret';
+// The example value is for development only; production does not start without a secret of its own.
+const AI_INTERNAL_SECRET =
+  process.env.AI_INTERNAL_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-internal-secret');
 const AI_TIMEOUT_MS = Number(process.env.AI_REQUEST_TIMEOUT_SECONDS || 15) * 1000;
 
 async function callAIService(path, body, correlationId = currentRequestId() || crypto.randomUUID()) {

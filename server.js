@@ -1,4 +1,5 @@
 require('dotenv').config();
+require('./src/config/network');
 
 const mongoose = require('mongoose');
 const { requireEnv } = require('./src/config/env');

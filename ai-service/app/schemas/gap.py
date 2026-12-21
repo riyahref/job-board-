@@ -12,6 +12,8 @@ class GapRequest(BaseModel):
     parsed_job: ParsedJob | None = None
     role_id: str | None = Field(default=None, max_length=80)
     as_of: date | None = None
+    # Set only once the candidate agreed to external processing. Nothing sets it yet.
+    external_processing_consent: bool = False
 
     @model_validator(mode="after")
     def one_target(self):
@@ -51,6 +53,23 @@ class SkillGap(BaseModel):
     recommendation: GapRecommendation
 
 
+class AdviceStep(BaseModel):
+    skill: str
+    advice: str
+
+
+class LlmGapAdvice(BaseModel):
+    """Wording from a language model. The gaps and recommendations above remain the result of record."""
+
+    status: Literal["completed", "failed", "skipped"]
+    reason: str | None = None
+    provider: str
+    model: str | None = None
+    summary: str | None = None
+    steps: list[AdviceStep] = Field(default_factory=list)
+    dropped_count: int = 0
+
+
 class GapAnalysis(BaseModel):
     target: GapTarget
     evidence: list[EvidencedSkill]
@@ -60,6 +79,7 @@ class GapAnalysis(BaseModel):
     limitations: list[str]
     gap_version: str
     taxonomy_version: str
+    llm_advice: LlmGapAdvice | None = None
 
 
 class GapResponse(BaseModel):

@@ -22,6 +22,7 @@ test.describe('Recruiter Browser E2E Workflow', () => {
 
     await page.getByRole('link', { name: 'Manage Jobs' }).click();
     await expect(page).toHaveURL(/\/recruiter\/jobs/);
+    await page.getByRole('link', { name: 'New job' }).click();
     await page.getByLabel('Job title').fill('Platform Engineer');
     await page.getByLabel('Description (min 50 chars)').fill(
       'Build scalable Node.js, Python FastAPI, Redis, and MongoDB services for HireLens.'

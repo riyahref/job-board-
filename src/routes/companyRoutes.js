@@ -19,7 +19,7 @@ router.get('/:id', companyController.getCompany);
 // ─── Protected routes (must be logged in) ─────────────────
 router.use(protect);  // all routes below require login
 
-router.get('/me/profile', companyController.getMyCompany);
+router.get('/me/profile', authorize('company', 'admin'), companyController.getMyCompany);
 
 router.post('/',
   authorize('company'),           // only company role

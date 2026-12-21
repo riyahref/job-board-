@@ -44,7 +44,7 @@ export const EvidenceList: React.FC<{ evidence: Pick<SkillEvidence, 'section' | 
         {evidence.map((e, i) => (
           <li key={i}>
             <strong>{SECTION[e.section] || 'Resume'}:</strong> “{e.text}”
-            {e.context && e.context !== e.text && <span className="ai-muted"> ({e.context})</span>}
+            {e.context && e.context !== e.text && <span className="muted"> ({e.context})</span>}
           </li>
         ))}
       </ul>
@@ -57,7 +57,7 @@ export const CoverageBar: React.FC<{ label: string; value: number; note?: string
   note,
 }) => (
   <div>
-    <div className="ai-row">
+    <div className="ai-row ui">
       <span>{label}</span>
       <strong>{Math.round(value)}%</strong>
     </div>
@@ -71,14 +71,14 @@ export const CoverageBar: React.FC<{ label: string; value: number; note?: string
     >
       <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
-    {note && <small className="ai-muted">{note}</small>}
+    {note && <small className="muted">{note}</small>}
   </div>
 );
 
 const RequirementGroup: React.FC<{ title: string; items: RequirementResult[] }> = ({ title, items }) =>
   items.length === 0 ? null : (
     <section>
-      <h4 style={{ margin: '0 0 0.4rem' }}>{title}</h4>
+      <h3>{title}</h3>
       <ul className="ai-list">
         {items.map((r) => (
           <li key={`${r.kind}-${r.label}`}>
@@ -86,7 +86,7 @@ const RequirementGroup: React.FC<{ title: string; items: RequirementResult[] }> 
               <span>{r.label}</span>
               <RequirementBadge status={r.status} demonstrated={r.demonstrated} />
             </div>
-            {r.note && <small className="ai-muted">{r.note}</small>}
+            {r.note && <small className="muted">{r.note}</small>}
             <EvidenceList evidence={r.evidence} />
           </li>
         ))}
@@ -107,20 +107,22 @@ export const MatchBreakdown: React.FC<{ match: JobMatchResult }> = ({ match }) =
   return (
     <div className="ai-panel" data-testid="match-breakdown">
       {match.isOutdated && (
-        <p className="ai-muted" style={{ margin: 0 }}>
+        <p className="muted ui">
           The job or scoring method has changed since this was calculated. Evaluate again to refresh it.
         </p>
       )}
       {scored ? (
-        <div>
-          <strong style={{ fontSize: '1.25rem' }}>{Math.round(match.overallScore)}/100</strong>{' '}
-          {match.confidence && <span className="badge badge-info">{match.confidence.level} confidence</span>}
-          <p style={{ margin: '0.25rem 0 0' }}>{match.explanation}</p>
+        <div className="score">
+          <strong className="score-lens">{Math.round(match.overallScore)}/100</strong>
+          <div>
+            {match.confidence && <span className="badge">{match.confidence.level} confidence</span>}
+            <p className="gap-above">{match.explanation}</p>
+          </div>
         </div>
       ) : (
         <div>
           <strong>Not enough information for a score</strong>
-          <p style={{ margin: '0.25rem 0 0' }}>{match.explanation}</p>
+          <p>{match.explanation}</p>
         </div>
       )}
 
@@ -139,12 +141,12 @@ export const MatchBreakdown: React.FC<{ match: JobMatchResult }> = ({ match }) =
 
       <details>
         <summary>About this estimate</summary>
-        <ul>
+        <ul className="bullets ui gap-above">
           {(match.confidence?.factors || []).map((f) => <li key={f}>{f}</li>)}
           {match.limitations.map((l) => <li key={l}>{l}</li>)}
         </ul>
       </details>
-      <small className="ai-muted">
+      <small className="muted">
         {match.notice || 'Decision support only. Do not use it to reject or shortlist automatically.'}
       </small>
     </div>
@@ -162,16 +164,16 @@ const groupByCategory = (skills: SkillProfileItem[]) => {
 export const SkillProfilePanel: React.FC<{ analysis: ResumeAnalysis }> = ({ analysis }) => {
   const profile = analysis.extractedData?.skill_profile;
   if (!profile) {
-    return <p className="ai-muted">This resume was analyzed with an older version. Analyze it again to see skill evidence.</p>;
+    return <p className="muted">This resume was analyzed with an older version. Analyze it again to see skill evidence.</p>;
   }
   const warnings = analysis.extractionMetadata?.warnings || [];
   return (
     <div className="ai-panel" data-testid="skill-profile">
-      {profile.length === 0 && <p>No recognizable skills were found in this resume.</p>}
+      {profile.length === 0 && <p className="ui">No recognizable skills were found in this resume.</p>}
       {groupByCategory(profile).map(({ title, items }) =>
         items.length === 0 ? null : (
           <section key={title}>
-            <h3 style={{ margin: '0 0 0.4rem' }}>{title}</h3>
+            <h3>{title}</h3>
             <ul className="ai-list">
               {items.map((s) => (
                 <li key={s.id}>
@@ -186,8 +188,8 @@ export const SkillProfilePanel: React.FC<{ analysis: ResumeAnalysis }> = ({ anal
           </section>
         )
       )}
-      {warnings.length > 0 && <small className="ai-muted">Notes: {warnings.join(' ')}</small>}
-      <small className="ai-muted">
+      {warnings.length > 0 && <small className="muted">Notes: {warnings.join(' ')}</small>}
+      <small className="muted">
         Read automatically from your resume by fixed rules. It can miss skills or misread a layout.
       </small>
     </div>

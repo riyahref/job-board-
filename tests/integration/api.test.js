@@ -56,7 +56,7 @@ const Company = require('../../src/models/Company');
 const Application = require('../../src/models/Application');
 const { signToken } = require('../../src/utils/jwt');
 
-describe('Phase 1 Integration & Regression Tests', () => {
+describe('API integration and regression', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     redis.status = 'ready';

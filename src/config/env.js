@@ -4,26 +4,58 @@ const logger = require('../utils/logger');
 // Published in this repository, so anyone could use them to sign tokens or call the AI service.
 const PUBLIC_SECRETS = ['hirelens-local-dev-jwt-secret', 'dev-internal-secret', 'change-me-in-production', 'your-super-secret-key'];
 
-function checkEnv(env = process.env, { needsJwt = true } = {}) {
+const FREE_MAIL = /@(gmail|googlemail|outlook|hotmail|live|yahoo|icloud|proton)\./i;
+
+const isSafeClientUrl = (value) => {
+  try {
+    const { protocol, hostname } = new URL(value);
+    return protocol === 'https:' || (protocol === 'http:' && ['localhost', '127.0.0.1'].includes(hostname));
+  } catch {
+    return false;
+  }
+};
+
+/** A secret that is missing, published or short. Development only needs one to be there. */
+const secretProblem = (name, value, production) => {
+  if (!value) return `${name} is not set.`;
+  if (production && PUBLIC_SECRETS.includes(value)) return `${name} is a published example value.`;
+  if (production && value.length < 32) return `${name} is shorter than 32 characters.`;
+  return null;
+};
+
+/** `isApi` is false for the AI worker, which signs no tokens and sends no email. */
+function checkEnv(env = process.env, { isApi = true } = {}) {
+  const production = env.NODE_ENV === 'production';
   const errors = [];
   const warnings = [];
-  const production = env.NODE_ENV === 'production';
 
   if (!env.MONGO_URI) errors.push('MONGO_URI is not set.');
-  if (needsJwt) {
-    if (!env.JWT_SECRET) errors.push('JWT_SECRET is not set.');
-    else if (production && PUBLIC_SECRETS.includes(env.JWT_SECRET)) errors.push('JWT_SECRET is a published example value.');
-    else if (production && env.JWT_SECRET.length < 32) warnings.push('JWT_SECRET is shorter than 32 characters.');
+  errors.push(production ? secretProblem('AI_INTERNAL_SECRET', env.AI_INTERNAL_SECRET, production) : null);
+  if (production && env.REDIS_TLS_REJECT_UNAUTHORIZED === 'false') {
+    errors.push('REDIS_TLS_REJECT_UNAUTHORIZED=false turns off certificate checks.');
+  }
+  if (production && env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
+    errors.push('NODE_TLS_REJECT_UNAUTHORIZED=0 turns off certificate checks.');
+  }
+
+  const storage = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'].filter((name) => !env[name]);
+  if (storage.length) warnings.push(`Resumes cannot be stored: ${storage.join(', ')} not set.`);
+
+  if (isApi) {
+    errors.push(secretProblem('JWT_SECRET', env.JWT_SECRET, production));
     if (!env.JWT_EXPIRES_IN) errors.push('JWT_EXPIRES_IN is not set.');
-    if (production && !env.CLIENT_URL) warnings.push('CLIENT_URL is not set: any site may call this API, and email links will not work.');
-    if (!env.EMAIL_HOST) warnings.push('EMAIL_HOST is not set: no email will be sent, including password resets.');
+    if (production && !isSafeClientUrl(env.CLIENT_URL)) {
+      errors.push('CLIENT_URL must be the https address of the website. It limits who may call the API, and emails link to it.');
+    }
+    if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
+      warnings.push('RESEND_API_KEY and EMAIL_FROM are not both set: no email will be sent, including password resets.');
+    } else if (FREE_MAIL.test(env.EMAIL_FROM)) {
+      warnings.push('EMAIL_FROM is a free mail address. Resend only accepts a domain verified in its dashboard.');
+    } else if (!env.RESEND_WEBHOOK_SECRET) {
+      warnings.push('RESEND_WEBHOOK_SECRET is not set: whether emails arrive will not be recorded.');
+    }
   }
-  if (production && PUBLIC_SECRETS.includes(env.AI_INTERNAL_SECRET)) errors.push('AI_INTERNAL_SECRET is a published example value.');
-  if (production && !env.AI_INTERNAL_SECRET) warnings.push('AI_INTERNAL_SECRET is not set: AI features will not work.');
-  if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
-    warnings.push('Cloudinary is not configured: resumes cannot be uploaded.');
-  }
-  return { errors, warnings };
+  return { errors: errors.filter(Boolean), warnings };
 }
 
 /** Log every problem; stop when the process could not run safely. */

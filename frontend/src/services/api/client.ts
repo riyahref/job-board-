@@ -1,7 +1,7 @@
 import type { ApiResponse } from '../../types/api';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
-const TOKEN_KEY = 'hirelens_token';
+export const TOKEN_KEY = 'hirelens_token';
 
 export class ApiError extends Error {
   status: number;
@@ -39,9 +39,9 @@ export async function apiRequest<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(`${BASE_URL}${path}`, {
-    ...options,
-    headers,
+  const response = await fetch(`${BASE_URL}${path}`, { ...options, headers }).catch((err: Error) => {
+    if (err.name === 'AbortError') throw err;
+    throw new ApiError('HireLens could not be reached. Check your connection and try again.', 0);
   });
 
   if (response.status === 204) {
@@ -51,7 +51,8 @@ export async function apiRequest<T>(
   const payload = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    if (response.status === 401 && onUnauthorizedHandler) {
+    // An answer to an earlier session must not end the one that replaced it.
+    if (response.status === 401 && token && token === getStoredToken() && onUnauthorizedHandler) {
       onUnauthorizedHandler();
     }
     // "Validation failed" alone does not help anyone, so show what was wrong.

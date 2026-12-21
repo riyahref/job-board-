@@ -72,7 +72,7 @@ const jobs = {};
 async function makeCandidate(key, fields = {}) {
   const user = await User.create({
     name: `${key} person`, email: `${key}@test.com`, password: 'password123', role: 'candidate',
-    resumes: [{ filename: `${key}.pdf`, url: `${fileUrl}/${key}`, isDefault: true }],
+    resumes: [{ filename: `${key}.pdf`, url: `${fileUrl}/${key}`, publicId: key, isDefault: true }],
     resumeUrl: `${fileUrl}/${key}`,
     ...fields,
   });
@@ -96,13 +96,14 @@ const jobBody = (fields) => ({
 });
 
 beforeAll(async () => {
+  // Stands in for Cloudinary at the address given in ./setup. Files are only read through signed links.
   files = http.createServer((req, res) => {
-    const name = req.url.slice(1);
+    const name = new URL(req.url, 'http://x').searchParams.get('public_id');
     if (name === 'broken') return res.end('%PDF-1.4 broken');
     if (!RESUMES[name]) return res.writeHead(404).end();
     return res.end(makePdf(RESUMES[name]));
   });
-  await new Promise((r) => files.listen(0, '127.0.0.1', r));
+  await new Promise((r) => files.listen(15099, '127.0.0.1', r));
   fileUrl = `http://127.0.0.1:${files.address().port}`;
 
   await connect();
@@ -171,6 +172,20 @@ describe('jobs', () => {
     const analysis = await until(() => JobAnalysis.findOne({ jobId: jobs.backend, analysisStatus: 'COMPLETED' }), 'job');
     expect(analysis.requiredSkillIds).toEqual(expect.arrayContaining(['python', 'postgresql', 'kafka', 'rabbitmq']));
     expect(analysis.requiredSkillIds).not.toContain('kubernetes');
+  });
+
+  test("a language model's review reaches the job's owner only", async () => {
+    const review = { status: 'failed', reason: 'auth', provider: 'groq', model: 'm', skills: [], rejected_count: 0 };
+    await JobAnalysis.updateOne({ jobId: jobs.backend }, { $set: { 'parsedRequirements.llm_review': review } });
+    const owner = await api('get', `/ai/jobs/${jobs.backend}/analysis`, people.acme);
+    expect(owner.body.data.analysis.parsedRequirements.llm_review).toEqual(review);
+    for (const user of [people.backend, people.rival]) {
+      const other = await api('get', `/ai/jobs/${jobs.backend}/analysis`, user);
+      expect(other.status).toBe(200);
+      expect(other.body.data.analysis.parsedRequirements.requirements.length).toBeGreaterThan(0);
+      expect(other.body.data.analysis.parsedRequirements).not.toHaveProperty('llm_review');
+    }
+    await JobAnalysis.updateOne({ jobId: jobs.backend }, { $unset: { 'parsedRequirements.llm_review': 1 } });
   });
 
   test('a draft analysis is visible to its owner only', async () => {

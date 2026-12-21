@@ -33,9 +33,12 @@ NEGATION_AFTER = re.compile(
     r"^[^.;,]{0,25}\b(?:(?:is|are)\s+)?not\s+(?:required|needed|necessary|expected)\b", re.IGNORECASE
 )
 
+# Icons used as bullets or decoration.
+SYMBOLS = re.compile("[\u2190-\u21ff\u2300-\u2bff\ufe0f\U0001f000-\U0001faff]")
+
 PRECEDES = re.compile(
     r"(?:^|[,;:/|•·()\[\]&+\-–*]|\b(?:in|with|using|and|or|of|on|to|from|via|like|including|know|learn|"
-    r"is|are|uses?|used|wrote|the|also|both|a|an|our|new))\s*$",
+    r"is|are|uses?|used|wrote|the|also|both|a|an|our|new|such\s+as))\s*$",
     re.IGNORECASE,
 )
 FOLLOWS = re.compile(
@@ -43,7 +46,7 @@ FOLLOWS = re.compile(
     r"(?:and|or|with|for|on|developers?|development|engineers?|programming|services?|microservices?|"
     r"backends?|servers?|applications?|apps?|apis?|framework|components?|jobs?|pipelines?|middleware|"
     r"endpoints?|scripts?|modules?|versions?|queries|containers?|after|before|because|when|while|where|which|"
-    r"skills|is|as|experience|frontends?|hooks|projects?|codebase|clusters?|charts?|dashboards?|alerts?|chatbots?|systems?)\b)",
+    r"skills|knowledge|is|as|experience|frontends?|hooks|projects?|codebase|clusters?|charts?|dashboards?|alerts?|chatbots?|systems?)\b)",
     re.IGNORECASE,
 )
 # Written like "the Node version": the noun alone shows a technology is meant.
@@ -77,8 +80,9 @@ def redact_contact_details(text: str) -> str:
 
 
 def _mask_links(text: str) -> str:
-    """Blank out links, keeping length so offsets still refer to the original line."""
+    """Blank out links and icons, keeping length so offsets still refer to the original line."""
     aliases = get_taxonomy().alias_index
+    text = SYMBOLS.sub("•", text)
     return URL_OR_EMAIL.sub(
         lambda m: m.group(0) if clean_term(m.group(0)) in aliases else " " * len(m.group(0)), text
     )

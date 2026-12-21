@@ -149,7 +149,7 @@ describe('CareerGapPage', () => {
   it('sends people without an analyzed resume to the resumes page', async () => {
     mockApi({ ...common, '/ai/career-gap': [[409, { message: 'Analyze this resume before running a gap analysis.' }]] });
     page(<CareerGapPage />, '/candidate/career?role=backend-developer');
-    expect(await screen.findByRole('link', { name: 'Go to Resumes' })).toHaveAttribute('href', '/candidate/resumes');
+    expect(await screen.findByRole('link', { name: 'Go to Resumes' })).toHaveAttribute('href', '/candidate/resume');
   });
 });
 

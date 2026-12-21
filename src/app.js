@@ -5,7 +5,8 @@ const logger = require('./utils/logger');
 const { requestContext } = require('./utils/requestContext');
 
 const app = express();
-app.set('trust proxy', 1);
+// How many of our own proxies a request passes. Too many lets callers invent their address; too few blocks everyone together.
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS) || 1);
 
 app.use(requestContext);
 
@@ -35,6 +36,10 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
   exposedHeaders: ['X-Request-Id', 'RateLimit-Remaining', 'RateLimit-Reset'],
 }));
+
+// ─── Webhooks (need the unparsed body, and are signed rather than rate limited) ───
+const webhookRoutes = require('./routes/webhookRoutes');
+app.use('/api/v1/webhooks', webhookRoutes);
 
 // ─── Body Parsing (MUST come before sanitizer) ────────────
 // A complete profile or job description in a non-Latin script is well over 10 KB.

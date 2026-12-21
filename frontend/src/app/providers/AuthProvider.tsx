@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { apiRequest, ApiError, getStoredToken, setStoredToken, registerUnauthorizedHandler } from '../../services/api/client';
+import { apiRequest, ApiError, getStoredToken, setStoredToken, registerUnauthorizedHandler, TOKEN_KEY } from '../../services/api/client';
+import { clearToasts } from '../../components/ui/Toasts';
+import { forgetSavedJobs } from '../../features/jobs/savedJobs';
 import { errorText } from '../../services/format';
 import type { UserProfile, UserRole } from '../../types/api';
 
@@ -37,6 +39,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const clearSession = useCallback(() => {
     setStoredToken(null);
     setUser(null);
+    clearToasts();
     queryClient.clear(); // The next person on this browser must not see this one's data.
   }, [queryClient]);
 
@@ -73,6 +76,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     void refreshUser();
   }, [clearSession, refreshUser]);
 
+  // Signing in or out in another tab changes the token for this one too. Without this, one person's
+  // pages would stay on screen while requests are already sent as the other.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== TOKEN_KEY || e.oldValue === e.newValue) return;
+      setUser(null);
+      clearToasts();
+      queryClient.clear();
+      setIsLoading(Boolean(e.newValue));
+      void refreshUser();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [queryClient, refreshUser]);
+
   const post = async (path: string, body: unknown, method = 'POST') =>
     (await apiRequest<Session>(path, { method, body: JSON.stringify(body) })).data;
 
@@ -100,6 +118,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     },
     deleteAccount: async (password) => {
       await post('/auth/account', { password }, 'DELETE');
+      if (user) forgetSavedJobs(user._id);
       setFarewell({ notice: 'Your account was deleted.' });
       clearSession();
     },

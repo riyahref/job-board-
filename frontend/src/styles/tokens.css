@@ -1,244 +1,163 @@
+/* Design tokens. Source: DESIGN.md (checked with getdesign.md export_tokens). Components use only these variables. */
 :root {
-  --bg: #f8fafc;
+  /* Night: the public site, the sign-in panel, the workspace rail and the dashboard spotlight. */
+  --night-950: #080c15;
+  --night-900: #0c1220;
+  --night-850: #111a2c;
+  --night-800: #16213a;
+  --night-700: #1f2d4b;
+  --night-line: #2a3a5c;
+  --night-ink: #e9eefb;
+  --night-ink-muted: #a3b0c9;
+  --electric: #4f8cff;
+  --cyan: #3ad0dc;
+  --cyan-soft: #8be6ee;
+  --gradient-word: linear-gradient(100deg, var(--electric) 10%, var(--cyan) 90%);
+  --gradient-band: linear-gradient(115deg, #2f6fe4 0%, #2aa7d8 55%, #36c9d6 100%);
+
+  /* Light: where the work is done. */
+  --canvas: #f3f5f9;
   --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --primary: #1e3a8a;
-  --primary-hover: #1d4ed8;
-  --primary-soft: #eff6ff;
-  --success: #15803d;
-  --success-soft: #dcfce7;
-  --warning: #b45309;
-  --warning-soft: #fef3c7;
-  --danger: #b91c1c;
-  --danger-soft: #fee2e2;
-  --radius: 10px;
-  --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --surface-subtle: #edf1f7;
+  --surface-tonal: #e2e9f3;
+  --surface-tonal-hover: #d7e0ed;
+  --toggle-track: #e6ebf3;
+  --ink: #0c1324;
+  --ink-muted: #4b5872;
+  --ink-subtle: #8792a8; /* Not for text: 3:1 */
+  --ink-deep: #0b1220;
+  --hairline: #d6dde8;
+  --hairline-soft: #e5eaf2;
+  --control-border: #8a96ab; /* 3:1 against white, for the edge of inputs */
+  --primary: #0f1830;
+  --primary-hover: #1d2a4a;
+  --on-primary: #f5f8ff;
+  --accent: #1f5fe0;
+  --accent-strong: #174bb8;
+  --accent-bright: #4f8cff;
+  --accent-tint: #e2ebff;
+  --accent-wash: rgba(31, 95, 224, 0.07);
+  --found: #0b7d8a; /* What the AI found, on light. 4.6:1 on white. */
+
+  /* Status */
+  --positive: #0d7346;
+  --positive-tint: #ddf3e7;
+  --warning: #8a5600;
+  --warning-tint: #faefd8;
+  --negative: #b3243d;
+  --negative-strong: #951c32;
+  --negative-tint: #fbe4e8;
+  --negative-tint-hover: #f6d3da;
+
+  /* Type */
+  --sans: 'Hanken Grotesk Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --text-micro: 0.6875rem;
+  --text-caption: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-ui: 0.875rem;
+  --text-card: 0.9375rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-feature: 1.5rem;
+  --text-title: 2rem;
+  --text-section: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+  --text-hero: clamp(2.75rem, 1.5rem + 4.6vw, 4.75rem);
+  --weight-light: 300;
+  --weight-title: 350;
+  --weight-medium: 500;
+  --weight-strong: 600;
+  --tracking-display: -0.04em;
+  --tracking-title: -0.025em;
+  --tracking-label: 0.06em;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --space-section: clamp(72px, 10vw, 120px);
+
+  /* Shape */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-frame: 20px;
+  --radius-full: 9999px;
+
+  /* Depth */
+  --shadow-1: 0 1px 2px rgba(12, 19, 36, 0.05);
+  --shadow-2: 0 0 0 1px rgba(12, 19, 36, 0.06), 0 12px 32px -12px rgba(12, 19, 36, 0.22);
+  --shadow-3: 0 30px 60px -30px rgba(12, 19, 36, 0.35);
+  --shadow-night: 0 40px 80px -40px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(122, 150, 210, 0.14);
+  --edge-night: inset 0 1px 0 rgba(200, 220, 255, 0.08);
+
+  /* Motion */
+  --fast: 120ms;
+  --panel: 200ms;
+  --lens: 420ms;
+  --drift: 24s;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Layout. Breakpoints used in the style sheets: 560, 768, 900, 1023, 1100. */
+  --control: 36px;
+  --rail: 256px;
+  --topbar: 60px;
+  --wrap: 1200px;
 }
 
-* {
-  box-sizing: border-box;
+@media (pointer: coarse) {
+  :root { --control: 44px; }
 }
 
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.5;
+/* Inside .night the same roles take night values, so every component works on both. */
+.night {
+  --canvas: var(--night-900);
+  --surface: var(--night-800);
+  --surface-subtle: rgba(160, 185, 235, 0.07);
+  --surface-tonal: rgba(160, 185, 235, 0.12);
+  --surface-tonal-hover: rgba(160, 185, 235, 0.18);
+  --toggle-track: rgba(160, 185, 235, 0.08);
+  --ink: var(--night-ink);
+  --ink-muted: var(--night-ink-muted);
+  --ink-subtle: #6e7c98;
+  --hairline: rgba(150, 175, 225, 0.18);
+  --hairline-soft: rgba(150, 175, 225, 0.11);
+  --control-border: rgba(170, 195, 240, 0.38);
+  --primary: #d4e2ff;
+  --primary-hover: #eef3ff;
+  --on-primary: #0b1220;
+  --accent: #8db6ff;
+  --accent-strong: #b5cfff;
+  --accent-tint: rgba(79, 140, 255, 0.16);
+  --accent-wash: rgba(79, 140, 255, 0.1);
+  --found: var(--cyan-soft);
+  --positive: #6fe0a8;
+  --positive-tint: rgba(64, 200, 140, 0.14);
+  --warning: #f3c56b;
+  --warning-tint: rgba(240, 180, 70, 0.14);
+  --negative: #ff8da0;
+  --negative-strong: #ffb3c0;
+  --negative-tint: rgba(255, 110, 135, 0.14);
+  --negative-tint-hover: rgba(255, 110, 135, 0.22);
+  --shadow-1: none;
+  color: var(--ink);
+  color-scheme: dark;
 }
 
-a {
-  color: var(--primary);
-  text-decoration: none;
-}
-
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--primary-hover);
-  outline-offset: 2px;
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1.25rem;
-}
-
-.card {
+/* Paper: a light sheet (a resume) shown inside night. */
+.paper {
+  --surface: #fbfcfe;
+  --ink: #0c1324;
+  --ink-muted: #4b5872;
+  --hairline: #d6dde8;
+  --found: #0b6e7a;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  box-shadow: var(--shadow);
-  overflow-wrap: anywhere;
-}
-
-.btn {
-  font-family: inherit;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.55rem 1rem;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.btn-primary {
-  background: var(--primary);
-  color: #fff;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover);
-}
-
-.btn-secondary {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--border);
-}
-
-.btn-danger {
-  background: var(--danger);
-  color: #fff;
-}
-
-.input,
-.select,
-.textarea {
-  width: 100%;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font: inherit;
-  background: var(--surface);
-  color: var(--text);
-}
-
-.grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.stack {
-  display: grid;
-  gap: 1rem;
-}
-
-.stack > * { min-width: 0; }
-.card h1:first-child { margin-top: 0; }
-
-.row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.badge {
-  display: inline-block;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: capitalize;
-}
-
-.badge-info { background: var(--primary-soft); color: var(--primary); }
-.badge-success { background: var(--success-soft); color: var(--success); }
-.badge-warning { background: var(--warning-soft); color: var(--warning); }
-.badge-danger { background: var(--danger-soft); color: var(--danger); }
-
-.nav-bar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
-
-.nav-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0.75rem 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-@media (max-width: 768px) {
-  .grid-2,
-  .grid-3 {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* AI features */
-.ai-muted { color: var(--text-muted); }
-
-.ai-panel {
-  display: grid;
-  gap: 0.9rem;
-  padding: 1rem;
-  background: var(--surface-muted);
-  border-radius: 8px;
-}
-
-.ai-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: 0.75rem;
-}
-
-.ai-row .badge { flex-shrink: 0; }
-
-.ai-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.ai-list > li {
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--border);
-  overflow-wrap: anywhere;
-}
-
-.ai-list > li:last-child { border-bottom: 0; }
-
-.ai-evidence { font-size: 0.875rem; }
-.ai-evidence ul { margin: 0.25rem 0 0; padding-left: 1.1rem; }
-
-summary { cursor: pointer; }
-
-summary:focus-visible {
-  outline: 2px solid var(--primary-hover);
-  outline-offset: 2px;
-}
-
-.ai-bar {
-  height: 8px;
-  background: var(--border);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.ai-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--primary);
+  color: var(--ink);
 }

@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { Card } from '../../components/ui/Page';
+import { LoadingState } from '../../components/ui/StateViews';
 import { apiRequest, ApiError } from '../../services/api/client';
-import { errorText, placeText, salaryText } from '../../services/format';
+import { errorText, placeText, plural, salaryText } from '../../services/format';
 import type { RecommendedJobsResult } from '../../types/api';
 
 /** Open jobs that suit the default resume, each with the reasons. */
@@ -17,46 +19,43 @@ export const RecommendedJobs: React.FC = () => {
   const needsAnalysis = error instanceof ApiError && error.status === 409;
 
   return (
-    <section className="card" aria-labelledby="recommended">
-      <h2 id="recommended" style={{ marginTop: 0 }}>Jobs that suit your resume</h2>
-      {isLoading && <p role="status">Comparing your resume with open jobs...</p>}
+    <Card title="Jobs that suit your resume" icon="spark">
+      {isLoading && <LoadingState message="Comparing your resume with open jobs..." />}
       {error && (
-        <p role={needsAnalysis ? undefined : 'alert'}>
-          {errorText(error)} {needsAnalysis && <Link to="/candidate/resumes">Go to Resumes</Link>}
+        <p className="ui" role={needsAnalysis ? undefined : 'alert'}>
+          {errorText(error)} {needsAnalysis && <Link to="/candidate/resume">Go to Resumes</Link>}
         </p>
       )}
       {result && (
-        <>
+        <div className="stack">
           {result.recommendations.length === 0 && (
-            <p>No open job asks for skills found in your resume right now. <Link to="/jobs">Browse all jobs</Link></p>
+            <p className="ui">No open job asks for skills found in your resume right now. <Link to="/candidate/jobs">Browse all jobs</Link></p>
           )}
-          <ul className="ai-list">
-            {result.recommendations.map(({ job, overallScore, confidence, matched, missing }) => (
+          <ul className="list">
+            {result.recommendations.slice(0, 5).map(({ job, overallScore, confidence, matched, missing }) => (
               <li key={job._id}>
                 <div className="ai-row">
-                  <span>
-                    <Link to={`/jobs/${job._id}`}><strong>{job.title}</strong></Link> — {job.company?.name || 'Company'}
-                  </span>
-                  <span>{Math.round(overallScore)}/100 <small className="ai-muted">({confidence} confidence)</small></span>
+                  <h3 className="record-title"><Link to={`/candidate/jobs/${job._id}`}>{job.title}</Link></h3>
+                  <span className="badge badge-info">{Math.round(overallScore)}/100, {confidence} confidence</span>
                 </div>
-                <small className="ai-muted">{[placeText(job.location), salaryText(job.salary)].filter(Boolean).join(' • ')}</small>
-                <div>Found: {matched.join(', ')}</div>
+                <p className="muted ui">{[job.company?.name || 'Company', placeText(job.location), salaryText(job.salary)].filter(Boolean).join(' · ')}</p>
+                <p className="ui found-line">Found: {matched.join(', ')}</p>
                 {missing.length > 0 && (
-                  <div>
+                  <p className="ui muted">
                     Not found: {missing.join(', ')}{' '}
-                    <Link to={`/candidate/career?jobId=${job._id}`} aria-label={`See skill gaps for ${job.title}`}>See gaps</Link>
-                  </div>
+                    <Link to={`/candidate/career?jobId=${job._id}`} aria-label={`See gaps for ${job.title}`}>See gaps</Link>
+                  </p>
                 )}
               </li>
             ))}
           </ul>
-          <small className="ai-muted">
+          <p className="muted small">
             {result.notice}
-            {result.notConsidered > 0 && ` ${result.notConsidered} new jobs are still being read and are not included.`}
+            {result.notConsidered > 0 && ` ${plural(result.notConsidered, 'new job')} still being read, not included.`}
             {result.truncated && ' Only the newest jobs were compared.'}
-          </small>
-        </>
+          </p>
+        </div>
       )}
-    </section>
+    </Card>
   );
 };

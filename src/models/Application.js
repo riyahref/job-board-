@@ -1,6 +1,14 @@
 const mongoose = require('mongoose');
 const hide = require('./hide');
 
+const hideStorage = hide(['resumeUrl', 'resumePublicId']);
+
+/** Says whether a file is attached, without saying where it is. Left out when the query did not load the answer. */
+const toPublicJSON = (doc, ret) => {
+  if (doc.isSelected('resumePublicId')) ret.hasResume = Boolean(doc.resumePublicId);
+  return hideStorage(doc, ret);
+};
+
 const applicationSchema = new mongoose.Schema(
   {
     job: {
@@ -21,7 +29,7 @@ const applicationSchema = new mongoose.Schema(
       required: true,
     },
 
-    // Resume at time of application
+    // Resume at time of application. Only `resumePublicId` proves that a file is stored; the address alone does not.
     resumeUrl: {
       type: String,
       required: [true, 'Resume URL is required'],
@@ -89,7 +97,7 @@ const applicationSchema = new mongoose.Schema(
   {
     timestamps: true,
     // The stored address does not expire. GET /applications/:id/resume returns a short-lived link.
-    toJSON: { virtuals: true, transform: hide(['resumeUrl', 'resumePublicId']) },
+    toJSON: { virtuals: true, transform: toPublicJSON },
     toObject: { virtuals: true },
   }
 );

@@ -68,10 +68,12 @@ export const JobForm: React.FC<{ job?: Job; onDone: (message: string) => void; o
         mutation.mutate(job ? undefined : draft ? 'draft' : 'active');
       }}
     >
-      {mutation.error && <Message value={{ ok: false, text: errorText(mutation.error) }} />}
       <label>Job title<input className="input" required minLength={3} maxLength={100} {...field('title')} /></label>
       <label>Description (min 50 chars)<textarea className="textarea" required minLength={50} maxLength={5000} rows={4} {...field('description')} /></label>
-      <label>Requirements (one per line)<textarea className="textarea" required rows={3} {...field('requirements')} /></label>
+      <div>
+        <label>Requirements (one per line)<textarea className="textarea" required rows={5} aria-describedby="requirements-hint" {...field('requirements')} /></label>
+        <span className="hint" id="requirements-hint">Start a line with “Nice to have:” when it is a bonus. It then counts less in estimates.</span>
+      </div>
       <label>Required skills, comma separated (optional)<input className="input" {...field('skills')} /></label>
       <div className="grid-3">
         <label>
@@ -107,8 +109,9 @@ export const JobForm: React.FC<{ job?: Job; onDone: (message: string) => void; o
           </select>
         </label>
       </div>
-      <label className="row"><input type="checkbox" checked={isRemote} onChange={(e) => setIsRemote(e.target.checked)} /> Remote work is possible</label>
-      <label className="row"><input type="checkbox" checked={isVisible} onChange={(e) => setIsVisible(e.target.checked)} /> Show the salary to candidates</label>
+      <label className="check"><input type="checkbox" checked={isRemote} onChange={(e) => setIsRemote(e.target.checked)} /> Remote work is possible</label>
+      <label className="check"><input type="checkbox" checked={isVisible} onChange={(e) => setIsVisible(e.target.checked)} /> Show the salary to candidates</label>
+      {mutation.error && <Message value={{ ok: false, text: errorText(mutation.error) }} />}
       <div className="row">
         <button type="submit" className="btn btn-primary" disabled={mutation.isPending}>
           {mutation.isPending ? 'Saving...' : job ? 'Save Changes' : 'Publish Job'}
