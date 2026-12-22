@@ -2,7 +2,7 @@ import uuid
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from app.config.logging import get_logger
-from app.config.settings import settings
+from app.config.settings import Settings, settings
 from app.providers.llm.factory import get_provider
 from app.security.authentication import internal_secret_problem
 from app.api.routes.health import router as health_router
@@ -27,7 +27,14 @@ async def lifespan(_app: FastAPI):
     logger.info("HireLens AI service shutting down")
 
 
-app = FastAPI(title="HireLens AI Service", version="2.0.0", lifespan=lifespan)
+def documentation_urls(config: Settings) -> dict:
+    """The service is public, and its schema lists every internal endpoint, so production serves no documentation."""
+    if config.production:
+        return {"docs_url": None, "redoc_url": None, "openapi_url": None}
+    return {}
+
+
+app = FastAPI(title="HireLens AI Service", version="2.0.0", lifespan=lifespan, **documentation_urls(settings))
 
 
 @app.middleware("http")
