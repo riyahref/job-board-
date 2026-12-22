@@ -5,6 +5,7 @@ import { useAuth } from '../providers/AuthProvider';
 import { BASE } from '../router/paths';
 import { apiRequest } from '../../services/api/client';
 import { Icon, type IconName } from '../../components/ui/Icon';
+import { useMarker } from '../../components/ui/motion';
 import { Note } from '../../components/ui/Page';
 import type { UserRole } from '../../types/api';
 import { Logo, PageOutlet, SkipLink } from './parts';
@@ -22,7 +23,6 @@ const WORKSPACE: Record<UserRole, { name: string; items: Item[] }> = {
       ['interviews', 'Interviews', 'calendar'],
       ['resume', 'Resumes', 'file'],
       ['career', 'Skill gaps', 'path'],
-      ['profile', 'Profile', 'user'],
     ],
   },
   company: {
@@ -89,19 +89,18 @@ const ProfileMenu: React.FC<{ base: string; onLogout: () => void }> = ({ base, o
   );
 };
 
-/** The shell around every signed-in page. Each role has its own navigation. */
+/** The shell around every signed-in page: one bar at the top, with the navigation of the role in it. */
 export const WorkspaceLayout: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
-  const closer = useRef<HTMLButtonElement>(null);
   const body = useRef<HTMLDivElement>(null);
+  const nav = useMarker<HTMLUListElement>("[aria-current='page']", location.pathname);
   useEffect(() => setOpen(false), [location]);
   useEffect(() => {
-    if (body.current) body.current.inert = open; // Keeps the keyboard inside the open drawer.
-    if (open) closer.current?.focus();
+    if (body.current) body.current.inert = open; // Keeps the keyboard in the bar while its menu is open.
   }, [open]);
 
   const unreadQ = useQuery({
@@ -117,62 +116,48 @@ export const WorkspaceLayout: React.FC = () => {
   const { name, items } = WORKSPACE[user.role];
   const close = () => {
     setOpen(false);
-    if (body.current) body.current.inert = false;
     opener.current?.focus();
   };
   const handleLogout = async () => {
     await logout();
     navigate('/login');
   };
-  const here = [...items, ['notifications', 'Notifications', 'bell'] as Item, ['settings', 'Settings', 'settings'] as Item]
-    .find(([path]) => location.pathname.startsWith(`${base}/${path}`))?.[1] || name;
-  const link = ([path, label, icon]: Item) => (
-    <li key={path}><NavLink to={`${base}/${path}`} className="rail-link"><Icon name={icon} />{label}</NavLink></li>
-  );
 
   return (
     <div className="workspace">
       <SkipLink />
-      {open && <button type="button" className="rail-scrim" aria-label="Close navigation" tabIndex={-1} onClick={close} />}
-      <nav className={`rail night ${open ? 'is-open' : ''}`} id="rail" aria-label={name} onKeyDown={(e) => { if (e.key === 'Escape' && open) close(); }}>
-        <div className="rail-head">
-          <Logo to={`${base}/dashboard`} />
-          <button ref={closer} type="button" className="btn btn-quiet btn-icon rail-close" aria-label="Close navigation" onClick={close}><Icon name="close" /></button>
-        </div>
-        <div>
-          <p className="rail-kind">{name}</p>
-          <ul>{items.map(link)}</ul>
-        </div>
-        <div className="rail-foot">
-          <ul>
-            <li>
-              <NavLink to={`${base}/notifications`} className="rail-link">
-                <Icon name="bell" /><span>{`Notifications${unread > 0 ? ` (${unread})` : ''}`}</span>
+      {open && <button type="button" className="nav-scrim" aria-label="Close navigation" tabIndex={-1} onClick={close} />}
+      <header className="site-header app-header night" onKeyDown={(e) => { if (e.key === 'Escape' && open) close(); }}>
+        <div className="wrap">
+          <div className="site-bar">
+            <Logo to={`${base}/dashboard`} />
+            <nav id="app-nav" className={`app-nav ${open ? 'is-open' : ''}`} aria-label={name}>
+              <ul ref={nav}>
+                {items.map(([path, label, icon]) => (
+                  <li key={path}><NavLink to={`${base}/${path}`}><Icon name={icon} />{label}</NavLink></li>
+                ))}
+              </ul>
+            </nav>
+            <div className="app-end">
+              <NavLink to={`${base}/notifications`} className="btn btn-quiet btn-icon bell" aria-label={unread ? `${unread} unread notifications` : 'No unread notifications'}>
+                <Icon name="bell" />{unread > 0 && <span className="bell-count" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
               </NavLink>
-            </li>
-            {link(['settings', 'Settings', 'settings'])}
-            <li><button type="button" className="rail-link" onClick={() => void handleLogout()}><Icon name="logout" />Logout</button></li>
-          </ul>
+              <ProfileMenu base={base} onLogout={() => void handleLogout()} />
+              <button ref={opener} type="button" className="btn btn-quiet btn-icon app-menu" aria-label="Navigation" aria-expanded={open} aria-controls="app-nav" onClick={() => setOpen(!open)}>
+                <Icon name={open ? 'close' : 'menu'} />
+              </button>
+            </div>
+          </div>
         </div>
-      </nav>
+      </header>
 
       <div ref={body}>
-        <header className="topbar">
-          <button ref={opener} type="button" className="btn btn-quiet btn-icon rail-open" aria-label="Navigation" aria-expanded={open} aria-controls="rail" onClick={() => setOpen(true)}><Icon name="menu" /></button>
-          <Logo to={`${base}/dashboard`} />
-          <p className="topbar-where"><span>{name}</span><span aria-hidden="true">/</span><strong>{here}</strong></p>
-          <div className="topbar-end">
-            <Link to={`${base}/notifications`} className="btn btn-quiet btn-icon bell" aria-label={unread ? `${unread} unread notifications` : 'No unread notifications'}>
-              <Icon name="bell" />{unread > 0 && <span className="bell-count" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
-            </Link>
-            <ProfileMenu base={base} onLogout={() => void handleLogout()} />
-          </div>
-        </header>
         {user.isDemo && (
           <aside className="workspace-main workspace-notice" aria-label="Demo account">
-            <Note>
-              This is a shared demo with invented people and companies. You can apply, evaluate and decide; writing and uploading are off. Changes are undone after about an hour. <Link to="/register" onClick={() => void logout()}>Create your own account</Link>
-            </Note>
+            <p className="demo-strip">
+              <span><strong>Shared demo.</strong> Invented people and companies. Writing and uploading are off, and changes are undone after about an hour.</span>
+              <Link to="/register" onClick={() => void logout()}>Create your own account</Link>
+            </p>
           </aside>
         )}
         {user.isEmailVerified === false && (

@@ -1,18 +1,20 @@
 import React from 'react';
 import { Icon, type IconName } from '../../components/ui/Icon';
+import { useScrollReveal } from '../../components/ui/motion';
 import { useTitle } from '../../components/ui/Page';
 import '../../styles/marketing.css';
-import { AccessMatrix, Closing, Statement } from './parts';
+import { AccessMatrix, Beams, Closing, Statement } from './parts';
 import { ProductPreview } from './ProductPreview';
 
 const Definitions: React.FC<{ items: Array<[IconName, string, string]> }> = ({ items }) => (
-  <dl className="feature-list">{items.map(([icon, title, text]) => <div key={title}><dt><Icon name={icon} />{title}</dt><dd>{text}</dd></div>)}</dl>
+  <dl className="feature-list">{items.map(([icon, title, text]) => <div key={title} data-reveal><dt><Icon name={icon} />{title}</dt><dd>{text}</dd></div>)}</dl>
 );
 
 /** The night opening of a page for visitors that is not the home page. */
 const PageHero: React.FC<{ eyebrow: string; before: string; glow: string; lede: string }> = ({ eyebrow, before, glow, lede }) => (
-  <div className="night backdrop">
-    <section className="hero hero-short wrap">
+  <div className="night backdrop has-beams">
+    <Beams />
+    <section className="hero hero-opening hero-short wrap">
       <div className="hero-text">
         <span className="eyebrow">{eyebrow}</span>
         <h1>{before} <span className="glow-word">{glow}</span></h1>
@@ -26,14 +28,15 @@ const PageHero: React.FC<{ eyebrow: string; before: string; glow: string; lede: 
 const Bento: React.FC<{ items: Array<[string, string]>; children?: React.ReactNode }> = ({ items, children }) => (
   <div className="bento">
     {children}
-    {items.map(([title, text]) => <div key={title} className="bento-cell"><h3>{title}</h3><p>{text}</p></div>)}
+    {items.map(([title, text], i) => <div key={title} className="bento-cell" data-reveal style={{ '--i': i % 3 } as React.CSSProperties}><h3>{title}</h3><p>{text}</p></div>)}
   </div>
 );
 
 export const ProductPage: React.FC = () => {
   useTitle('Product');
+  const page = useScrollReveal<HTMLDivElement>();
   return (
-    <div className="landing">
+    <div className="landing" ref={page}>
       <PageHero eyebrow="Product" before="A resume and a job," glow="read side by side." lede="One place for finding a job, applying, reviewing applicants and planning interviews." />
 
       <section className="wrap section">
@@ -64,7 +67,8 @@ export const ProductPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="night backdrop trust" id="ai" aria-labelledby="ai-title">
+      <section className="night backdrop has-beams trust" id="ai" aria-labelledby="ai-title">
+        <Beams />
         <div className="wrap section">
           <Statement id="ai-title" eyebrow="Responsible AI" before="What the AI does," glow="and does not do" text="It is decision support. It reads text and shows its work." />
           <Bento items={[
@@ -85,8 +89,9 @@ export const ProductPage: React.FC = () => {
 
 export const AboutPage: React.FC = () => {
   useTitle('About');
+  const page = useScrollReveal<HTMLDivElement>();
   return (
-    <div className="landing">
+    <div className="landing" ref={page}>
       <PageHero eyebrow="About" before="Hiring should be" glow="possible to explain." lede="A number alone helps nobody. HireLens shows what it is made of." />
 
       <section className="wrap section about">
@@ -102,7 +107,8 @@ export const AboutPage: React.FC = () => {
         <p className="about-end">What happens next is up to them.</p>
       </section>
 
-      <section className="night backdrop trust" id="privacy" aria-labelledby="privacy-title">
+      <section className="night backdrop has-beams trust" id="privacy" aria-labelledby="privacy-title">
+        <Beams />
         <div className="wrap section">
           <Statement id="privacy-title" eyebrow="Privacy" before="How data" glow="is handled" text="What the product does today, in plain words." />
           <Bento items={[
@@ -113,7 +119,7 @@ export const AboutPage: React.FC = () => {
             ['Deleting', 'Candidates can withdraw an application, delete a resume or delete their whole account in the product.'],
             ['Company checks', 'Administrators verify companies. A company without the “Verified” mark has not been checked yet.'],
           ]}>
-            <div className="bento-cell bento-full">
+            <div className="bento-cell bento-full" data-reveal>
               <h3>Who can do what</h3>
               <p>Every request is checked against the role of the account that sent it.</p>
               <AccessMatrix />

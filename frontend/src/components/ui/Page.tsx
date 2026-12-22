@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
+import { CountUp, useMarker } from './motion';
 
 export const useTitle = (title: string) =>
   useEffect(() => {
@@ -56,7 +57,7 @@ export const Kpis: React.FC<{ items: Array<{ label: string; value: React.ReactNo
     {items.map(({ label, value, to, link }) => (
       <div key={label} className="kpi">
         <dt>{label}</dt>
-        <dd>{value}</dd>
+        <dd>{typeof value === 'number' ? <CountUp value={value} /> : value}</dd>
         {to && link && <dd className="kpi-link"><Link to={to}>{link}</Link></dd>}
       </div>
     ))}
@@ -80,10 +81,13 @@ export const Note: React.FC<{ tone?: 'info' | 'warning' | 'bad' | 'good'; role?:
 
 export const Segments: React.FC<{ label: string; value: string; options: Array<[string, string]>; onChange: (value: string) => void }> = ({
   label, value, options, onChange,
-}) => (
-  <div className="segments" role="group" aria-label={label}>
-    {options.map(([id, text]) => (
-      <button key={id} type="button" aria-pressed={id === value} onClick={() => onChange(id)}>{text}</button>
-    ))}
-  </div>
-);
+}) => {
+  const group = useMarker<HTMLDivElement>("[aria-pressed='true']", value);
+  return (
+    <div className="segments" role="group" aria-label={label} ref={group}>
+      {options.map(([id, text]) => (
+        <button key={id} type="button" aria-pressed={id === value} onClick={() => onChange(id)}>{text}</button>
+      ))}
+    </div>
+  );
+};

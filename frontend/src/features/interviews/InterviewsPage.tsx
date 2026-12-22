@@ -207,7 +207,7 @@ export const InterviewsPage: React.FC = () => {
   return (
     <>
       <PageHeader title="Interviews" description="All times are shown in your own time zone." />
-      {isRecruiter ? <div className="split">{list}<ScheduleForm /></div> : <div className="narrow">{list}</div>}
+      {isRecruiter ? <div className="split">{list}<ScheduleForm /></div> : list}
     </>
   );
 };

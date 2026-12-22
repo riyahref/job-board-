@@ -144,7 +144,7 @@ const ApplicantActions: React.FC<{ application: Application; children?: React.Re
   const next = NEXT_STATUS[app.status];
 
   return (
-    <div className="stack">
+    <div className="applicant-actions">
       {problem && <Message value={{ ok: false, text: problem }} />}
       <div className="action-group" role="group" aria-label="Read">
         <span className="action-label" aria-hidden="true">Read</span>

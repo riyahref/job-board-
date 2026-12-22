@@ -1,5 +1,6 @@
 import React from 'react';
 import { Icon } from '../../components/ui/Icon';
+import { CountUp, RingArc } from '../../components/ui/motion';
 import { StatusBadge } from '../../components/ui/StateViews';
 import { RequirementBadge } from '../ai/AiComponents';
 import type { RequirementStatus } from '../../types/api';
@@ -38,15 +39,15 @@ export const HeroVisual: React.FC = () => (
         <span className="badge">Example</span>
       </div>
       <div className="panel-score">
-        <span className="ring" aria-hidden="true"><strong>72</strong></span>
+        <span className="ring" aria-hidden="true"><RingArc value={72} /><strong><CountUp value={72} /></strong></span>
         <div>
           <p className="panel-strong">2 of 3 required skills found</p>
           <p className="panel-muted">Both with examples from work. Medium confidence.</p>
         </div>
       </div>
       <ul className="panel-reqs" aria-label="What the job asks for">
-        {REQUIREMENTS.map(([label, status, demonstrated]) => (
-          <li key={label}><span>{label}</span><RequirementBadge status={status} demonstrated={demonstrated} /></li>
+        {REQUIREMENTS.map(([label, status, demonstrated], i) => (
+          <li key={label} style={{ '--i': i } as React.CSSProperties}><span>{label}</span><RequirementBadge status={status} demonstrated={demonstrated} /></li>
         ))}
       </ul>
       <p className="panel-quote">

@@ -1,7 +1,7 @@
 ---
 version: "1.0"
 name: HireLens
-description: "HireLens's own design system: a midnight-navy product for reading resumes beside jobs. Night surfaces carry the public site, the sign-in side panel and the workspace rail; cool light surfaces carry the work itself. Electric blue marks what can be acted on, cyan marks what the AI found, and a light, tightly set grotesk gives statements their size."
+description: "HireLens's own design system: a midnight-navy product for reading resumes beside jobs. Night surfaces carry the public site, the sign-in side panel and the workspace bar; cool light surfaces carry the work itself. Electric blue marks what can be acted on, cyan marks what the AI found, and a light, tightly set grotesk gives statements their size."
 
 colors:
   night-950: "#080c15"
@@ -141,7 +141,7 @@ The lens (a ring) is the one symbol. It appears in the logo, around a match scor
 
 | Role | Token | Use |
 |---|---|---|
-| Night | `night-950` to `night-700` | Public site, sign-in side panel, workspace rail, dashboard spotlight. Deeper is further back. |
+| Night | `night-950` to `night-700` | Public site, sign-in side panel, workspace bar, dashboard spotlight. Deeper is further back. |
 | Night line | `night-line` | Edges of panels on night. Panels also get a 1px top highlight. |
 | Night text | `night-ink`, `night-ink-muted` | Text on night. Muted is 7:1 on `night-900`. |
 | Canvas | `canvas` | The workspace background behind cards. |
@@ -162,39 +162,58 @@ One family: **Hanken Grotesk Variable** (OFL, served by HireLens itself because 
 - `display-section` is for section statements on marketing pages (34px to 52px).
 - `heading-page` is the title of every workspace page.
 - `heading-card` is the title inside a card.
-- `label` is uppercase with tracking: eyebrows, table headings, rail section names.
+- `label` is uppercase with tracking: eyebrows and table headings.
 
 ## Space, shape and depth
 
 - Spacing steps 4, 8, 12, 16, 24, 32, 48, 72; sections are 120px apart on wide screens.
 - Controls are 36px high, 44px on touch screens. Buttons, inputs and selects share the `md` radius (8px). Badges use `sm` (6px). Cards use `lg` (12px); floating product panels use `xl` (16px); marketing frames `frame` (20px). Nothing else is rounded.
 - Light surfaces lift with a hairline and one soft shadow. Night panels lift with a gradient fill, a 1px edge and a top highlight, never with heavy shadows.
-- Glass (blur behind a translucent fill) is used only for the sticky headers.
+- The page behind an open menu or dialog is dimmed and slightly blurred. Nothing else uses blur.
 
 ## Components
 
-- **Buttons**: primary (one per view), secondary (outlined surface), quiet (text), danger (red text on red tint; filled only inside the confirm dialog). Hover lifts colour in 120ms; pressed moves 1px down.
+- **Buttons**: primary (one per view), secondary (outlined surface), quiet (text), danger (red text on a plain surface, red tint when pointed at; filled only inside the confirm dialog). Hover lifts colour in 120ms; pressed moves 1px down.
 - **Inputs and selects**: surface fill, `hairline`-strong edge, accent focus ring of 3px tint plus 1px accent edge.
+- **Workspace bar**: the header of the public site with the pages of the role in it, in one row at the top. One surface slides to the page you are on. The bell and the account menu (profile, settings, sign out) are at its end. There is no side navigation.
 - **Cards**: white, hairline, `lg` radius. Card titles in `heading-card`.
 - **Rows**: one surface with records divided by hairlines; the admin pages use a denser version with a heading row (`data table`).
 - **Badges**: `sm` radius, word first.
-- **Segments**: tabs in a track; the chosen one moves on a surface.
+- **Segments**: tabs in a track; one surface slides to the chosen one.
+- **Score ring**: the lens around a score, filled as far as the score goes.
+- **Narrow pages** (settings, notifications, forms) are 760px wide and centred.
 - **Spotlight**: a night panel at the top of each dashboard holding the figures that are really known. Never invented numbers.
 - **Panels** (marketing only): layered night panels that draw the product with example data, always labelled "Example".
 - **Toolbar**: search and filters in one white bar above a list, with the count at its end.
+- **Ask panel**: a night panel above the job list for a question in the person's own words, with examples to start from.
 - **Status track**: five steps from Sent to Decision, filled only as far as the application's own history goes.
 - **Action groups**: on an applicant, "Read" (resume, estimate) and "Decide" (interview, status) are separate rows.
 - **Job card**: company monogram, title, facts as chips, salary and deadline in a footer. The whole card opens the job.
 - **Demo entry**: a hairline, one muted sentence and two secondary buttons, under the main buttons of the home and sign-in pages. Never primary.
-- **States**: skeletons shimmer, empty states are dashed wells with one next step, errors are red notes with Retry.
+- **States**: skeletons shimmer and explain a wait of more than four seconds, empty states are dashed wells with one next step, errors are red notes with Retry.
 
 ## Motion
 
-120ms for colour, 200ms for panels and page entrance (fade and 6px rise), 420ms for the lens, 24s for the slow drift of glows on night. All of it stops under `prefers-reduced-motion`.
+Movement explains something: where a thing came from, what was read, how far a score goes. Each effect plays once, except the drift, the floating panels and the beams on night, and the lens demonstration.
+
+| Token | Time | Use |
+|---|---|---|
+| `--fast` | 120ms | Colour. |
+| `--panel` | 200ms | Panels, menus and page entrance in the workspace (fade and 6px rise). |
+| `--lens` | 420ms | The lens, the sliding surface of the bar and of segments. |
+| `--reveal` | 800ms | A part of a page for visitors, the first time it is scrolled to (fade and 28px rise). Items of a group follow each other by `--step` (80ms). Bars and score rings fill in the same time. |
+| `--beam` | 8s | Light running along a thin line. Lines keep to the margins, clear of the text, and are left out on phones. |
+| `--drift` | 24s | The slow drift of glows on night. |
+
+- **Opening of the home page**: the statement rises line by line, the three panels are dealt, a line of light goes down the front one, and the answers appear behind it. The panels lean a few pixels towards the mouse.
+- **Product window**: stands up as it is scrolled to, in browsers that can tie movement to scrolling.
+- **Lens demonstration**: goes through the four answers by itself while it is on the screen. It has a Pause button, and choosing an answer stops it.
+- Mark a part with `data-reveal` and give the page `useScrollReveal`. Content is hidden only when the script is there to show it again.
+- Everything stops under `prefers-reduced-motion`, and nothing is hidden there.
 
 ## Rules for screens
 
 - One primary button per view.
 - Scores are shown with their evidence and the words "decision support". A score is never shown when the server says there was not enough data.
 - Examples on marketing pages say they are examples. No invented customers, statistics or certifications.
-- Breakpoints: 560, 768, 900, 1023, 1100. The rail becomes a drawer below 1024px.
+- Breakpoints: 560, 768, 900, 1023, 1100. Below 1024px the pages of the workspace open from a menu button in the bar.

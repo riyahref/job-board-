@@ -1,15 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiRequest } from '../../services/api/client';
+import { Icon } from '../../components/ui/Icon';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/StateViews';
 import { errorText } from '../../services/format';
 import type { Job, SmartJobSearchResult } from '../../types/api';
 import { JobCard } from '../jobs/JobCard';
 
-/** Search jobs in plain words. Falls back to keyword search on the server when needed. */
-export const SmartJobSearch: React.FC<{ base?: string; actionFor?: (job: Job) => React.ReactNode }> = ({ base = '/jobs', actionFor }) => {
-  const [text, setText] = useState('');
-  const [query, setQuery] = useState('');
+const EXAMPLES = ['Remote Python work with message queues', 'Building apps for phones', 'Stopping hackers from breaking into apps'];
+
+/**
+ * Search jobs in plain words. Falls back to keyword search on the server when needed.
+ * The page may keep the question itself, with `asked` and `onAsk`.
+ */
+export const SmartJobSearch: React.FC<{
+  base?: string;
+  actionFor?: (job: Job) => React.ReactNode;
+  asked?: string;
+  onAsk?: (question: string) => void;
+}> = ({ base = '/jobs', actionFor, asked, onAsk }) => {
+  const [own, setOwn] = useState('');
+  const query = asked ?? own;
+  const ask = onAsk ?? setOwn;
+  const [text, setText] = useState(query);
+  useEffect(() => setText(query), [query]);
 
   const { data, isFetching, error, refetch } = useQuery({
     queryKey: ['smart-jobs', query],
@@ -22,14 +36,16 @@ export const SmartJobSearch: React.FC<{ base?: string; actionFor?: (job: Job) =>
   return (
     <div className="stack">
       <form
-        className="toolbar smart-search"
+        className="ask night"
+        role="search"
+        aria-label="In your own words"
         onSubmit={(e) => {
           e.preventDefault();
-          setQuery(text.trim());
+          ask(text.trim());
         }}
       >
         <label className="grow">
-          Describe the job you want
+          <span className="ask-title"><Icon name="spark" size={16} />Describe the job you want</span>
           <input
             className="input"
             maxLength={300}
@@ -39,6 +55,11 @@ export const SmartJobSearch: React.FC<{ base?: string; actionFor?: (job: Job) =>
           />
         </label>
         <button type="submit" className="btn btn-primary" disabled={!text.trim() || isFetching}>Search</button>
+        <p className="ask-more">
+          {query ? (
+            <button type="button" onClick={() => ask('')}>Show all jobs again</button>
+          ) : EXAMPLES.map((example) => <button key={example} type="button" onClick={() => ask(example)}>{example}</button>)}
+        </p>
       </form>
 
       {isFetching && <LoadingState message="Searching jobs..." />}

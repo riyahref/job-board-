@@ -1,4 +1,5 @@
 import React from 'react';
+import { RingArc } from '../../components/ui/motion';
 import type {
   JobMatchResult,
   RequirementResult,
@@ -113,7 +114,7 @@ export const MatchBreakdown: React.FC<{ match: JobMatchResult }> = ({ match }) =
       )}
       {scored ? (
         <div className="score">
-          <strong className="score-lens">{Math.round(match.overallScore)}/100</strong>
+          <strong className="score-lens"><RingArc value={match.overallScore} />{Math.round(match.overallScore)}/100</strong>
           <div>
             {match.confidence && <span className="badge">{match.confidence.level} confidence</span>}
             <p className="gap-above">{match.explanation}</p>
@@ -174,7 +175,7 @@ export const SkillProfilePanel: React.FC<{ analysis: ResumeAnalysis }> = ({ anal
         items.length === 0 ? null : (
           <section key={title}>
             <h3>{title}</h3>
-            <ul className="ai-list">
+            <ul className="ai-list ai-list-wide">
               {items.map((s) => (
                 <li key={s.id}>
                   <div className="ai-row">

@@ -8,6 +8,7 @@ import makePdf from '../../../scripts/demo/pdf.js';
 import startStorage from '../../live/storage.js';
 import startMail from '../../live/mail.js';
 import { apiCall, TEST_PASSWORD, uniqueEmail } from '../helpers/api';
+import { fromAccountMenu } from '../helpers/workspace';
 
 const SEED_URI = process.env.E2E_SEED_MONGO_URI || '';
 test.skip(!/^mongodb:\/\/(127\.0\.0\.1|localhost):\d+\/\w+_live_test$/.test(SEED_URI), 'needs E2E_SEED_MONGO_URI');
@@ -115,7 +116,7 @@ test('from a draft job to an interview, a withdrawal and a deleted account', asy
     await expect(me.getByText('Please confirm your email address')).toHaveCount(0);
     expect(me.url()).not.toContain('token');
 
-    await me.getByRole('link', { name: 'Profile', exact: true }).click();
+    await fromAccountMenu(me, 'Your profile');
     await me.getByLabel('LinkedIn URL').fill('linkedin.com/in/maya');
     await me.getByRole('button', { name: 'Add position' }).click();
     await me.getByLabel('Job title').fill('Backend Engineer');
@@ -197,11 +198,11 @@ test('from a draft job to an interview, a withdrawal and a deleted account', asy
     await expect(me.getByText('Application withdrawn.')).toBeVisible();
     await rec.reload();
     await expect(rec.getByText('The candidate withdrew the application.')).toBeVisible();
-    await expect(rec.getByRole('link', { name: /Notifications \(2\)/ })).toBeVisible();
+    await expect(rec.getByRole('link', { name: '2 unread notifications' })).toBeVisible();
   });
 
   await test.step('password reset by email, then account deletion', async () => {
-    await me.getByRole('button', { name: 'Logout' }).click();
+    await fromAccountMenu(me, 'Sign out');
     await me.getByRole('link', { name: 'Forgot your password?' }).click();
     await expect(me).toHaveURL(/forgot-password/);
     await expect(me.getByRole('heading', { level: 1, name: 'Forgotten password' })).toBeVisible();
@@ -214,7 +215,7 @@ test('from a draft job to an interview, a withdrawal and a deleted account', asy
     await me.getByRole('link', { name: 'Sign in' }).click();
     await signIn(me, email, 'another-password-1');
 
-    await me.getByRole('link', { name: 'Settings' }).click();
+    await fromAccountMenu(me, 'Account settings');
     await me.getByLabel('Your password').fill('another-password-1');
     await me.getByRole('button', { name: 'Delete my account' }).click();
     await expect(me.getByText('Your account was deleted.')).toBeVisible();
@@ -229,7 +230,7 @@ test('an administrator verifies a company and takes a job offline', async ({ bro
   const rec = await (await browser.newContext()).newPage();
   const adminEmail = await register(admin, 'candidate', 'Ada Admin');
   await db.collection('users').updateOne({ email: adminEmail }, { $set: { role: 'admin' } });
-  await admin.getByRole('button', { name: 'Logout' }).click();
+  await fromAccountMenu(admin, 'Sign out');
   await signIn(admin, adminEmail);
 
   await register(rec, 'company', 'Second Recruiter');

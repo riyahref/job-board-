@@ -1,8 +1,12 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Icon } from '../../components/ui/Icon';
+import { canAnimate, useOnScreen } from '../../components/ui/motion';
 import { RequirementBadge } from '../ai/AiComponents';
 import type { RequirementStatus } from '../../types/api';
 
 const ZOOM = 1.45;
+/** How long the lens rests on a line while it moves by itself. */
+const REST_MS = 3200;
 
 interface Requirement {
   id: string;
@@ -38,11 +42,14 @@ const Sheet: React.FC<{ active: string }> = ({ active }) => {
   );
 };
 
-/** Choose what the job asks for, and the lens moves to the resume line that answers it. */
+/** Choose what the job asks for, and the lens moves to the resume line that answers it. Until then it goes through them by itself. */
 export const LensDemo: React.FC = () => {
   const [active, setActive] = useState('python');
   const [at, setAt] = useState<{ x: number; y: number; width: number } | null>(null);
+  const [playing, setPlaying] = useState(canAnimate);
+  const [figure, isOnScreen] = useOnScreen<HTMLElement>();
   const sheet = useRef<HTMLDivElement>(null);
+  const moving = playing && isOnScreen;
   const current = REQUIREMENTS.find((r) => r.id === active)!;
 
   useLayoutEffect(() => {
@@ -60,20 +67,32 @@ export const LensDemo: React.FC = () => {
     return () => window.removeEventListener('resize', measure);
   }, [active]);
 
+  useEffect(() => {
+    if (!moving) return undefined;
+    const timer = setTimeout(() => {
+      setActive(REQUIREMENTS[(REQUIREMENTS.findIndex((r) => r.id === active) + 1) % REQUIREMENTS.length].id);
+    }, REST_MS);
+    return () => clearTimeout(timer);
+  }, [moving, active]);
+
+  const choose = (id: string) => {
+    setPlaying(false);
+    setActive(id);
+  };
   const found = current.status !== 'missing';
   return (
-    <figure className="lens-demo" aria-label="Example: a resume read beside a job">
+    <figure className="lens-demo" data-reveal ref={figure} style={{ '--rest': `${REST_MS}ms` } as React.CSSProperties} aria-label="Example: a resume read beside a job">
       <div className="lens-ask">
         <p className="lens-title">The job asks for</p>
         <div className="lens-options" role="group" aria-label="What the job asks for">
           {REQUIREMENTS.map((r) => (
-            <button key={r.id} type="button" aria-pressed={r.id === active} onClick={() => setActive(r.id)}>
+            <button key={r.id} type="button" aria-pressed={r.id === active} className={moving && r.id === active ? 'is-timed' : undefined} onClick={() => choose(r.id)}>
               <span>{r.label}</span>
               <RequirementBadge status={r.status} demonstrated={r.demonstrated} />
             </button>
           ))}
         </div>
-        <p className="lens-why" aria-live="polite">{current.why}</p>
+        <p className="lens-why" aria-live={playing ? 'off' : 'polite'}>{current.why}</p>
       </div>
       <div className="lens-sheet paper" ref={sheet}>
         <div className="sheet-text"><Sheet active={active} /></div>
@@ -84,7 +103,12 @@ export const LensDemo: React.FC = () => {
           </div>
         )}
       </div>
-      <figcaption>An example with an invented person and job.</figcaption>
+      <figcaption>
+        An example with an invented person and job.
+        <button type="button" className="btn btn-quiet" onClick={() => setPlaying(!playing)}>
+          <Icon name={playing ? 'pause' : 'play'} size={16} />{playing ? 'Pause' : 'Play'}
+        </button>
+      </figcaption>
     </figure>
   );
 };

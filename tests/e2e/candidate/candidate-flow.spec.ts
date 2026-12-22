@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { TEST_PASSWORD, uniqueEmail } from '../helpers/api';
+import { fromAccountMenu } from '../helpers/workspace';
 
 test.describe('Candidate Browser E2E Workflow', () => {
   test('registers, updates profile, browses jobs, logs out, and checks console errors', async ({ page }) => {
@@ -19,7 +20,7 @@ test.describe('Candidate Browser E2E Workflow', () => {
     await expect(page).toHaveURL(/\/candidate\/dashboard/);
     await expect(page.getByText(/Welcome back, E2E Candidate/)).toBeVisible();
 
-    await page.getByRole('link', { name: 'Profile', exact: true }).click();
+    await fromAccountMenu(page, 'Your profile');
     await expect(page).toHaveURL(/\/candidate\/profile/);
     await page.getByLabel('Headline').fill('Full-Stack Engineer');
     await page.getByLabel('Skills (comma separated)').fill('TypeScript, React, Node.js');
@@ -33,7 +34,7 @@ test.describe('Candidate Browser E2E Workflow', () => {
     await page.goto('/jobs');
     await expect(page.getByText('Discover Opportunities')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Logout' }).click();
+    await fromAccountMenu(page, 'Sign out');
     await expect(page).toHaveURL(/\/login/);
 
     // Protected route redirects to login after logout

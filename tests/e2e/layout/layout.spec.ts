@@ -171,7 +171,7 @@ test('admin pages', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test('the phone menu opens, keeps the keyboard inside, and closes', async ({ page }) => {
+test('the phone menu opens, keeps the keyboard in the bar, and closes', async ({ page }) => {
   await open(page, tokens.candidate);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/candidate/dashboard');
@@ -179,7 +179,7 @@ test('the phone menu opens, keeps the keyboard inside, and closes', async ({ pag
   await opener.click();
   await expect(page.getByRole('link', { name: 'Find jobs' })).toBeVisible();
   for (let i = 0; i < 16; i += 1) await page.keyboard.press('Tab');
-  expect(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement?.closest('.rail')))).toBe(true);
+  expect(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement?.closest('.app-header')))).toBe(true);
   await page.getByRole('link', { name: 'Find jobs' }).focus();
   await page.keyboard.press('Escape');
   await expect(opener).toBeFocused();
@@ -193,4 +193,46 @@ test('the phone menu opens, keeps the keyboard inside, and closes', async ({ pag
   await page.getByRole('link', { name: 'Account settings' }).click();
   await expect(page).toHaveURL(/\/candidate\/settings/);
   await expect(page.getByRole('link', { name: 'Account settings' })).toHaveCount(0);
+});
+
+test('the navigation is one row at the top on a wide screen, and shows where you are', async ({ page }) => {
+  await open(page, tokens.candidate);
+  for (const width of [1440, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/candidate/dashboard');
+    const links = page.getByRole('navigation', { name: 'Candidate' }).getByRole('link');
+    await expect(links).toHaveCount(7);
+    const tops = await links.evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size, `one row at ${width}px`).toBe(1);
+    expect(tops[0]).toBeLessThan(76);
+    await expect(page.getByRole('button', { name: 'Navigation', exact: true })).toBeHidden();
+  }
+  await page.getByRole('link', { name: 'Applications', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Applications', exact: true })).toHaveAttribute('aria-current', 'page');
+});
+
+test('the home page moves in, and is simply there for people who asked for less movement', async ({ page }) => {
+  const hidden = () => page.evaluate(() => [...document.querySelectorAll('[data-reveal]')].filter((el) => getComputedStyle(el).opacity === '0').length);
+  await open(page, '');
+  await page.goto('/');
+  await expect.poll(hidden).toBeGreaterThan(0);
+  for (let i = 0; i < 14; i += 1) {
+    await page.mouse.wheel(0, 700);
+    await page.waitForTimeout(150);
+  }
+  await expect.poll(hidden).toBe(0);
+
+  // The lens moves by itself until it is paused or used.
+  await page.locator('.lens-demo').scrollIntoViewIfNeeded();
+  const chosen = page.locator('.lens-options [aria-pressed="true"]');
+  await expect(chosen).toContainText('PostgreSQL', { timeout: 15_000 });
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.waitForTimeout(4000);
+  await expect(chosen).toContainText('PostgreSQL');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(await hidden()).toBe(0);
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
 });

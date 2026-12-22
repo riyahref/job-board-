@@ -175,7 +175,7 @@ const JobDetail: React.FC<{ id: string }> = ({ id }) => {
                     {matchMutation.data.evaluationStatus !== 'insufficient_data' && (
                       <ModelAdvice
                         key={matchMutation.data._id}
-                        divided
+                        className="divided"
                         title="Why you fit, in plain words"
                         intro="Get one sentence on what each skill means for this job."
                         action="Explain my match"

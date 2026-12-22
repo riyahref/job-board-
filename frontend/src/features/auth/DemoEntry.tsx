@@ -3,11 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth, type DemoRole } from '../../app/providers/AuthProvider';
 import { roleHome } from '../../app/router/paths';
 import { Message } from '../../components/ui/Controls';
+import { SLOW_MS, WAKING } from '../../components/ui/StateViews';
 import { errorText } from '../../services/format';
 
 const ROLES: Array<[DemoRole, string]> = [['candidate', 'Try as candidate'], ['company', 'Try as recruiter']];
-/** The free server sleeps when nobody uses it. After this long, that is the likely reason for the wait. */
-const SLOW_MS = 4000;
 
 /** A look inside without an account. Shown only where the API has its demo switched on. */
 export const DemoEntry: React.FC = () => {
@@ -50,7 +49,7 @@ export const DemoEntry: React.FC = () => {
         ))}
       </div>
       <div aria-live="polite">
-        {isSlow && <p className="ui muted">The server was asleep and is waking up. This can take up to a minute.</p>}
+        {isSlow && <p className="ui muted">{WAKING}</p>}
         {error && <Message value={{ ok: false, text: error }} />}
       </div>
     </section>

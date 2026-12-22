@@ -29,6 +29,11 @@ beforeEach(() => {
   vi.restoreAllMocks();
 });
 
+const signOut = () => {
+  fireEvent.click(screen.getByRole('button', { name: /^Your account/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+};
+
 describe('sessions', () => {
   it('does not show one person\'s data to the next one on the same browser', async () => {
     let current = 'alice';
@@ -48,7 +53,7 @@ describe('sessions', () => {
     };
     await signIn();
     await screen.findByText('Welcome back, alice');
-    fireEvent.click(screen.getByRole('button', { name: 'Logout' }));
+    signOut();
     await screen.findByText('Sign in to HireLens');
 
     current = 'bob';
@@ -75,8 +80,8 @@ describe('sessions', () => {
       return ok({ jobs: [], unreadCount: 3 });
     });
     visit('/settings'); // A page that redirects by itself when the session ends.
-    expect(await screen.findByText('Notifications (3)')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Logout' }));
+    expect(await screen.findByRole('link', { name: '3 unread notifications' })).toBeInTheDocument();
+    signOut();
     expect(await screen.findByText(/could not end the session/)).toBeInTheDocument();
     expect(localStorage.getItem('hirelens_token')).toBeNull();
   });

@@ -1,6 +1,6 @@
 /* Design tokens. Source: DESIGN.md (checked with getdesign.md export_tokens). Components use only these variables. */
 :root {
-  /* Night: the public site, the sign-in panel, the workspace rail and the dashboard spotlight. */
+  /* Night: the public site, the sign-in panel, the workspace bar and the dashboard spotlight. */
   --night-950: #080c15;
   --night-900: #0c1220;
   --night-850: #111a2c;
@@ -102,14 +102,18 @@
   --fast: 120ms;
   --panel: 200ms;
   --lens: 420ms;
+  --reveal: 800ms; /* A part of a page for visitors, when it is first scrolled to. */
+  --step: 80ms; /* Between one item of a group and the next. */
+  --beam: 8s; /* Light running along a line on night. */
   --drift: 24s;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* Reveals: quick to start, long to settle. */
 
   /* Layout. Breakpoints used in the style sheets: 560, 768, 900, 1023, 1100. */
   --control: 36px;
-  --rail: 256px;
-  --topbar: 60px;
+  --topbar: 76px;
   --wrap: 1200px;
+  --wrap-work: 1280px;
 }
 
 @media (pointer: coarse) {

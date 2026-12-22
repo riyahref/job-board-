@@ -10,14 +10,14 @@ const KIND = { video: 'Video call', phone: 'Phone call', onsite: 'On site' } as 
 export const InterviewRow: React.FC<{ interview: Interview; who?: string; heading?: 'h2' | 'h3' }> = ({
   interview: iv, who, heading: Heading = 'h3',
 }) => (
-  <div className="ai-row">
-    <div>
+  <div>
+    <div className="ai-row">
       <Heading className="record-title">{iv.job?.title || 'Job no longer available'}</Heading>
-      <p className="ui">{[who, KIND[iv.type]].filter(Boolean).join(' · ')}</p>
-      <p className="ui">{dateTime(iv.scheduledAt)} <span className="muted">your time</span></p>
-      {iv.locationOrLink && <p className="ui"><MaybeLink text={iv.locationOrLink} /></p>}
-      {iv.status === 'cancelled' && iv.cancellationReason && <p className="muted ui">Reason: {iv.cancellationReason}</p>}
+      <StatusBadge status={iv.status} />
     </div>
-    <StatusBadge status={iv.status} />
+    <p className="ui">{[who, KIND[iv.type]].filter(Boolean).join(' · ')}</p>
+    <p className="ui">{dateTime(iv.scheduledAt)} <span className="muted">your time</span></p>
+    {iv.locationOrLink && <p className="ui one-line"><MaybeLink text={iv.locationOrLink} /></p>}
+    {iv.status === 'cancelled' && iv.cancellationReason && <p className="muted ui">Reason: {iv.cancellationReason}</p>}
   </div>
 );

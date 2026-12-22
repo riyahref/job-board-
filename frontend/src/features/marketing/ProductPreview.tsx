@@ -111,7 +111,7 @@ export const ProductPreview: React.FC = () => {
         <Segments label="Choose a screen" value={view} onChange={setView} options={Object.entries(VIEWS).map(([id, v]) => [id, v.tab])} />
         <p className="preview-text" aria-live="polite">{VIEWS[view].text}</p>
       </div>
-      <div className="preview-window">
+      <div className="preview-window" data-reveal>
         <div className="preview-chrome">
           <span className="preview-dots" aria-hidden="true"><i /><i /><i /></span>
           <span>HireLens · {VIEWS[view].tab}</span>

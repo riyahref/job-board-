@@ -32,8 +32,8 @@ const FAILURES: Record<string, string> = {
  * An answer worded by an outside language model. The person agrees each time, after reading what is sent.
  * Shows nothing where the server does not offer a model. Give it a `key` that changes with what is asked about.
  */
-export const ModelAdvice: React.FC<{ title: string; intro: string; action: string; ask: () => Promise<ModelAnswer>; divided?: boolean }> = ({
-  title, intro, action, ask, divided = false,
+export const ModelAdvice: React.FC<{ title: string; intro: string; action: string; ask: () => Promise<ModelAnswer>; className?: string }> = ({
+  title, intro, action, ask, className = '',
 }) => {
   const [agreed, setAgreed] = useState(false);
   const titleId = useId();
@@ -43,7 +43,7 @@ export const ModelAdvice: React.FC<{ title: string; intro: string; action: strin
 
   const answer = request.data;
   return (
-    <section className={`stack stack-tight ${divided ? 'divided' : ''}`} aria-labelledby={titleId}>
+    <section className={`stack stack-tight ${className}`} aria-labelledby={titleId}>
       <h3 id={titleId}>{title}</h3>
       {answer?.status !== 'completed' && (
         <>

@@ -1,13 +1,25 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { words } from '../../services/format';
 import { Icon } from './Icon';
 
-export const LoadingState: React.FC<{ message?: string; rows?: number }> = ({ message = 'Loading...', rows = 3 }) => (
-  <div className="skeleton" role="status" aria-live="polite">
-    {Array.from({ length: rows }, (_, i) => <span key={i} />)}
-    <span className="sr-only">{message}</span>
-  </div>
-);
+/** The free server sleeps when nobody uses it. After this long, that is the likely reason for the wait. */
+export const SLOW_MS = 4000;
+export const WAKING = 'The server was asleep and is waking up. This can take up to a minute.';
+
+export const LoadingState: React.FC<{ message?: string; rows?: number }> = ({ message = 'Loading...', rows = 3 }) => {
+  const [isSlow, setIsSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), SLOW_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div className="skeleton" role="status" aria-live="polite">
+      {Array.from({ length: rows }, (_, i) => <span key={i} />)}
+      <span className="sr-only">{message}</span>
+      {isSlow && <p className="muted ui">{WAKING}</p>}
+    </div>
+  );
+};
 
 export const EmptyState: React.FC<{
   title: string;

@@ -140,18 +140,17 @@ export const CareerGapPage: React.FC = () => {
               </Card>
             </div>
             {analysis.gaps.length > 0 && (
-              <div className="card">
-                <ModelAdvice
-                  key={`${target}:${resumeId}`}
-                  title="A plan in plain words"
-                  intro="Get one practical step for each gap above."
-                  action="Write my plan"
-                  ask={() => askCareerAdvice({
-                    ...(jobId ? { jobId } : { role }),
-                    ...(resumeId ? { resumeId } : {}),
-                  })}
-                />
-              </div>
+              <ModelAdvice
+                key={`${target}:${resumeId}`}
+                className="card"
+                title="A plan in plain words"
+                intro="Get one practical step for each gap above."
+                action="Write my plan"
+                ask={() => askCareerAdvice({
+                  ...(jobId ? { jobId } : { role }),
+                  ...(resumeId ? { resumeId } : {}),
+                })}
+              />
             )}
             <small className="muted">{analysis.limitations.join(' ')}</small>
           </>

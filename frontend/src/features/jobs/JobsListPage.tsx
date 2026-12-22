@@ -40,7 +40,7 @@ export const JobsListPage: React.FC = () => {
     if (params.size === 0) setTyped({ search: '', city: '', minSalary: '' }); // The menu link leads here without filters.
   }, [params]);
 
-  const smart = get('mode') === 'words';
+  const asked = get('q'); // A question in the person's own words takes the place of the filters.
   const query = new URLSearchParams({ page: get('page') || '1', limit: '10' });
   FILTERS.forEach((name) => { if (get(name)) query.set(name, get(name)); });
   const filtered = FILTERS.some((name) => name !== 'sort' && get(name));
@@ -48,7 +48,7 @@ export const JobsListPage: React.FC = () => {
   const { data, isLoading, isPlaceholderData, error, refetch } = useQuery({
     queryKey: ['jobs', query.toString()],
     queryFn: () => apiRequest<{ jobs: Job[] }>(`/jobs?${query.toString()}`),
-    enabled: !smart,
+    enabled: !asked,
     placeholderData: keepPreviousData,
   });
   const jobs = data?.data.jobs || [];
@@ -65,17 +65,17 @@ export const JobsListPage: React.FC = () => {
     <>
       <PageHeader
         title="Discover Opportunities"
-        description={smart ? 'Say what you are looking for. Skills are matched by meaning, so FastAPI also counts as Python.' : 'Open jobs from companies on HireLens.'}
-        actions={
-          <button type="button" className="btn btn-secondary" onClick={() => set({ mode: smart ? '' : 'words' })}>
-            {smart ? 'Use filters' : 'Search in your own words'}
-          </button>
-        }
+        description="Say what you are looking for in your own words, or use the filters."
       />
-      {smart ? (
-        <SmartJobSearch base={base} actionFor={(job) => <SaveJobButton jobId={job._id} title={job.title} />} />
-      ) : (
-        <div className="stack">
+      <div className="stack">
+        <SmartJobSearch
+          base={base}
+          actionFor={(job) => <SaveJobButton jobId={job._id} title={job.title} />}
+          asked={asked}
+          onAsk={(question) => set({ q: question })}
+        />
+        {!asked && (
+          <>
           <div className="toolbar">
           <div className="row" role="search">
             <div className="search">
@@ -134,8 +134,9 @@ export const JobsListPage: React.FC = () => {
             {jobs.map((job) => <JobCard key={job._id} job={job} base={base} action={<SaveJobButton jobId={job._id} title={job.title} />} />)}
           </div>
           <Pager meta={data?.meta} onPage={(p) => { set({ page: String(p) }); document.documentElement.scrollTop = 0; }} />
-        </div>
-      )}
+          </>
+        )}
+      </div>
     </>
   );
 };

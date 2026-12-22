@@ -30,7 +30,7 @@ it('opens the demo workspace of the chosen role without a password', async () =>
   );
   render(<App />);
   fireEvent.click(await screen.findByRole('button', { name: 'Try as recruiter' }));
-  expect(await screen.findByText(/shared demo with invented people/)).toBeInTheDocument();
+  expect(await screen.findByText(/Invented people and companies/)).toBeInTheDocument();
   expect(window.location.pathname).toBe('/recruiter/dashboard');
   expect(fetchMock.mock.calls[0][1]?.body).toBe('{"role":"company"}');
 });

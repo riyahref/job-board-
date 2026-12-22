@@ -117,8 +117,8 @@ export const CandidateDashboardPage: React.FC = () => {
         <Kpis items={[
           { label: 'Applications', value: known(Boolean(appsQ.data), appsQ.data?.meta?.total ?? apps.length), to: '/candidate/applications', link: 'Follow them' },
           { label: 'Interviews to come', value: known(Boolean(interviewsQ.data), interviews.length), to: '/candidate/interviews', link: 'See the calendar' },
-          { label: 'Saved jobs', value: saved, to: '/candidate/saved-jobs', link: 'Read them again' },
-          { label: 'Profile', value: known(Boolean(profile), `${filled}/${PROFILE_PARTS.length}`), to: '/candidate/profile', link: 'Complete it' },
+          { label: 'Saved jobs', value: saved, to: '/candidate/saved-jobs', link: saved ? 'Read them again' : 'Find some' },
+          { label: 'Profile', value: known(Boolean(profile), `${filled}/${PROFILE_PARTS.length}`), to: '/candidate/profile', link: filled === PROFILE_PARTS.length ? 'Read it' : 'Complete it' },
         ]} />
       </Spotlight>
       <div className="split">

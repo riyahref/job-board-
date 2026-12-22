@@ -129,7 +129,6 @@ test('candidate and recruiter use the AI features end to end', async ({ browser 
   // Public job search in plain words.
   const visitor = await open();
   await visitor.goto('/jobs');
-  await visitor.getByRole('button', { name: 'Search in your own words' }).click();
   await visitor.getByLabel('Describe the job you want').fill('python work with postgres');
   await visitor.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(visitor.getByRole('link', { name: title })).toBeVisible();
