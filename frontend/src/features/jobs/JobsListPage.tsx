@@ -65,6 +65,7 @@ export const JobsListPage: React.FC = () => {
     <>
       <PageHeader
         title="Discover Opportunities"
+        guide="jobs"
         description="Say what you are looking for in your own words, or use the filters."
       />
       <div className="stack">

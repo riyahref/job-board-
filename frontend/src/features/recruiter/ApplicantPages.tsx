@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Icon } from '../../components/ui/Icon';
 import { apiRequest, ApiError } from '../../services/api/client';
 import { LoadingState, ErrorState, EmptyState, StatusBadge } from '../../components/ui/StateViews';
 import { ConfirmButton, Message, Pager } from '../../components/ui/Controls';
@@ -161,7 +162,7 @@ const ApplicantActions: React.FC<{ application: Application; children?: React.Re
       {next.length > 0 && (
         <div className="action-group" role="group" aria-label="Decide">
           <span className="action-label" aria-hidden="true">Decide</span>
-          <Link className="btn btn-secondary" to={`/recruiter/interviews?applicationId=${app._id}`}>Schedule interview</Link>
+          <Link className="btn btn-secondary" to={`/recruiter/interviews?applicationId=${app._id}`}><Icon name="calendar" size={16} />Schedule interview</Link>
           {next.map((status) =>
             status === 'accepted' || status === 'rejected' ? (
               // Final, and the candidate is told at once.
@@ -199,7 +200,7 @@ const ApplicantCard: React.FC<{ application: Application }> = ({ application: ap
         <StatusBadge status={app.status} />
       </div>
       <ApplicantActions application={app}>
-        <button type="button" className="btn btn-secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide details' : 'Details and notes'}</button>
+        <button type="button" className="btn btn-secondary" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="list" size={16} />{open ? 'Hide details' : 'Details and notes'}</button>
       </ApplicantActions>
       {open && <ApplicantDetails id={app._id} />}
     </article>
@@ -227,7 +228,7 @@ export const RecruiterApplicantsPage: React.FC = () => {
 
   return (
     <>
-      <PageHeader title="Applicants" description="Everyone who applied to you. You decide about each person; an estimate never does." />
+      <PageHeader title="Applicants" guide="applicants" description="Everyone who applied to you. You decide about each person; an estimate never does." />
       <div className="stack">
         <div className="toolbar filters">
           <select className="select" aria-label="Job" value={jobId} onChange={(e) => set({ jobId: e.target.value })}>
@@ -246,7 +247,7 @@ export const RecruiterApplicantsPage: React.FC = () => {
           <EmptyState
             title="No applicants found"
             description={filtered ? 'Nobody matches this job and status.' : 'People appear here as soon as they apply.'}
-            action={filtered && <button type="button" className="btn btn-secondary" onClick={() => setParams({})}>Show everyone</button>}
+            action={filtered && <button type="button" className="btn btn-secondary" onClick={() => setParams({})}><Icon name="users" size={16} />Show everyone</button>}
           />
         )}
         {apps.map((app) => <ApplicantCard key={app._id} application={app} />)}

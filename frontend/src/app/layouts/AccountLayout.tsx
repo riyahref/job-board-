@@ -1,4 +1,5 @@
 import React from 'react';
+import { Aurora } from '../../components/ui/Beams';
 import { Icon } from '../../components/ui/Icon';
 import { Logo, PageOutlet, SkipLink } from './parts';
 
@@ -10,13 +11,14 @@ const PROMISES = [
 
 /** Signing in, registering and choosing a password. */
 export const AccountLayout: React.FC = () => (
-  <div className="account">
+  <div className="account night glass">
+    <Aurora />
     <SkipLink />
     <div className="account-form">
       <header><Logo /></header>
       <PageOutlet />
     </div>
-    <aside className="account-side night backdrop" aria-label="About HireLens">
+    <aside className="account-side" aria-label="About HireLens">
       <span className="account-lens" aria-hidden="true" />
       <div className="stack stack-loose">
         <span className="eyebrow">Resume and job intelligence</span>

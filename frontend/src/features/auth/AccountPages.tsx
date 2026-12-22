@@ -1,3 +1,4 @@
+import { Icon } from '../../components/ui/Icon';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
@@ -139,7 +140,7 @@ export const SettingsPage: React.FC = () => {
 
   return (
     <div className="narrow">
-      <PageHeader title="Settings" description="Your sign-in details." />
+      <PageHeader title="Settings" guide="settings" description="Your sign-in details." />
       <div className="stack">
         <Card title="Email address">
           <div className="stack">
@@ -148,7 +149,7 @@ export const SettingsPage: React.FC = () => {
             {!user?.isEmailVerified && (
               <div>
                 <button type="button" className="btn btn-secondary" disabled={email.busy} onClick={() => void email.run(() => post('/auth/resend-verification'))}>
-                  Send a new link
+                  <Icon name="inbox" size={16} />Send a new link
                 </button>
               </div>
             )}

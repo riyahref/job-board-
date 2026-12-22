@@ -36,16 +36,6 @@
 @keyframes line { from { opacity: 0; transform: translateY(26px); filter: blur(8px); } }
 @keyframes sweep { from { background-position: 100% 0; } }
 
-/* Light along thin lines, behind the night parts. */
-.has-beams::after { content: none; }
-.beams { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; max-height: 800px; pointer-events: none; fill: none; stroke-width: 1.5; stroke-linejoin: round; }
-.beams path { stroke: rgba(122, 160, 230, 0.13); }
-.beams .beam { stroke: var(--cyan); stroke-linecap: round; stroke-dasharray: 14 200; stroke-dashoffset: 14.5; filter: drop-shadow(0 0 6px var(--electric)); opacity: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .beams .beam { animation: beam var(--beam) linear calc(var(--i) * 1.7s + 900ms) infinite; }
-}
-@keyframes beam { 0% { stroke-dashoffset: 14.5; opacity: 0; } 6% { opacity: 0.9; } 40% { opacity: 0.9; } 48%, 100% { stroke-dashoffset: -101; opacity: 0; } }
-
 /* Parts that rise into place when they are first scrolled to. Without scripts or movement they are simply there. */
 [data-motion] [data-reveal]:not([data-shown]) { opacity: 0; }
 [data-motion] [data-shown] { animation: reveal var(--reveal) var(--ease-out) calc(var(--i, 0) * var(--step)) backwards; }

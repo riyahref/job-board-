@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Icon } from '../../components/ui/Icon';
 import { apiRequest } from '../../services/api/client';
 import { LoadingState, ErrorState, EmptyState, StatusBadge } from '../../components/ui/StateViews';
 import { ConfirmButton, Message, Pager } from '../../components/ui/Controls';
@@ -77,9 +78,9 @@ export const RecruiterJobsPage: React.FC = () => {
   return (
     <>
       <PageHeader
-        title="Jobs"
+        title="Jobs" guide="recruiterJobs"
         description="Everything you have posted, and your drafts."
-        actions={companyQ.data && <Link to="/recruiter/jobs/new" className="btn btn-primary">New job</Link>}
+        actions={companyQ.data && <Link to="/recruiter/jobs/new" className="btn btn-primary"><Icon name="plus" size={16} />New job</Link>}
       />
       <div className="stack">
         {companyQ.data === null && <NeedsCompany />}
@@ -118,7 +119,7 @@ export const NewJobPage: React.FC = () => {
   const companyQ = useMyCompany();
   return (
     <div className="narrow">
-      <PageHeader title="Post a job" back={{ to: '/recruiter/jobs', label: 'All jobs' }} description="Write what the work is and what someone needs to do it." />
+      <PageHeader title="Post a job" guide="newJob" back={{ to: '/recruiter/jobs', label: 'All jobs' }} description="Write what the work is and what someone needs to do it." />
       {companyQ.isLoading && <LoadingState />}
       {companyQ.error && <ErrorState message={errorText(companyQ.error)} onRetry={() => void companyQ.refetch()} />}
       {companyQ.data === null && <NeedsCompany />}

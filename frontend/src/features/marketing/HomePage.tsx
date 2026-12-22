@@ -10,7 +10,8 @@ import { HeroVisual } from './HeroVisual';
 import { LensDemo } from './LensDemo';
 import { ProductPreview } from './ProductPreview';
 import { DemoEntry } from '../auth/DemoEntry';
-import { AccessMatrix, Beams, Closing, Statement } from './parts';
+import { Beams } from '../../components/ui/Beams';
+import { AccessMatrix, Closing, Statement } from './parts';
 
 const CAPABILITIES: Array<[IconName, string]> = [
   ['eye', 'Evidence for every match'],

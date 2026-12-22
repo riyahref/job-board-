@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { Icon } from '../../components/ui/Icon';
 import { apiRequest } from '../../services/api/client';
 import { EmptyState, ErrorState, LoadingState, StatusBadge } from '../../components/ui/StateViews';
 import { Pager } from '../../components/ui/Controls';
@@ -36,7 +37,7 @@ export const TalentSearchPage: React.FC = () => {
 
   return (
     <div>
-      <PageHeader title="Find Talent" description="Your applicants, and candidates who chose to be found. Each skill comes with the resume line behind it." />
+      <PageHeader title="Find Talent" guide="talent" description="Your applicants, and candidates who chose to be found. Each skill comes with the resume line behind it." />
       <div className="stack">
         <form
           className="card stack"
@@ -83,7 +84,7 @@ export const TalentSearchPage: React.FC = () => {
           </div>
           <div>
             <button type="submit" className="btn btn-primary" disabled={!canSearch || searchQ.isFetching}>
-              {searchQ.isFetching ? 'Searching...' : 'Search'}
+              <Icon name="search" size={16} />{searchQ.isFetching ? 'Searching...' : 'Search'}
             </button>
           </div>
         </form>

@@ -15,7 +15,7 @@
   --gradient-word: linear-gradient(100deg, var(--electric) 10%, var(--cyan) 90%);
   --gradient-band: linear-gradient(115deg, #2f6fe4 0%, #2aa7d8 55%, #36c9d6 100%);
 
-  /* Light: where the work is done. */
+  /* Light: sections of the marketing pages. */
   --canvas: #f3f5f9;
   --surface: #ffffff;
   --surface-subtle: #edf1f7;
@@ -151,8 +151,22 @@
   --negative-tint: rgba(255, 110, 135, 0.14);
   --negative-tint-hover: rgba(255, 110, 135, 0.22);
   --shadow-1: none;
+  --shadow-2: 0 0 0 1px rgba(150, 180, 240, 0.16), 0 28px 56px -24px rgba(0, 0, 0, 0.75);
+  --shadow-3: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
   color: var(--ink);
   color-scheme: dark;
+}
+
+/* Glass: panels on night that let the light behind them through. Every signed-in page is built from it. */
+.glass {
+  --glass: linear-gradient(155deg, rgba(96, 130, 205, 0.2), rgba(40, 58, 102, 0.26) 42%, rgba(22, 33, 58, 0.36));
+  --glass-line: rgba(160, 190, 250, 0.16);
+  --glass-line-lit: rgba(140, 190, 255, 0.42);
+  --glass-shadow: inset 0 1px 0 rgba(215, 230, 255, 0.13), 0 24px 48px -32px rgba(0, 0, 0, 0.8);
+  --glass-well: rgba(8, 12, 21, 0.38); /* Fields and tracks are cut into the glass. */
+  --glass-menu: #17223c; /* Nothing may shine through a menu that is being read. */
+  --glass-blur: blur(16px) saturate(135%);
+  --glow: 0 10px 34px -12px rgba(79, 140, 255, 0.75);
 }
 
 /* Paper: a light sheet (a resume) shown inside night. */

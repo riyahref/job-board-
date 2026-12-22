@@ -1,7 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Card, Kpis, Spotlight } from '../../components/ui/Page';
+import { Icon } from '../../components/ui/Icon';
+import { useAuth } from '../../app/providers/AuthProvider';
+import { Card, Journey, Kpis, Spotlight } from '../../components/ui/Page';
 import { ErrorState, LoadingState, StatusBadge } from '../../components/ui/StateViews';
 import { apiRequest } from '../../services/api/client';
 import { errorText, shortDate } from '../../services/format';
@@ -11,6 +13,7 @@ import { upcomingOf, useInterviews } from '../interviews/useInterviews';
 import { NeedsCompany, StatusBars, STATUSES, useMyCompany, useMyJobs, useStatusCounts } from './queries';
 
 export const RecruiterDashboardPage: React.FC = () => {
+  const { user } = useAuth();
   const companyQ = useMyCompany();
   const hasCompany = Boolean(companyQ.data);
   const jobsQ = useMyJobs();
@@ -25,17 +28,18 @@ export const RecruiterDashboardPage: React.FC = () => {
   const ready = !companyQ.isLoading && !jobsQ.isLoading && !pipeline.isLoading;
   const upcoming = upcomingOf(interviewsQ.data?.data.interviews || []);
   const figures = ready && !(companyQ.error || jobsQ.error) ? [
-    { label: 'Active jobs', value: (jobsQ.data?.data.jobs || []).filter((j) => j.status === 'active').length, to: '/recruiter/jobs', link: 'See your jobs' },
-    { label: 'Waiting for review', value: pipeline.counts[STATUSES.indexOf('pending')], to: '/recruiter/applicants?status=pending', link: 'Review them' },
-    { label: 'Interviews to come', value: upcoming.length, to: '/recruiter/interviews', link: 'See the calendar' },
-    { label: 'All applications', value: pipeline.total, to: '/recruiter/applicants', link: 'See everyone' },
+    { label: 'Active jobs', icon: 'briefcase' as const, value: (jobsQ.data?.data.jobs || []).filter((j) => j.status === 'active').length, to: '/recruiter/jobs', link: 'See your jobs' },
+    { label: 'Waiting for review', icon: 'eye' as const, value: pipeline.counts[STATUSES.indexOf('pending')], to: '/recruiter/applicants?status=pending', link: 'Review them' },
+    { label: 'Interviews to come', icon: 'calendar' as const, value: upcoming.length, to: '/recruiter/interviews', link: 'See the calendar' },
+    { label: 'All applications', icon: 'inbox' as const, value: pipeline.total, to: '/recruiter/applicants', link: 'See everyone' },
   ] : null;
   const header = (
     <Spotlight
       eyebrow="Recruiter workspace"
-      title="Dashboard"
-      description={companyQ.data ? `Hiring at ${companyQ.data.name}` : 'Your hiring at a glance.'}
-      actions={hasCompany && <Link to="/recruiter/jobs/new" className="btn btn-primary">Post a job</Link>}
+      title="Welcome back,"
+      glow={user?.name}
+      description={companyQ.data ? `Hiring at ${companyQ.data.name}. See who is waiting for you and what comes next.` : 'Describe your company, post a job, and read applicants with the evidence in front of you.'}
+      actions={hasCompany && <Link to="/recruiter/jobs/new" className="btn btn-primary"><Icon name="plus" size={16} />Post a job</Link>}
     >
       {figures && <Kpis items={figures} />}
     </Spotlight>
@@ -54,6 +58,17 @@ export const RecruiterDashboardPage: React.FC = () => {
       {header}
       <div className="stack stack-loose">
         {!hasCompany && <NeedsCompany />}
+        {ready && (
+          <Journey
+            title="Your way to a first hire"
+            steps={[
+              { title: 'Describe your company', text: 'Candidates read it beside every job.', to: '/recruiter/company', isDone: hasCompany },
+              { title: 'Post a job', text: 'Resumes are compared with its requirements.', to: '/recruiter/jobs', isDone: (jobsQ.data?.data.jobs || []).some((j) => j.status !== 'draft') },
+              { title: 'Review an applicant', text: 'Read the resume and the evidence, then decide.', to: '/recruiter/applicants', isDone: pipeline.total > pipeline.counts[STATUSES.indexOf('pending')] },
+              { title: 'Plan an interview', text: 'The candidate gets the time and the link.', to: '/recruiter/interviews', isDone: (interviewsQ.data?.data.interviews || []).length > 0 },
+            ]}
+          />
+        )}
         <div className="split">
           <div className="stack">
             <Card title="Newest people" icon="users">

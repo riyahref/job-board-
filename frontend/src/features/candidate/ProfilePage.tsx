@@ -170,7 +170,7 @@ export const CandidateProfilePage: React.FC = () => {
 
   return (
     <>
-      <PageHeader title="Your profile" description="What employers see when you apply." />
+      <PageHeader title="Your profile" guide="profile" description="What employers see when you apply." />
       <div className="split">
         <ProfileForm profile={profile} />
         <Card title="Being found">

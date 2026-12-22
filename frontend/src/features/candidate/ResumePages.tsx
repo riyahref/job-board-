@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Icon } from '../../components/ui/Icon';
 import { ConfirmButton, Message } from '../../components/ui/Controls';
 import { Card, Note, PageHeader } from '../../components/ui/Page';
 import { PdfDropzone, pdfProblem } from '../../components/ui/PdfDropzone';
@@ -141,7 +142,7 @@ export const ResumePage: React.FC = () => {
 
   return (
     <>
-      <PageHeader title="Resumes" description="These files are private. Employers you apply to can open the one you send. Links to them expire after a few minutes." />
+      <PageHeader title="Resumes" guide="resumes" description="These files are private. Employers you apply to can open the one you send. Links to them expire after a few minutes." />
       <div className="stack">
         {(problem || analyze.error) && <Message value={{ ok: false, text: problem || errorText(analyze.error) }} />}
         <div className="split">
@@ -162,13 +163,13 @@ export const ResumePage: React.FC = () => {
                 </div>
                 <div className="row">
                   <button type="button" className="btn btn-secondary" disabled={analyze.isPending} onClick={() => { setProblem(''); analyze.mutate(r._id); }}>
-                    Analyze with AI
+                    <Icon name="spark" size={16} />Analyze with AI
                   </button>
-                  <button type="button" className="btn btn-secondary" onClick={() => void open(r._id)}>Open</button>
-                  <button type="button" className="btn btn-secondary" onClick={() => setSelected(r._id)}>View analysis</button>
+                  <button type="button" className="btn btn-secondary" onClick={() => void open(r._id)}><Icon name="eye" size={16} />Open</button>
+                  <button type="button" className="btn btn-secondary" onClick={() => setSelected(r._id)}><Icon name="eye" size={16} />View analysis</button>
                   {!r.isDefault && (
                     <button type="button" className="btn btn-secondary" disabled={makeDefault.isPending} onClick={() => makeDefault.mutate(r._id)}>
-                      Make default
+                      <Icon name="check" size={16} />Make default
                     </button>
                   )}
                   <ConfirmButton
@@ -282,11 +283,12 @@ export const ResumeAnalysisPage: React.FC = () => {
     <>
       <PageHeader
         title="Resume analysis"
+        guide="analysis"
         description="What HireLens read in your resume, with the line each skill came from."
         back={{ to: '/candidate/resume', label: 'All resumes' }}
         actions={resume && (
           <button type="button" className="btn btn-secondary" disabled={analyze.isPending} onClick={() => analyze.mutate(resume._id)}>
-            {analysisQ.data ? 'Analyze again' : 'Analyze with AI'}
+            <Icon name="spark" size={16} />{analysisQ.data ? 'Analyze again' : 'Analyze with AI'}
           </button>
         )}
       />
@@ -303,7 +305,7 @@ export const ResumeAnalysisPage: React.FC = () => {
         {resumesQ.isLoading && <LoadingState />}
         {resumesQ.error && <ErrorState message={errorText(resumesQ.error)} onRetry={() => void resumesQ.refetch()} />}
         {resumesQ.data && !resume && (
-          <EmptyState title="No resume to analyze" description="Upload a PDF first." action={<Link to="/candidate/resume" className="btn btn-primary">Upload a resume</Link>} />
+          <EmptyState title="No resume to analyze" description="Upload a PDF first." action={<Link to="/candidate/resume" className="btn btn-primary"><Icon name="upload" size={16} />Upload a resume</Link>} />
         )}
         {resume && <AnalysisState query={analysisQ}>{(analysis) => <AnalysisDetails analysis={analysis} />}</AnalysisState>}
       </div>

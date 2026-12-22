@@ -85,14 +85,14 @@ describe('sessions across tabs', () => {
   it('follows a change of account made in another tab', async () => {
     mockApi();
     visit('/candidate/dashboard', person('alice'));
-    await screen.findByText('Welcome back, alice');
+    await screen.findByRole('heading', { name: 'Welcome back, alice' });
     me = person('bob');
     act(() => {
       localStorage.setItem('hirelens_token', 't2');
       window.dispatchEvent(new StorageEvent('storage', { key: 'hirelens_token', oldValue: 't', newValue: 't2' }));
     });
-    expect(screen.queryByText('Welcome back, alice')).toBeNull();
-    expect(await screen.findByText('Welcome back, bob')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Welcome back, alice' })).toBeNull();
+    expect(await screen.findByRole('heading', { name: 'Welcome back, bob' })).toBeInTheDocument();
   });
 
   it('does not end a new session because of a late answer to the old one', async () => {

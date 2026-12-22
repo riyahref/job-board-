@@ -58,6 +58,7 @@ const CompanyForm: React.FC<{ company: Company | null }> = ({ company }) => {
     <div className="narrow">
       <PageHeader
         title="Company Profile"
+        guide="company"
         description="What candidates read next to your jobs."
         actions={company && <StatusBadge status={company.isVerified ? 'approved' : company.verificationStatus || 'pending'} />}
       />

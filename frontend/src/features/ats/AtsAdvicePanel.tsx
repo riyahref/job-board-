@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { Icon } from '../../components/ui/Icon';
 import { Message } from '../../components/ui/Controls';
 import { Card } from '../../components/ui/Page';
 import { toast } from '../../components/ui/Toasts';
@@ -45,7 +46,7 @@ export const AtsAdvicePanel: React.FC<{ input: AtsInput }> = ({ input }) => {
             </label>
             <div>
               <button type="button" className="btn btn-primary" disabled={!agreed || request.isPending} onClick={() => request.mutate()}>
-                {request.isPending ? 'Reading your resume...' : 'Suggest improvements'}
+                <Icon name="spark" size={16} />{request.isPending ? 'Reading your resume...' : 'Suggest improvements'}
               </button>
             </div>
           </>
@@ -75,7 +76,7 @@ export const AtsAdvicePanel: React.FC<{ input: AtsInput }> = ({ input }) => {
                           {r.reason}
                           {r.new_words.length > 0 && <> <strong>Check that this is true: {r.new_words.join(', ')}.</strong></>}
                         </p>
-                        <button type="button" className="btn btn-quiet" aria-label={`Copy: ${r.after}`} onClick={() => void copy(r.after)}>Copy</button>
+                        <button type="button" className="btn btn-quiet" aria-label={`Copy: ${r.after}`} onClick={() => void copy(r.after)}><Icon name="layers" size={16} />Copy</button>
                       </div>
                     </article>
                   ))}

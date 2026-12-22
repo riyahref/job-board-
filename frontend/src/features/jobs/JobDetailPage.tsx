@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Icon } from '../../components/ui/Icon';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { jobsBase } from '../../app/router/paths';
 import { Message } from '../../components/ui/Controls';
@@ -89,7 +90,7 @@ const ApplyForm: React.FC<{
         estimate of how it compares with the job. People make the decision. Withdrawing removes that analysis.
       </p>
       <button type="submit" className="btn btn-primary" disabled={applyMutation.isPending || tooLarge || !(file || resumeId)}>
-        {applyMutation.isPending ? 'Submitting...' : 'Submit Application'}
+        <Icon name="arrow" size={16} />{applyMutation.isPending ? 'Submitting...' : 'Submit Application'}
       </button>
     </form>
   );
@@ -126,7 +127,7 @@ const JobDetail: React.FC<{ id: string }> = ({ id }) => {
   const back = { to: jobsBase(user?.role), label: 'All jobs' };
   if (jobQuery.isLoading) return <LoadingState message="Loading job details..." />;
   if (jobQuery.error instanceof ApiError && [400, 404].includes(jobQuery.error.status)) {
-    return <EmptyState isPage title="This job is no longer here" description="It may have been removed by the company." action={<Link to={back.to} className="btn btn-primary">See open jobs</Link>} />;
+    return <EmptyState isPage title="This job is no longer here" description="It may have been removed by the company." action={<Link to={back.to} className="btn btn-primary"><Icon name="search" size={16} />See open jobs</Link>} />;
   }
   if (jobQuery.error || !jobQuery.data) return <ErrorState message={errorText(jobQuery.error)} onRetry={() => void jobQuery.refetch()} />;
 
@@ -152,7 +153,7 @@ const JobDetail: React.FC<{ id: string }> = ({ id }) => {
               title="AI Compatibility Estimate"
               action={
                 <button type="button" className="btn btn-secondary" disabled={matchMutation.isPending || !isOpen || resumes.length === 0} onClick={() => matchMutation.mutate()}>
-                  {matchMutation.isPending ? 'Evaluating...' : 'Evaluate Compatibility'}
+                  <Icon name="spark" size={16} />{matchMutation.isPending ? 'Evaluating...' : 'Evaluate Compatibility'}
                 </button>
               }
             >

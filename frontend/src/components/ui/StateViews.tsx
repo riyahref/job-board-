@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { words } from '../../services/format';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 
 /** The free server sleeps when nobody uses it. After this long, that is the likely reason for the wait. */
 export const SLOW_MS = 4000;
@@ -25,10 +25,12 @@ export const EmptyState: React.FC<{
   title: string;
   description?: string;
   action?: React.ReactNode;
+  icon?: IconName;
   /** Nothing else is on the page, so this is its title. */
   isPage?: boolean;
-}> = ({ title, description, action, isPage }) => (
+}> = ({ title, description, action, icon = 'layers', isPage }) => (
   <div className="empty">
+    <span className="empty-mark" aria-hidden="true"><Icon name={icon} size={22} /></span>
     {isPage ? <h1>{title}</h1> : <h2>{title}</h2>}
     {description && <p>{description}</p>}
     {action}
@@ -83,7 +85,7 @@ export class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       // Also happens when a new version was released and the old page files are gone.
       return (
-        <div className="wrap page stack">
+        <div className="night wrap page stack">
           <ErrorState message="This page could not be shown. Reloading usually helps." onRetry={() => window.location.reload()} />
         </div>
       );

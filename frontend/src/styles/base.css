@@ -4,7 +4,7 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--topbar); }
 
 body {
   margin: 0;
-  background: var(--canvas);
+  background: var(--night-900); /* Light sections of the public pages bring their own. */
   color: var(--ink);
   font-family: var(--sans);
   font-size: var(--text-body);

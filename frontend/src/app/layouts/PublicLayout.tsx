@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../providers/AuthProvider';
 import { roleHome } from '../router/paths';
+import { Aurora } from '../../components/ui/Beams';
 import { Icon, LogoMark } from '../../components/ui/Icon';
+import { usePanelLight, useScrolled } from '../../components/ui/motion';
 import { Logo, PageOutlet, SkipLink } from './parts';
 
 const FOOTER: Array<[string, Array<[string, string]>]> = [
@@ -17,16 +19,12 @@ export const PublicLayout: React.FC<{ padded?: boolean }> = ({ padded }) => {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [location]);
   // At the top the bar has no surface of its own. Over the page it needs one, or the links could not be read.
-  const [isOver, setIsOver] = useState(false);
-  useEffect(() => {
-    const read = () => setIsOver(window.scrollY > 12);
-    read();
-    window.addEventListener('scroll', read, { passive: true });
-    return () => window.removeEventListener('scroll', read);
-  }, []);
+  const isOver = useScrolled();
+  const light = usePanelLight<HTMLDivElement>();
 
   return (
-    <>
+    <div ref={light} className={padded ? 'night glass' : undefined}>
+      {padded && <Aurora />}
       <SkipLink />
       <header className={`site-header ${padded ? '' : 'night is-overlay'} ${isOver ? 'is-over' : ''}`} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
         <div className="wrap">
@@ -74,6 +72,6 @@ export const PublicLayout: React.FC<{ padded?: boolean }> = ({ padded }) => {
           </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 };

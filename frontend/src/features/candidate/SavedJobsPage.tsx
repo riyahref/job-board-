@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueries } from '@tanstack/react-query';
+import { Icon } from '../../components/ui/Icon';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { Pager } from '../../components/ui/Controls';
 import { Note, PageHeader } from '../../components/ui/Page';
@@ -31,12 +32,12 @@ export const SavedJobsPage: React.FC = () => {
 
   return (
     <>
-      <PageHeader title="Saved jobs" description="Jobs you want to come back to." />
+      <PageHeader title="Saved jobs" guide="savedJobs" description="Jobs you want to come back to." />
       {ids.length === 0 ? (
         <EmptyState
           title="Nothing saved yet"
           description="Select “Save” on a job to keep it here."
-          action={<Link to="/candidate/jobs" className="btn btn-primary">Browse jobs</Link>}
+          action={<Link to="/candidate/jobs" className="btn btn-primary"><Icon name="search" size={16} />Browse jobs</Link>}
         />
       ) : (
         <div className="stack">

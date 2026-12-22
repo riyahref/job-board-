@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Icon } from '../../components/ui/Icon';
 import { apiRequest } from '../../services/api/client';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { LoadingState, ErrorState, EmptyState } from '../../components/ui/StateViews';
@@ -103,7 +104,7 @@ const ScheduleForm: React.FC = () => {
         </div>
         <DetailFields value={details} onChange={(change) => setDetails({ ...details, ...change })} />
         <button type="submit" className="btn btn-primary" disabled={mutation.isPending}>
-          {mutation.isPending ? 'Scheduling...' : 'Schedule Interview'}
+          <Icon name="calendar" size={16} />{mutation.isPending ? 'Scheduling...' : 'Schedule Interview'}
         </button>
       </form>
     </Card>
@@ -136,7 +137,7 @@ const InterviewItem: React.FC<{ interview: Interview }> = ({ interview: iv }) =>
         <form className="stack" onSubmit={(e) => { e.preventDefault(); mutation.mutate({ body: toBody(details), done: 'Interview rescheduled. The candidate has been notified.' }); }}>
           <DetailFields value={details} onChange={(change) => setDetails({ ...details, ...change })} />
           <div className="row">
-            <button type="submit" className="btn btn-primary" disabled={mutation.isPending}>Save new time</button>
+            <button type="submit" className="btn btn-primary" disabled={mutation.isPending}><Icon name="check" size={16} />Save new time</button>
             <button type="button" className="btn btn-secondary" onClick={() => setEditing(false)}>Keep as it is</button>
           </div>
         </form>
@@ -144,10 +145,10 @@ const InterviewItem: React.FC<{ interview: Interview }> = ({ interview: iv }) =>
         <div className="row">
           {isOpen(iv) && (
             <>
-              <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>Reschedule</button>
+              <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}><Icon name="calendar" size={16} />Reschedule</button>
               {new Date(iv.scheduledAt) < new Date() && (
                 <button type="button" className="btn btn-secondary" disabled={mutation.isPending} onClick={() => mutation.mutate({ body: { status: 'completed' }, done: 'Interview marked as done.' })}>
-                  Mark as done
+                  <Icon name="check" size={16} />Mark as done
                 </button>
               )}
               <ConfirmButton
@@ -200,7 +201,7 @@ export const InterviewsPage: React.FC = () => {
 
   return (
     <>
-      <PageHeader title="Interviews" description="All times are shown in your own time zone." />
+      <PageHeader title="Interviews" guide={isRecruiter ? 'interviews' : 'interviewsAdmin'} description="All times are shown in your own time zone." />
       {isRecruiter ? <div className="split">{list}<ScheduleForm /></div> : list}
     </>
   );

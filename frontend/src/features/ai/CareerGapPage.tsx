@@ -44,7 +44,7 @@ export const CareerGapPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        title="Career Gap Analysis"
+        title="Career Gap Analysis" guide="career"
         description="See what your resume already shows for a role, and what it does not."
         back={jobId ? { to: `/candidate/jobs/${jobId}`, label: 'Back to the job' } : undefined}
       />

@@ -54,7 +54,7 @@ export const SmartJobSearch: React.FC<{
             onChange={(e) => setText(e.target.value)}
           />
         </label>
-        <button type="submit" className="btn btn-primary" disabled={!text.trim() || isFetching}>Search</button>
+        <button type="submit" className="btn btn-primary" disabled={!text.trim() || isFetching}><Icon name="search" size={16} />Search</button>
         <p className="ask-more">
           {query ? (
             <button type="button" onClick={() => ask('')}>Show all jobs again</button>

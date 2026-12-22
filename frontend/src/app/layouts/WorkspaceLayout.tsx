@@ -5,7 +5,8 @@ import { useAuth } from '../providers/AuthProvider';
 import { BASE } from '../router/paths';
 import { apiRequest } from '../../services/api/client';
 import { Icon, type IconName } from '../../components/ui/Icon';
-import { useMarker } from '../../components/ui/motion';
+import { Aurora } from '../../components/ui/Beams';
+import { useMarker, usePanelLight, useScrolled } from '../../components/ui/motion';
 import { Note } from '../../components/ui/Page';
 import type { UserRole } from '../../types/api';
 import { Logo, PageOutlet, SkipLink } from './parts';
@@ -97,6 +98,8 @@ export const WorkspaceLayout: React.FC = () => {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const body = useRef<HTMLDivElement>(null);
+  const light = usePanelLight<HTMLDivElement>();
+  const isOver = useScrolled();
   const nav = useMarker<HTMLUListElement>("[aria-current='page']", location.pathname);
   useEffect(() => setOpen(false), [location]);
   useEffect(() => {
@@ -124,10 +127,11 @@ export const WorkspaceLayout: React.FC = () => {
   };
 
   return (
-    <div className="workspace">
+    <div className="workspace night glass" ref={light}>
+      <Aurora />
       <SkipLink />
       {open && <button type="button" className="nav-scrim" aria-label="Close navigation" tabIndex={-1} onClick={close} />}
-      <header className="site-header app-header" onKeyDown={(e) => { if (e.key === 'Escape' && open) close(); }}>
+      <header className={`site-header app-header ${isOver ? 'is-over' : ''}`} onKeyDown={(e) => { if (e.key === 'Escape' && open) close(); }}>
         <div className="wrap">
           <div className="site-bar">
             <Logo to={`${base}/dashboard`} />

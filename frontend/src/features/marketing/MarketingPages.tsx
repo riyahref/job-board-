@@ -3,7 +3,8 @@ import { Icon, type IconName } from '../../components/ui/Icon';
 import { useScrollReveal } from '../../components/ui/motion';
 import { useTitle } from '../../components/ui/Page';
 import '../../styles/marketing.css';
-import { AccessMatrix, Beams, Closing, Statement } from './parts';
+import { Beams } from '../../components/ui/Beams';
+import { AccessMatrix, Closing, Statement } from './parts';
 import { ProductPreview } from './ProductPreview';
 
 const Definitions: React.FC<{ items: Array<[IconName, string, string]> }> = ({ items }) => (

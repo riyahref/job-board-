@@ -7,6 +7,7 @@ import { LoadingState, ErrorState, EmptyState, StatusBadge } from '../../compone
 import { ConfirmButton, Message, Pager, useSettled } from '../../components/ui/Controls';
 import { Icon } from '../../components/ui/Icon';
 import { Kpis, PageHeader, Spotlight } from '../../components/ui/Page';
+import type { GuideName } from '../../components/ui/guides';
 import { toast } from '../../components/ui/Toasts';
 import { asLink, dateTime, errorText, sentence, words } from '../../services/format';
 import type { AuditEventItem, Company, Job, UserProfile } from '../../types/api';
@@ -33,9 +34,9 @@ export const AdminDashboardPage: React.FC = () => {
       <Spotlight eyebrow="Administration" title="Overview" description={ov ? `${ov.totalUsers} accounts on HireLens.` : 'The state of HireLens.'}>
         {ov && (
           <Kpis items={[
-            { label: 'Companies waiting', value: ov.pendingVerifications, to: '/admin/companies', link: 'Review them' },
-            { label: 'Active jobs', value: ov.activeJobs, to: '/admin/jobs?filter=active', link: 'See the list' },
-            { label: 'Applications', value: ov.totalApplications },
+            { label: 'Companies waiting', icon: 'shield', value: ov.pendingVerifications, to: '/admin/companies', link: 'Review them' },
+            { label: 'Active jobs', icon: 'briefcase', value: ov.activeJobs, to: '/admin/jobs?filter=active', link: 'See the list' },
+            { label: 'Applications', icon: 'inbox', value: ov.totalApplications },
           ]} />
         )}
       </Spotlight>
@@ -108,8 +109,9 @@ function useAdminList<T>(path: string, filterName?: string, initialFilter = '') 
   };
 }
 
-function AdminList<T>({ title, description, list, filters, searchLabel, count, columns, children }: {
+function AdminList<T>({ title, guide, description, list, filters, searchLabel, count, columns, children }: {
   title: string;
+  guide: GuideName;
   description: string;
   columns: [string, string];
   list: ReturnType<typeof useAdminList<T>>;
@@ -121,7 +123,7 @@ function AdminList<T>({ title, description, list, filters, searchLabel, count, c
   const { query, change } = list;
   return (
     <>
-      <PageHeader title={title} description={description} />
+      <PageHeader title={title} guide={guide} description={description} />
       <div className="stack">
         {(searchLabel || filters) && (
           <div className="toolbar filters">
@@ -164,6 +166,7 @@ export const AdminVerificationsPage: React.FC = () => {
   return (
     <AdminList
       title="Company Verifications"
+      guide="adminCompanies"
       description="Companies that want to be trusted by candidates. Verified ones can also search beyond their own applicants."
       list={list}
       count={companies.length}
@@ -186,7 +189,7 @@ export const AdminVerificationsPage: React.FC = () => {
           <div className="record-actions">
             {!c.isVerified && (
               <button type="button" className="btn btn-secondary" disabled={list.change.isPending} onClick={() => list.change.mutate({ url: `/companies/${c._id}/verify`, done: 'The company is verified.' })}>
-                Approve
+                <Icon name="check" size={16} />Approve
               </button>
             )}
             {c.verificationStatus !== 'rejected' && (
@@ -214,6 +217,7 @@ export const AdminUsersPage: React.FC = () => {
   return (
     <AdminList
       title="User Management"
+      guide="adminUsers"
       description="Everyone with an account. Deactivating signs a person out and blocks them."
       list={list}
       count={users.length}
@@ -238,7 +242,7 @@ export const AdminUsersPage: React.FC = () => {
           ) : u.isActive ? (
             <ConfirmButton label="Deactivate" question="Sign this person out and block them?" disabled={list.change.isPending} onConfirm={() => setActive(u, false)} />
           ) : (
-            <button type="button" className="btn btn-secondary" disabled={list.change.isPending} onClick={() => setActive(u, true)}>Activate</button>
+            <button type="button" className="btn btn-secondary" disabled={list.change.isPending} onClick={() => setActive(u, true)}><Icon name="check" size={16} />Activate</button>
           )}
         </article>
       ))}
@@ -254,6 +258,7 @@ export const AdminJobsModerationPage: React.FC = () => {
   return (
     <AdminList
       title="Job Moderation"
+      guide="adminJobs"
       description="Take a job offline when it breaks the rules. The company sees your reason."
       list={list}
       count={jobs.length}
@@ -296,7 +301,7 @@ export const AdminAuditLogPage: React.FC = () => {
   const list = useAdminList<{ events: AuditEventItem[] }>('/admin/audit-events');
   const events = list.query.data?.data.events || [];
   return (
-    <AdminList title="Audit log" description="Who did what, newest first. This record cannot be changed." list={list} count={events.length} columns={['Event', 'When']}>
+    <AdminList title="Audit log" guide="audit" description="Who did what, newest first. This record cannot be changed." list={list} count={events.length} columns={['Event', 'When']}>
       {events.map((ev) => (
         <article key={ev._id} className="ai-row record-event" aria-label={words(ev.action)}>
           <div>

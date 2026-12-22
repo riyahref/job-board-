@@ -38,7 +38,7 @@ export const PageOutlet: React.FC<{ className?: string }> = ({ className }) => {
   return (
     <main id="main" ref={main} tabIndex={-1} className={className}>
       <ErrorBoundary resetKey={pathname}>
-        <Suspense fallback={<LoadingState />}><Outlet /></Suspense>
+        <Suspense fallback={<div className="night wrap page"><LoadingState /></div>}><Outlet /></Suspense>
       </ErrorBoundary>
     </main>
   );

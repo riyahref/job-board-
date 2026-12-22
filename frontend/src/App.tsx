@@ -78,7 +78,7 @@ const queryClient = new QueryClient({
 /** Pages for everyone: in the workspace for people who are signed in, on the public site otherwise. */
 const SharedLayout: React.FC = () => {
   const { user, isLoading } = useAuth();
-  if (isLoading) return <div className="wrap page"><LoadingState message="Checking session..." /></div>;
+  if (isLoading) return <div className="night wrap page"><LoadingState message="Checking session..." /></div>;
   return user ? <WorkspaceLayout /> : <PublicLayout padded />;
 };
 

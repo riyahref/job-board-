@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { Icon } from '../../components/ui/Icon';
 import { Message } from '../../components/ui/Controls';
 import { PageHeader, Segments } from '../../components/ui/Page';
 import { PdfDropzone, pdfProblem } from '../../components/ui/PdfDropzone';
@@ -41,7 +42,7 @@ export const AtsCheckPage: React.FC = () => {
 
   return (
     <>
-      <PageHeader title="ATS check" description="Paste any job description and see how your resume would come through the software that reads it first." />
+      <PageHeader title="ATS check" guide="ats" description="Paste any job description and see how your resume would come through the software that reads it first." />
       <div className="stack">
         <form
           className="card ats-form"
@@ -83,7 +84,7 @@ export const AtsCheckPage: React.FC = () => {
             ) : <PdfDropzone file={file} onChoose={setFile} />}
             {problem && <Message value={{ ok: false, text: problem }} />}
             <button type="submit" className="btn btn-primary" disabled={!isReady || check.isPending}>
-              {check.isPending ? 'Checking...' : 'Check my resume'}
+              <Icon name="spark" size={16} />{check.isPending ? 'Checking...' : 'Check my resume'}
             </button>
             <p className="muted small">An uploaded file and the job text are used for this check only. Neither is saved.</p>
           </div>

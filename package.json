@@ -1,7 +1,7 @@
 {
-  "name": "job-board-api",
+  "name": "hirelens-api",
   "version": "1.0.0",
-  "description": "A production-grade REST API for a job board platform",
+  "description": "HireLens: a hiring platform that shows the resume line behind every match",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -18,7 +18,7 @@
     "nodejs",
     "express"
   ],
-  "author": "Your Name",
+  "author": "Riya (https://github.com/riyahref)",
   "license": "MIT",
   "engines": {
     "node": ">=18.0.0"

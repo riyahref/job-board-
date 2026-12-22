@@ -11,8 +11,8 @@ export const ProtectedRoute: React.FC<{
   const { user, isLoading, sessionError, farewell, refreshUser } = useAuth();
   const location = useLocation();
 
-  if (isLoading) return <div className="wrap page"><LoadingState message="Checking session..." /></div>;
-  if (!user && sessionError) return <div className="wrap page"><ErrorState message={sessionError} onRetry={() => void refreshUser()} /></div>;
+  if (isLoading) return <div className="night wrap page"><LoadingState message="Checking session..." /></div>;
+  if (!user && sessionError) return <div className="night wrap page"><ErrorState message={sessionError} onRetry={() => void refreshUser()} /></div>;
   if (!user) {
     // After signing out, the next person should not land on this page.
     const state = farewell ? null : { from: location.pathname + location.search };

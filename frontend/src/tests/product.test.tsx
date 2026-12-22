@@ -52,7 +52,7 @@ describe('sessions', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
     };
     await signIn();
-    await screen.findByText('Welcome back, alice');
+    await screen.findByRole('heading', { name: 'Welcome back, alice' });
     signOut();
     await screen.findByText('Sign in to HireLens');
 
@@ -60,7 +60,7 @@ describe('sessions', () => {
     held = new Promise<void>((r) => { release = r; }); // Bob's own profile takes a while.
     await signIn();
     await waitFor(() => expect(screen.queryByText('Sign in to HireLens')).toBeNull());
-    expect(screen.queryByText('Welcome back, alice')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Welcome back, alice' })).toBeNull();
     release();
   });
 

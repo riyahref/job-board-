@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Icon } from '../../components/ui/Icon';
 import { ConfirmButton, Message, Pager } from '../../components/ui/Controls';
 import { Card, PageHeader, Segments } from '../../components/ui/Page';
 import { EmptyState, ErrorState, LoadingState, StatusBadge } from '../../components/ui/StateViews';
@@ -60,7 +61,7 @@ export const CandidateApplicationsPage: React.FC = () => {
 
   return (
     <>
-      <PageHeader title="My applications" description="Where each application stands. Employers decide, and you are notified when something changes." />
+      <PageHeader title="My applications" guide="applications" description="Where each application stands. Employers decide, and you are notified when something changes." />
       <div className="stack">
         {withdraw.error && <Message value={{ ok: false, text: errorText(withdraw.error) }} />}
         {isWhole && all.length > 1 && (
@@ -74,7 +75,7 @@ export const CandidateApplicationsPage: React.FC = () => {
           <EmptyState
             title="No applications yet"
             description="When you apply for a job, you can follow it here."
-            action={<Link to="/candidate/jobs" className="btn btn-primary">Find a job</Link>}
+            action={<Link to="/candidate/jobs" className="btn btn-primary"><Icon name="search" size={16} />Find a job</Link>}
           />
         )}
         {all.length > 0 && apps.length === 0 && <EmptyState title="None in this view" />}
@@ -121,7 +122,7 @@ export const CandidateApplicationPage: React.FC = () => {
     return (
       <EmptyState
         isPage title="Application not found" description="It may have been withdrawn."
-        action={<Link to={back.to} className="btn btn-primary">See your applications</Link>}
+        action={<Link to={back.to} className="btn btn-primary"><Icon name="inbox" size={16} />See your applications</Link>}
       />
     );
   }

@@ -31,6 +31,37 @@ export function useScrollReveal<T extends HTMLElement>() {
   return root;
 }
 
+/** Whether the page has been scrolled, so that the bar at the top knows that something passes under it. */
+export function useScrolled() {
+  const [isOver, setIsOver] = useState(false);
+  useEffect(() => {
+    const read = () => setIsOver(window.scrollY > 12);
+    read();
+    window.addEventListener('scroll', read, { passive: true });
+    return () => window.removeEventListener('scroll', read);
+  }, []);
+  return isOver;
+}
+
+/** The glass panel under the mouse catches the light. The style sheet draws it at --light-x and --light-y. */
+export function usePanelLight<T extends HTMLElement>() {
+  const root = useRef<T>(null);
+  useEffect(() => {
+    const page = root.current;
+    if (!page || !canAnimate()) return undefined;
+    const move = (e: PointerEvent) => {
+      const panel = e.pointerType === 'mouse' && (e.target as Element).closest<HTMLElement>('.card, .rows, .spotlight, .guide');
+      if (!panel) return;
+      const box = panel.getBoundingClientRect();
+      panel.style.setProperty('--light-x', `${Math.round(e.clientX - box.left)}px`);
+      panel.style.setProperty('--light-y', `${Math.round(e.clientY - box.top)}px`);
+    };
+    page.addEventListener('pointermove', move, { passive: true });
+    return () => page.removeEventListener('pointermove', move);
+  }, []);
+  return root;
+}
+
 /** Whether an element is on the screen now. */
 export function useOnScreen<T extends HTMLElement>() {
   const ref = useRef<T>(null);

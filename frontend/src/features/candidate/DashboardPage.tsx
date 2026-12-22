@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { Icon } from '../../components/ui/Icon';
 import { useAuth } from '../../app/providers/AuthProvider';
-import { Card, Kpis, Spotlight } from '../../components/ui/Page';
+import { Card, Journey, Kpis, Spotlight } from '../../components/ui/Page';
 import { EmptyState, ErrorState, LoadingState, StatusBadge } from '../../components/ui/StateViews';
 import { apiRequest } from '../../services/api/client';
 import { errorText, shortDate } from '../../services/format';
@@ -102,6 +103,7 @@ export const CandidateDashboardPage: React.FC = () => {
   const apps = appsQ.data?.data.applications || [];
   const interviews = upcomingOf(interviewsQ.data?.data.interviews || []);
   const resume = profile?.resumes?.find((r) => r.isDefault) || profile?.resumes?.[0];
+  const analysisQ = useResumeAnalysis(resume?._id);
   const saved = useSavedJobs(user?._id || '').ids.length;
   const filled = profile ? PROFILE_PARTS.filter(([, read]) => read(profile)).length : 0;
   const known = (ready: boolean, value: React.ReactNode) => (ready ? value : '–');
@@ -110,17 +112,29 @@ export const CandidateDashboardPage: React.FC = () => {
     <>
       <Spotlight
         eyebrow="Candidate workspace"
-        title={`Welcome back, ${profile?.name || user?.name}`}
-        description="Your search at a glance."
-        actions={<><Link to="/candidate/ats" className="btn btn-secondary">Check my resume</Link><Link to="/candidate/jobs" className="btn btn-primary">Browse jobs</Link></>}
+        title="Welcome back,"
+        glow={profile?.name || user?.name}
+        description={apps.length > 0 ? 'Here is where your applications stand and what to do next.' : 'HireLens reads your resume beside a job and shows what fits, what is missing and why.'}
+        actions={<><Link to="/candidate/ats" className="btn btn-secondary"><Icon name="spark" size={16} />Check my resume</Link><Link to="/candidate/jobs" className="btn btn-primary"><Icon name="search" size={16} />Browse jobs</Link></>}
       >
         <Kpis items={[
-          { label: 'Applications', value: known(Boolean(appsQ.data), appsQ.data?.meta?.total ?? apps.length), to: '/candidate/applications', link: 'Follow them' },
-          { label: 'Interviews to come', value: known(Boolean(interviewsQ.data), interviews.length), to: '/candidate/applications', link: 'See your applications' },
-          { label: 'Saved jobs', value: saved, to: '/candidate/saved-jobs', link: saved ? 'Read them again' : 'Find some' },
-          { label: 'Profile', value: known(Boolean(profile), `${filled}/${PROFILE_PARTS.length}`), to: '/candidate/profile', link: filled === PROFILE_PARTS.length ? 'Read it' : 'Complete it' },
+          { label: 'Applications', icon: 'inbox', value: known(Boolean(appsQ.data), appsQ.data?.meta?.total ?? apps.length), to: '/candidate/applications', link: 'Follow them' },
+          { label: 'Interviews to come', icon: 'calendar', value: known(Boolean(interviewsQ.data), interviews.length), to: '/candidate/applications', link: 'See your applications' },
+          { label: 'Saved jobs', icon: 'bookmark', value: saved, to: '/candidate/saved-jobs', link: saved ? 'Read them again' : 'Find some' },
+          { label: 'Profile', icon: 'user', value: known(Boolean(profile), `${filled}/${PROFILE_PARTS.length}`), to: '/candidate/profile', link: filled === PROFILE_PARTS.length ? 'Read it' : 'Complete it' },
         ]} />
       </Spotlight>
+      {profile && appsQ.data && !(resume && analysisQ.isLoading) && (
+        <Journey
+          title="Your way to a first interview"
+          steps={[
+            { title: 'Upload your resume', text: 'A PDF. It stays private until you apply with it.', to: '/candidate/resume', isDone: Boolean(resume) },
+            { title: 'Let HireLens read it', text: 'It finds your skills and the lines that prove them.', to: '/candidate/resume', isDone: analysisQ.data?.processingStatus === 'COMPLETED' },
+            { title: 'Complete your profile', text: `${filled} of ${PROFILE_PARTS.length} parts are filled in.`, to: '/candidate/profile', isDone: filled === PROFILE_PARTS.length },
+            { title: 'Apply for a job', text: 'Compare it with your resume first, then send it.', to: '/candidate/jobs', isDone: apps.length > 0 },
+          ]}
+        />
+      )}
       <div className="split">
         <div className="stack">
           {profileQ.isLoading && <LoadingState message="Loading your dashboard..." />}
@@ -128,9 +142,10 @@ export const CandidateDashboardPage: React.FC = () => {
           {resume && <RecommendedJobs />}
           {profile && !resume && (
             <EmptyState
+              icon="file"
               title="Start with your resume"
               description="Upload a PDF to apply with it and to see how it compares with open jobs."
-              action={<Link to="/candidate/resume" className="btn btn-secondary">Upload a PDF</Link>}
+              action={<Link to="/candidate/resume" className="btn btn-secondary"><Icon name="upload" size={16} />Upload a PDF</Link>}
             />
           )}
 

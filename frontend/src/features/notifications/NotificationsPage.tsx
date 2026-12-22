@@ -44,6 +44,7 @@ export const NotificationsPage: React.FC = () => {
     <div className="narrow">
       <PageHeader
         title="Notifications"
+        guide="notifications"
         description={data && (unread > 0 ? `${unread} you have not read` : 'You have read everything.')}
         actions={unread > 0 && (
           <button type="button" className="btn btn-secondary" disabled={markRead.isPending} onClick={() => markRead.mutate('read-all')}>Mark all as read</button>
