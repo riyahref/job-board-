@@ -4,11 +4,15 @@ The model is a table of word-piece vectors (minishlab/potion-base-8M, MIT licenc
 is the average of its pieces, so one comparison takes well under a millisecond and no accelerator is needed.
 `evaluation/build_semantic_model.py` makes the files.
 """
+import os
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
-import numpy as np
+# One thread is plenty here. By default numpy sets memory aside for one per processor, over 300 MB on a large machine.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
+import numpy as np  # noqa: E402
 
 MODEL_DIR = Path(__file__).resolve().parents[2] / "data" / "semantic"
 MAX_PIECES = 512
