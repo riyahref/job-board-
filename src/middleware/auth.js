@@ -4,6 +4,7 @@ const AppError        = require('../utils/AppError');
 const catchAsync      = require('../utils/catchAsync');
 const redis           = require('../config/redis');
 const logger          = require('../utils/logger');
+const { DEMO_REFUSAL, isDemoMode, mayDemo } = require('../services/demo');
 
 exports.protect = catchAsync(async (req, res, next) => {
   // 1. Get token from Authorization header
@@ -59,7 +60,14 @@ exports.protect = catchAsync(async (req, res, next) => {
     return next(new AppError('Password was recently changed. Please log in again.', 401));
   }
 
+  // 4b. Demo accounts are shared by strangers, and only exist while the demo is on
+  if (currentUser.isDemo) {
+    if (!isDemoMode()) return next(new AppError('The demo is closed.', 401));
+    if (!mayDemo(req)) return next(new AppError(DEMO_REFUSAL, 403));
+  }
+
   // 5. Attach user to request — available in all downstream middleware
-  req.user = decoded;    // { userId, role, iat, exp }
+  req.user = decoded;    // { userId, role, isDemo, iat, exp }
+  req.user.isDemo = Boolean(currentUser.isDemo);
   next();
 });

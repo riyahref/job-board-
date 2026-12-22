@@ -33,6 +33,9 @@ exports.registerSchema = Joi.object({
     .messages({ 'any.only': 'Role must be candidate or company' }),
 });
 exports.loginSchema = Joi.object({ email: emailField, password: passwordField });
+exports.demoSchema = Joi.object({
+  role: Joi.string().valid('candidate', 'company').required().messages({ 'any.*': 'Role must be candidate or company' }),
+});
 exports.forgotPasswordSchema = Joi.object({ email: emailField });
 exports.resetPasswordSchema = Joi.object({ token: tokenField, password: newPasswordField });
 exports.verifyEmailSchema = Joi.object({ token: tokenField });

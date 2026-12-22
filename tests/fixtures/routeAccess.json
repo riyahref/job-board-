@@ -8,6 +8,10 @@
     "access": "all"
   },
   {
+    "route": "POST /auth/demo",
+    "access": "all"
+  },
+  {
     "route": "POST /auth/logout",
     "access": "all"
   },

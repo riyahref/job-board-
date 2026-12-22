@@ -86,6 +86,7 @@ services:
       BREVO_WEBHOOK_TOKEN: "${BREVO_WEBHOOK_TOKEN:-}"
       EMAIL_FROM: "${EMAIL_FROM:-}"
       AI_WORKER_MODE: separate
+      DEMO_MODE: "${DEMO_MODE:-}"
     depends_on:
       mongo:
         condition: service_healthy

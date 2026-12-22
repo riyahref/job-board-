@@ -62,7 +62,7 @@ async function conceptJobSearch(understanding) {
     _id: { $in: analyses.map((a) => a.jobId) },
     status: 'active',
   })
-    .populate('company', 'name logoUrl location isVerified');
+    .populate('company', 'name logoUrl location isVerified isDemo');
   const jobById = new Map(jobs.map((job) => [job._id.toString(), job]));
 
   // An edited job keeps its older analyses; only the one for its current text counts.
@@ -124,7 +124,7 @@ exports.smartJobSearch = catchAsync(async (req, res, next) => {
     )
         .sort({ score: { $meta: 'textScore' } })
       .limit(100)
-      .populate('company', 'name logoUrl location isVerified');
+      .populate('company', 'name logoUrl location isVerified isDemo');
     results = jobs.map((job) => ({ job: job.toPublic(), relevance: null, matched: [] }));
   }
 
@@ -163,6 +163,8 @@ async function findAuthorizedResumes(company, scope) {
       role: 'candidate',
       isActive: true,
       'talentDiscovery.isDiscoverable': true,
+      // Anyone can open the demo recruiter's account, and invented people would mislead a real one.
+      isDemo: company.isDemo ? true : { $ne: true },
       _id: { $nin: [...applicantIds] },
     })
       .select('resumes._id resumes.isDefault')

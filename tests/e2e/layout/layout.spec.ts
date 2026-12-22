@@ -5,7 +5,7 @@
  */
 import mongoose from 'mongoose';
 import { test, expect, type Page } from '@playwright/test';
-import makePdf from '../../live/pdf.js';
+import makePdf from '../../../scripts/demo/pdf.js';
 import startStorage from '../../live/storage.js';
 import { apiCall, TEST_PASSWORD, uniqueEmail } from '../helpers/api';
 

@@ -337,7 +337,7 @@ exports.getRecommendedJobs = catchAsync(async (req, res, next) => {
   const jobs = await Job.find({ status: 'active', applicationDeadline: { $gt: new Date() }, _id: { $nin: applied } })
     .sort('-createdAt -_id')
     .limit(MAX_CONSIDERED + 1)
-    .populate('company', 'name logoUrl location isVerified');
+    .populate('company', 'name logoUrl location isVerified isDemo');
   const truncated = jobs.length > MAX_CONSIDERED;
   if (truncated) jobs.pop();
   const jobById = new Map(jobs.map((job) => [job._id.toString(), job]));

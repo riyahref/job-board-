@@ -82,7 +82,8 @@ const isEmailEnabled = () => Boolean(process.env.BREVO_API_KEY && process.env.EM
 exports.isEmailEnabled = isEmailEnabled;
 
 function send(message) {
-  if (!isEmailEnabled()) return;
+  // Demo accounts have addresses that cannot exist. Sending would only cost allowance and reputation.
+  if (!isEmailEnabled() || message.to.endsWith('.invalid')) return;
   const work = deliver(message).finally(() => pending.delete(work));
   pending.add(work);
 }

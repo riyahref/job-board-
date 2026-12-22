@@ -12,6 +12,7 @@ const { recordAudit } = require('../utils/audit');
 const upload = require('../middleware/upload');
 const { withdraw, cancelInterviews } = require('../services/applications');
 const { enqueueResume, inBackground } = require('../services/aiJobs');
+const { DEMO_REFUSAL } = require('../services/demo');
 
 const isAdmin = (req) => req.user.role === 'admin';
 
@@ -230,6 +231,9 @@ exports.applyToJob = catchAsync(async (req, res, next) => {
   const candidateId = req.user.userId;
   const { resumeId, coverLetter } = req.body;
 
+  if (req.user.isDemo && (req.file || coverLetter)) {
+    return next(new AppError(`${DEMO_REFUSAL} You can apply with the saved resume and no cover letter.`, 403));
+  }
   if (!req.file && !resumeId) {
     return next(new AppError('please upload your resume as a PDF or select a saved resume', 400));
   }
@@ -256,6 +260,14 @@ exports.applyToJob = catchAsync(async (req, res, next) => {
   const company = await Company.findById(job.company);
   if (!company || company.isDeleted) {
     return next(new AppError('Company not found.', 404));
+  }
+
+  // Anyone can open the demo recruiter's account, so a real resume must never arrive there.
+  if (company.isDemo && !req.user.isDemo) {
+    return next(new AppError('This is a sample job from the demo, so you cannot apply for it.', 403));
+  }
+  if (req.user.isDemo && !company.isDemo) {
+    return next(new AppError('This is a real job. The demo account can only apply for the sample jobs.', 403));
   }
 
   const candidate = await User.findById(candidateId).select('+resumes.publicId');

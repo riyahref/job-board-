@@ -50,7 +50,9 @@ async function reindex({ apply, limit = Infinity, patient = false }) {
     }
   }
 
-  for await (const user of User.find({ 'talentDiscovery.isDiscoverable': true }).select('resumes').cursor()) {
+  // Other candidates decide themselves when their resume is read. Demo candidates are invented.
+  const readable = { $or: [{ 'talentDiscovery.isDiscoverable': true }, { isDemo: true }] };
+  for await (const user of User.find(readable).select('resumes').cursor()) {
     if (isFull()) return counts;
     const resume = user.resumes.find((r) => r.isDefault);
     if (!resume || (await isResumeDone(user._id, resume._id))) continue;

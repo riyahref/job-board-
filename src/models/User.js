@@ -123,6 +123,12 @@ const userSchema = new mongoose.Schema(
       default: true,
     },
 
+    // Shared account of the public demo. Set by scripts/seed-demo.js only.
+    isDemo: {
+      type: Boolean,
+      default: false,
+    },
+
     passwordChangedAt: {
       type: Date,
     },

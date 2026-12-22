@@ -67,9 +67,9 @@ const uploadOnce = (publicId, buffer) =>
   });
 
 /** Store a validated PDF so that it can only be read through a signed link. */
-const uploadResumeToPrivateStorage = async (buffer) => {
+const uploadResumeToPrivateStorage = async (buffer, name = crypto.randomUUID()) => {
   requireStorage();
-  const publicId = `job-board-resumes/${crypto.randomUUID()}`;
+  const publicId = `job-board-resumes/${name}`;
   try {
     const result = await withRetry(() => uploadOnce(publicId, buffer));
     return { url: result.secure_url, publicId: result.public_id };

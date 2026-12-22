@@ -8,6 +8,7 @@ const { recordAudit } = require('../utils/audit');
 const { isEmailEnabled, sendPasswordReset, sendEmailVerification } = require('../utils/email');
 const { passwordAttempts } = require('../middleware/rateLimiter');
 const { createToken, redeemToken, deleteCandidate } = require('../services/accounts');
+const { DEMO_EMAILS, isDemoMode } = require('../services/demo');
 const redis = require('../config/redis');
 const logger = require('../utils/logger');
 
@@ -21,7 +22,7 @@ const UNUSED_HASH = bcrypt.hashSync('no such account', 12);
 
 const sendSession = (res, user, statusCode = 200) => {
   user.password = undefined;
-  sendSuccess(res, { token: signToken(user._id, user.role), user }, statusCode);
+  sendSuccess(res, { token: signToken(user._id, user.role, { isDemo: user.isDemo }), user }, statusCode);
 };
 
 const sendVerification = async (user) =>
@@ -66,6 +67,15 @@ exports.login = catchAsync(async (req, res, next) => {
   if (!user.isActive) {
     return next(new AppError('Your account has been deactivated. Contact support.', 403));
   }
+  sendSession(res, user);
+});
+
+// ─── DEMO ─────────────────────────────────────────────────
+// Opens a shared account without a password. What it may do is decided in services/demo.js.
+exports.demo = catchAsync(async (req, res, next) => {
+  if (!isDemoMode()) return next(new AppError('The demo is not available.', 404));
+  const user = await User.findOne({ email: DEMO_EMAILS[req.body.role], isDemo: true, isActive: true });
+  if (!user) return next(new AppError('The demo is not set up yet.', 503));
   sendSession(res, user);
 });
 

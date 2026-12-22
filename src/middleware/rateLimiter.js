@@ -50,12 +50,15 @@ const limiter = ({ prefix, message, ...options }) =>
     ...options,
   });
 
-/** The signed-in user, when the token is genuine. Whether it is still allowed is for `protect`. */
+/** One account is one person, except in the demo, where strangers share it and must not use up each other's requests. */
+const accountKey = ({ userId, isDemo }, req) => (isDemo ? `${userId}:${rateLimit.ipKeyGenerator(req.ip)}` : userId);
+
+/** The signed-in user's key, when the token is genuine. Whether it is still allowed is for `protect`. */
 const userOf = (req) => {
   if (req.rateLimitUser === undefined) {
     const header = req.headers.authorization || '';
     try {
-      req.rateLimitUser = header.startsWith('Bearer ') ? verifyToken(header.slice(7)).userId : null;
+      req.rateLimitUser = header.startsWith('Bearer ') ? accountKey(verifyToken(header.slice(7)), req) : null;
     } catch {
       req.rateLimitUser = null;
     }
@@ -88,11 +91,18 @@ exports.loginLimiter = limiter({
   message: 'Too many failed attempts from this address. Please try again in 15 minutes.',
 });
 
+// Needs no password, so only the address limits it.
+exports.demoLimiter = limiter({
+  prefix: 'rl:demo:',
+  limit: 20,
+  message: 'The demo was opened too often from this address. Please try again in 15 minutes.',
+});
+
 // Per account, so that changing IP address does not help. Must run after `protect`.
 exports.talentSearchLimiter = limiter({
   prefix: 'rl:talent:',
   limit: 60,
-  keyGenerator: (req) => req.user.userId,
+  keyGenerator: (req) => accountKey(req.user, req),
   message: 'Too many talent searches. Please try again in 15 minutes.',
 });
 

@@ -61,6 +61,9 @@ services:
       # A sender confirmed in Brevo.
       - key: EMAIL_FROM
         sync: false
+      # "Try as candidate" and "Try as recruiter". They need the records of scripts/seed-demo.js.
+      - key: DEMO_MODE
+        value: "true"
       # Bearer token of the Brevo webhook for https://<api>/api/v1/webhooks/brevo. Optional.
       - key: BREVO_WEBHOOK_TOKEN
         generateValue: true

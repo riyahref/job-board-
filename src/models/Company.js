@@ -94,6 +94,12 @@ const companySchema = new mongoose.Schema(
       type: Date,
     },
 
+    // Invented for the public demo. Set by scripts/seed-demo.js only.
+    isDemo: {
+      type: Boolean,
+      default: false,
+    },
+
     isDeleted: {
       type: Boolean,
       default: false,

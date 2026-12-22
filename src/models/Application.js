@@ -89,6 +89,12 @@ const applicationSchema = new mongoose.Schema(
       select: false,
     },
 
+    // Part of the public demo: the status it returns to, and how many entries of its history to keep.
+    demoSeed: {
+      type: new mongoose.Schema({ status: String, steps: Number }, { _id: false }),
+      select: false,
+    },
+
     // When company changed the status
     statusUpdatedAt: {
       type: Date,

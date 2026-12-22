@@ -2,7 +2,7 @@
 const { connect, disconnect } = require('./setup');
 const { spawn } = require('child_process');
 const mongoose = require('mongoose');
-const makePdf = require('./pdf');
+const makePdf = require('../../scripts/demo/pdf');
 const startStorage = require('./storage');
 const {
   PASSWORD, DAY, api, person, candidate, company, job, application, clearLimits, mailServer,

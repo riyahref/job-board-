@@ -5,6 +5,7 @@ const logger = require('./logger');
 const { invalidateCache } = require('../middleware/cache');
 const { retryFileDeletions } = require('../services/aiAnalysis');
 const { reindex } = require('../services/reindex');
+const { isDemoMode, tidyDemo } = require('../services/demo');
 
 const REINDEX_LIMIT = 50; // For each run, so that a full reindex does not crowd out what people are waiting for.
 const REINDEX_START_DELAY_MS = 20 * 1000;
@@ -51,14 +52,16 @@ const safely = (label, work) => () => work().catch((err) => logger.error(`${labe
 /** Every task may run in several API instances at once. */
 module.exports = () => {
   const analyses = safely('Queueing missing AI analyses', queueMissingAnalyses);
+  const demo = safely('Tidying the demo', async () => (isDemoMode() ? tidyDemo() : undefined));
   const tasks = [
     cron.schedule('0 0 * * *', closeExpiredJobs),
     cron.schedule('30 0 * * *', safely('Repairing application counts', repairApplicationCounts)),
     cron.schedule('15 * * * *', safely('Deleting stored files', retryFileDeletions)),
     cron.schedule('45 * * * *', analyses),
+    cron.schedule('5 * * * *', demo),
   ];
   // Also soon after the start: a free server sleeps, so it may never be awake at the scheduled minute.
-  const first = setTimeout(analyses, REINDEX_START_DELAY_MS).unref();
+  const first = setTimeout(() => void demo().then(analyses), REINDEX_START_DELAY_MS).unref();
   return {
     stop: () => {
       clearTimeout(first);

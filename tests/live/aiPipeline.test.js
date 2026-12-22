@@ -9,7 +9,7 @@
 const { connect, disconnect } = require('./setup');
 const http = require('http');
 const request = require('supertest');
-const makePdf = require('./pdf');
+const makePdf = require('../../scripts/demo/pdf');
 const app = require('../../src/app');
 const redis = require('../../src/config/redis');
 const { startAIWorker } = require('../../src/queues/aiQueue');

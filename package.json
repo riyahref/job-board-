@@ -8,6 +8,7 @@
     "dev": "nodemon server.js",
     "lint": "eslint .",
     "test": "jest --runInBand --roots tests --testPathIgnorePatterns=tests/e2e --testPathIgnorePatterns=tests/live",
+    "demo:seed": "node scripts/seed-demo.js",
     "ai:reindex": "node scripts/reindex-ai.js",
     "test:live": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --roots tests/live --testTimeout=30000"
   },

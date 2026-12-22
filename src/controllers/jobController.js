@@ -61,7 +61,7 @@ exports.getAllJobs = catchAsync(async (req, res) => {
   }
 
   const { items, meta } = await findPage(
-    Job, filter, req.query, (q) => q.populate('company', 'name logoUrl location isVerified'), sort
+    Job, filter, req.query, (q) => q.populate('company', 'name logoUrl location isVerified isDemo'), sort
   );
   sendSuccess(res, { jobs: items.map((job) => job.toPublic()) }, 200, meta);
 });
@@ -69,7 +69,7 @@ exports.getAllJobs = catchAsync(async (req, res) => {
 // ─── GET single job ────────────────────────────────────────
 exports.getJob = catchAsync(async (req, res, next) => {
   const job = await Job.findById(req.params.id)
-    .populate('company', 'name description logoUrl location website isVerified')
+    .populate('company', 'name description logoUrl location website isVerified isDemo')
     .populate('postedBy', 'name');
 
   // Public and cached, so drafts look like missing jobs. Owners see theirs in /my/posted.

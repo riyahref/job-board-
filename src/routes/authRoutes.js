@@ -5,12 +5,13 @@ const auth = require('../controllers/authController');
 const validate = require('../middleware/validate');
 const { protect } = require('../middleware/auth');
 const authorize = require('../middleware/authorize');
-const { authLimiter, loginLimiter } = require('../middleware/rateLimiter');
+const { authLimiter, loginLimiter, demoLimiter } = require('../middleware/rateLimiter');
 const schemas = require('../validators/authValidators');
 
 // Public routes
 router.post('/register', authLimiter, validate(schemas.registerSchema), auth.register);
 router.post('/login', loginLimiter, validate(schemas.loginSchema), auth.login);
+router.post('/demo', demoLimiter, validate(schemas.demoSchema), auth.demo);
 router.post('/logout', auth.logout);
 router.post('/forgot-password', authLimiter, validate(schemas.forgotPasswordSchema), auth.forgotPassword);
 router.post('/reset-password', authLimiter, validate(schemas.resetPasswordSchema), auth.resetPassword);
