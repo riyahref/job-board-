@@ -3,6 +3,9 @@
 A hiring platform that reads a resume beside a job and shows **the line behind every match**. Candidates see why they fit, what is
 missing and what to change. Recruiters read applicants with the evidence in front of them. People make every decision.
 
+**Live: [hirelens-11c8.vercel.app](https://hirelens-11c8.vercel.app)**. Choose "Try as candidate" or "Try as recruiter". The free servers sleep, so
+the first request can take up to a minute.
+
 ![Candidate dashboard](docs/images/dashboard.jpg)
 
 | ATS check | Landing page |
