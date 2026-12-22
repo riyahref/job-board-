@@ -280,7 +280,7 @@
     "access": "admin"
   },
   {
-    "route": "POST /webhooks/resend",
-    "access": "Resend"
+    "route": "POST /webhooks/brevo",
+    "access": "Brevo"
   }
 ]

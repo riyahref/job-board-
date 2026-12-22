@@ -15,6 +15,9 @@ const emailDeliverySchema = new mongoose.Schema(
 );
 emailDeliverySchema.index({ createdAt: 1 }, { expireAfterSeconds: 30 * 24 * 3600 });
 
+/** Brevo writes the same id with angle brackets when it accepts an email and without them in its reports. */
+emailDeliverySchema.statics.cleanId = (id) => (typeof id === 'string' ? id.replace(/^<|>$/g, '') : '');
+
 emailDeliverySchema.statics.record = async function ({ providerId, status, kind }) {
   try {
     await this.updateOne(

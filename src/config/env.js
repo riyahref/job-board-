@@ -4,8 +4,6 @@ const logger = require('../utils/logger');
 // Published in this repository, so anyone could use them to sign tokens or call the AI service.
 const PUBLIC_SECRETS = ['hirelens-local-dev-jwt-secret', 'dev-internal-secret', 'change-me-in-production', 'your-super-secret-key'];
 
-const FREE_MAIL = /@(gmail|googlemail|outlook|hotmail|live|yahoo|icloud|proton)\./i;
-
 const isSafeClientUrl = (value) => {
   try {
     const { protocol, hostname } = new URL(value);
@@ -69,13 +67,11 @@ function checkEnv(env = process.env, { isApi = true } = {}) {
     if (production && !isHttpUrl(env.AI_SERVICE_URL)) {
       warnings.push('AI_SERVICE_URL is not an http(s) address: the AI features will answer 503.');
     }
-    if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
-      warnings.push('RESEND_API_KEY and EMAIL_FROM are not both set: no email will be sent, including password resets.');
-    } else if (FREE_MAIL.test(env.EMAIL_FROM)) {
-      warnings.push('EMAIL_FROM is a free mail address. Resend only accepts a domain verified in its dashboard.');
-    } else if (!env.RESEND_WEBHOOK_SECRET) {
-      warnings.push('RESEND_WEBHOOK_SECRET is not set: whether emails arrive will not be recorded.');
+    if (!env.BREVO_API_KEY || !env.EMAIL_FROM) {
+      warnings.push('BREVO_API_KEY and EMAIL_FROM are not both set: no email will be sent, including password resets.');
     }
+    // Optional, but a short one could be guessed, and reports carry no other proof of where they come from.
+    if (env.BREVO_WEBHOOK_TOKEN) errors.push(secretProblem('BREVO_WEBHOOK_TOKEN', env.BREVO_WEBHOOK_TOKEN, production));
   }
   return { errors: errors.filter(Boolean), warnings };
 }

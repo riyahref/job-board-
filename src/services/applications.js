@@ -38,7 +38,7 @@ exports.withdraw = async (application) => {
     });
     if (cancelled && company.user.isActive) {
       sendRecruiterEmail({
-        event: 'withdrawal', key: application._id, name: company.user.name, email: company.user.email, jobTitle: job?.title || 'your job',
+        event: 'withdrawal', name: company.user.name, email: company.user.email, jobTitle: job?.title || 'your job',
       });
     }
   }

@@ -196,7 +196,6 @@ exports.updateApplicationStatus = catchAsync(async (req, res, next) => {
   ]);
   if (candidate && company) {
     sendStatusUpdateEmail({
-      applicationId: updated._id,
       candidateName: candidate.name, candidateEmail: candidate.email, jobTitle: job.title, companyName: company.name,
       newStatus: status,
     });
@@ -314,13 +313,12 @@ exports.applyToJob = catchAsync(async (req, res, next) => {
     dedupeKey: `app_received:${application._id}`,
   });
   sendApplicationConfirmation({
-    applicationId: application._id,
     candidateName: candidate.name, candidateEmail: candidate.email, jobTitle: job.title, companyName: company.name,
   });
 
   const recruiter = await User.findOne({ _id: company.user, isActive: true }).select('name email');
   if (recruiter) {
-    sendRecruiterEmail({ event: 'application', key: application._id, name: recruiter.name, email: recruiter.email, jobTitle: job.title });
+    sendRecruiterEmail({ event: 'application', name: recruiter.name, email: recruiter.email, jobTitle: job.title });
   }
 
   sendSuccess(res, { application }, 201);

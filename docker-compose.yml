@@ -82,8 +82,8 @@ services:
       TRUST_PROXY_HOPS: "${TRUST_PROXY_HOPS:-1}"
       JWT_SECRET: "${JWT_SECRET:-hirelens-local-dev-jwt-secret}"
       JWT_EXPIRES_IN: "${JWT_EXPIRES_IN:-7d}"
-      RESEND_API_KEY: "${RESEND_API_KEY:-}"
-      RESEND_WEBHOOK_SECRET: "${RESEND_WEBHOOK_SECRET:-}"
+      BREVO_API_KEY: "${BREVO_API_KEY:-}"
+      BREVO_WEBHOOK_TOKEN: "${BREVO_WEBHOOK_TOKEN:-}"
       EMAIL_FROM: "${EMAIL_FROM:-}"
       AI_WORKER_MODE: separate
     depends_on:
@@ -142,5 +142,5 @@ networks:
   data:
     internal: true
   web:
-  # For Cloudinary and Resend.
+  # For Cloudinary and Brevo.
   outside:

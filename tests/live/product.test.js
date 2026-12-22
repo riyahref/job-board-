@@ -214,14 +214,14 @@ describe('found while using the product', () => {
 
   test('nobody is told to expect an email that cannot be sent', async () => {
     const who = await person('candidate');
-    const before = process.env.RESEND_API_KEY;
-    process.env.RESEND_API_KEY = '';
+    const before = process.env.BREVO_API_KEY;
+    process.env.BREVO_API_KEY = '';
     try {
       expect((await api('post', '/auth/forgot-password').send({ email: who.email })).status).toBe(503);
       expect((await api('post', '/auth/forgot-password').send({ email: 'nobody@test.com' })).status).toBe(503);
       expect((await api('post', '/auth/resend-verification', who)).status).toBe(503);
     } finally {
-      process.env.RESEND_API_KEY = before;
+      process.env.BREVO_API_KEY = before;
     }
   });
 });

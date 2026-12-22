@@ -12,7 +12,7 @@
  *      JWT_SECRET=e2e-only-secret JWT_EXPIRES_IN=1d CLIENT_URL=http://127.0.0.1:15173 \
  *      CLOUDINARY_URL='cloudinary://none:none@none?upload_prefix=http://127.0.0.1:15099' \
  *      CLOUDINARY_CLOUD_NAME=none CLOUDINARY_API_KEY=none CLOUDINARY_API_SECRET=none \
- *      RESEND_API_KEY=test-key RESEND_API_URL=http://127.0.0.1:15025 EMAIL_FROM=test@hirelens.test node server.js
+ *      BREVO_API_KEY=test-key BREVO_API_URL=http://127.0.0.1:15025 EMAIL_FROM=test@hirelens.test node server.js
  * 4. Frontend:  cd frontend && API_PROXY_TARGET=http://127.0.0.1:15000 npx vite --host 127.0.0.1 --port 15173 --strictPort
  * 5. E2E_BASE_URL=http://127.0.0.1:15173 E2E_API_URL=http://127.0.0.1:15000/api/v1 \
  *    E2E_SEED_MONGO_URI=mongodb://127.0.0.1:27117/hirelens_live_test \

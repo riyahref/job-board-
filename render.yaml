@@ -56,14 +56,14 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
-      - key: RESEND_API_KEY
+      - key: BREVO_API_KEY
         sync: false
-      # An address on a domain verified in Resend.
+      # A sender confirmed in Brevo.
       - key: EMAIL_FROM
         sync: false
-      # Signing secret of the Resend webhook for https://<api>/api/v1/webhooks/resend. Optional.
-      - key: RESEND_WEBHOOK_SECRET
-        sync: false
+      # Bearer token of the Brevo webhook for https://<api>/api/v1/webhooks/brevo. Optional.
+      - key: BREVO_WEBHOOK_TOKEN
+        generateValue: true
 
   # FastAPI AI service. Public, because free services cannot receive private traffic;
   # every endpoint except /health and /ready requires AI_INTERNAL_SECRET.

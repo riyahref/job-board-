@@ -1,6 +1,5 @@
-/** Email through Resend, stored files, and changes that happen at the same moment. Set up like aiPipeline.test.js. */
+/** Email through Brevo, stored files, and changes that happen at the same moment. Set up like aiPipeline.test.js. */
 const { connect, disconnect } = require('./setup');
-const crypto = require('crypto');
 const request = require('supertest');
 const app = require('../../src/app');
 const startStorage = require('./storage');
@@ -39,99 +38,93 @@ afterEach(async () => {
 const resend = (who) => api('post', '/auth/resend-verification', who);
 
 describe('sending email', () => {
-  test('uses the key, the sender and one idempotency key, and "accepted" is not called "delivered"', async () => {
+  test('uses the key and the sender, and "accepted" is not called "delivered"', async () => {
     const who = await person('candidate');
     expect((await resend(who)).status).toBe(200);
     await finishEmails();
     expect(mail.requests).toHaveLength(1);
     expect(mail.requests[0]).toMatchObject({
-      authorization: 'Bearer test-key', mail: { from: 'HireLens <test@hirelens.test>', to: who.email },
+      key: 'test-key', mail: { sender: { name: 'HireLens', email: 'test@hirelens.test' }, to: [{ email: who.email }] },
     });
-    const record = (await EmailDelivery.findOne({ providerId: mail.ids.get(mail.requests[0].key) })).toObject();
+    const record = (await EmailDelivery.findOne({ providerId: mail.ids[0] })).toObject();
     expect(record).toMatchObject({ status: 'accepted', kind: 'email_verification' });
     expect(JSON.stringify(record)).not.toContain(who.email);
   });
 
-  test('a lost answer is retried with the same key, so only one email goes out', async () => {
-    mail.state.answers = ['lost'];
+  test('a lost answer or a server error is not retried, so nobody gets the email twice', async () => {
+    mail.state.answers = ['lost', [500, {}]];
     await resend(await person('candidate'));
-    await finishEmails(6000);
+    await resend(await person('candidate'));
+    await finishEmails(3500);
     expect(mail.requests).toHaveLength(2);
-    expect(mail.requests[0].key).toBe(mail.requests[1].key);
     expect(mail.messages).toHaveLength(1);
   });
 
-  test('errors at Resend and a full rate limit are retried', async () => {
-    mail.state.answers = [[429, { name: 'rate_limit_exceeded' }, { 'retry-after': '1' }]];
+  test('a full rate limit is retried', async () => {
+    mail.state.answers = [[429, { code: 'too_many_requests' }, { 'x-sib-ratelimit-reset': '1' }]];
     await resend(await person('candidate'));
     await finishEmails(6000);
     expect(mail.messages).toHaveLength(1);
   });
 
   test.each([
-    [401, 'validation_error'], [403, 'validation_error'], [422, 'validation_error'], [429, 'daily_quota_exceeded'],
-  ])('%i %s is final, and the log names no person', async (status, name) => {
+    [400, 'invalid_parameter'], [401, 'unauthorized'], [402, 'not_enough_credits'],
+  ])('%i %s is final, and the log names no person', async (status, code) => {
     const lines = [];
     const spy = jest.spyOn(logger, 'error').mockImplementation((...line) => lines.push(JSON.stringify(line)));
     const who = await person('candidate');
-    mail.state.answers = [[status, { name, message: `cannot send to ${who.email}` }]];
+    mail.state.answers = [[status, { code, message: `cannot send to ${who.email}` }]];
     await resend(who);
     await finishEmails(3500);
     spy.mockRestore();
     expect(mail.requests).toHaveLength(1);
-    expect(lines.join()).toContain(name);
+    expect(lines.join()).toContain(code);
     expect(lines.join()).not.toContain(who.email);
   });
 
   test('the request does not wait for a slow or missing email service', async () => {
-    const before = process.env.RESEND_API_URL;
-    process.env.RESEND_API_URL = 'http://127.0.0.1:1';
+    const before = process.env.BREVO_API_URL;
+    process.env.BREVO_API_URL = 'http://127.0.0.1:1';
     const started = Date.now();
     expect((await resend(await person('candidate'))).status).toBe(200);
     expect(Date.now() - started).toBeLessThan(1500);
-    process.env.RESEND_API_URL = before;
+    process.env.BREVO_API_URL = before;
   });
 });
 
 describe('delivery reports', () => {
-  const report = (type, emailId, { age = 0, secret = process.env.RESEND_WEBHOOK_SECRET, change = '' } = {}) => {
-    const body = JSON.stringify({ type, data: { email_id: emailId, to: ['private@test.com'] } });
-    const timestamp = String(Math.floor(Date.now() / 1000) - age);
-    const signature = crypto
-      .createHmac('sha256', Buffer.from(secret.slice(6), 'base64')).update(`msg_1.${timestamp}.${body}`).digest('base64');
-    return request(app)
-      .post('/api/v1/webhooks/resend')
-      .set({ 'content-type': 'application/json', 'svix-id': 'msg_1', 'svix-timestamp': timestamp, 'svix-signature': `v1,AAAA v1,${signature}` })
-      .send(body + change);
-  };
+  const report = (event, id, token = process.env.BREVO_WEBHOOK_TOKEN) =>
+    request(app)
+      .post('/api/v1/webhooks/brevo')
+      .set('authorization', `Bearer ${token}`)
+      .send({ event, 'message-id': id, email: 'private@test.com' });
   const state = async (id) => (await EmailDelivery.findOne({ providerId: id }))?.status;
 
   test('are stored, and a late one does not move an email back', async () => {
-    expect((await report('email.delivered', 'm1')).status).toBe(200);
+    expect((await report('delivered', '<m1>')).status).toBe(200); // With or without brackets it is the same email.
     expect(await state('m1')).toBe('delivered');
     await EmailDelivery.record({ providerId: 'm1', status: 'accepted', kind: 'password_reset' });
-    await report('email.delivery_delayed', 'm1');
+    await report('deferred', 'm1');
     expect(await state('m1')).toBe('delivered');
     expect((await EmailDelivery.findOne({ providerId: 'm1' })).kind).toBe('password_reset');
-    await report('email.complained', 'm1');
+    await report('spam', 'm1');
     expect(await state('m1')).toBe('complained');
-    for (const status of ['bounced', 'failed']) {
-      await report(`email.${status}`, `m-${status}`);
-      expect(await state(`m-${status}`)).toBe(status);
+    for (const [event, status] of [['hard_bounce', 'bounced'], ['soft_bounce', 'bounced'], ['blocked', 'failed']]) {
+      await report(event, `m-${event}`);
+      expect(await state(`m-${event}`)).toBe(status);
     }
-    expect((await report('email.opened', 'm2')).status).toBe(200);
+    for (const event of ['opened', 'constructor', undefined]) expect((await report(event, 'm2')).status).toBe(200);
+    expect((await report('delivered', { $ne: null })).status).toBe(200);
     expect(await state('m2')).toBeUndefined();
   });
 
-  test('are refused when forged, changed, old or not configured', async () => {
-    expect((await report('email.delivered', 'x', { secret: 'whsec_b3RoZXI=' })).status).toBe(401);
-    expect((await report('email.delivered', 'x', { change: ' ' })).status).toBe(401);
-    expect((await report('email.delivered', 'x', { age: 600 })).status).toBe(401);
-    expect((await request(app).post('/api/v1/webhooks/resend').send({ type: 'email.delivered' })).status).toBe(401);
-    const before = process.env.RESEND_WEBHOOK_SECRET;
-    process.env.RESEND_WEBHOOK_SECRET = '';
-    expect((await report('email.delivered', 'x', { secret: before })).status).toBe(404);
-    process.env.RESEND_WEBHOOK_SECRET = before;
+  test('are refused with a wrong or missing token, or when not configured', async () => {
+    expect((await report('delivered', 'x', 'other')).status).toBe(401);
+    expect((await request(app).post('/api/v1/webhooks/brevo').send({ event: 'delivered', 'message-id': 'x' })).status).toBe(401);
+    const before = process.env.BREVO_WEBHOOK_TOKEN;
+    process.env.BREVO_WEBHOOK_TOKEN = '';
+    expect((await report('delivered', 'x', '')).status).toBe(404);
+    process.env.BREVO_WEBHOOK_TOKEN = before;
     expect(await state('x')).toBeUndefined();
   });
 });
@@ -309,7 +302,7 @@ describe('every route', () => {
     const [method, route_] = route.split(' ');
     return { method: method.toLowerCase(), path: route_.replace(/:\w+/g, '0123456789abcdef01234567'), who: access };
   });
-  const guarded = routes.filter(({ who }) => !['all', 'public', 'Resend'].includes(who));
+  const guarded = routes.filter(({ who }) => !['all', 'public', 'Brevo'].includes(who));
 
   test('refuses people who are not signed in', async () => {
     expect(guarded.length).toBeGreaterThan(40);

@@ -37,7 +37,7 @@ app.use(cors({
   exposedHeaders: ['X-Request-Id', 'RateLimit-Remaining', 'RateLimit-Reset'],
 }));
 
-// ─── Webhooks (need the unparsed body, and are signed rather than rate limited) ───
+// ─── Webhooks (carry a token rather than being rate limited) ───
 const webhookRoutes = require('./routes/webhookRoutes');
 app.use('/api/v1/webhooks', webhookRoutes);
 

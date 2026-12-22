@@ -1,61 +1,61 @@
-/** Transactional email through the Resend API. Nothing here delays or fails the action an email belongs to. */
-const crypto = require('crypto');
+/** Transactional email through the Brevo API. Nothing here delays or fails the action an email belongs to. */
 const logger = require('./logger');
 const EmailDelivery = require('../models/EmailDelivery');
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-const API_URL = 'https://api.resend.com';
+const API_URL = 'https://api.brevo.com';
 const TIMEOUT_MS = 10000;
 const RETRY_DELAYS_MS = [2000, 15000];
 const MAX_RETRY_AFTER_MS = 60000;
+// The connection was never made, so the email cannot have been accepted.
+const NEVER_SENT = ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'UND_ERR_CONNECT_TIMEOUT'];
 const pending = new Set();
 
-// Tests use a local stand-in. In production the key is only ever sent to Resend.
-const apiUrl = () => (process.env.NODE_ENV !== 'production' && process.env.RESEND_API_URL) || API_URL;
+// Tests use a local stand-in. In production the key is only ever sent to Brevo.
+const apiUrl = () => (process.env.NODE_ENV !== 'production' && process.env.BREVO_API_URL) || API_URL;
+
+/** "HireLens <a@b.c>" or "a@b.c", as the sender object Brevo expects. */
+function parseSender(value = '') {
+  const [, name, email] = value.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/) || [];
+  return email ? { name: name || 'HireLens', email: email.trim() } : { name: 'HireLens', email: value.trim() };
+}
+exports.parseSender = parseSender;
 
 /** One request. Returns the provider's id, or throws with `retryable` and sometimes `retryAfterMs`. */
-async function post(message, idempotencyKey) {
+async function post({ to, subject, html }) {
   let response;
   let body;
   try {
-    response = await fetch(`${apiUrl()}/emails`, {
+    response = await fetch(`${apiUrl()}/v3/smtp/email`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': idempotencyKey,
-      },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM, ...message }),
+      headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ sender: parseSender(process.env.EMAIL_FROM), to: [{ email: to }], subject, htmlContent: html }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     body = await response.json().catch(() => ({}));
   } catch (err) {
-    throw Object.assign(new Error(err.name === 'TimeoutError' ? 'timeout' : 'network_error'), { retryable: true });
+    // Brevo documents no idempotency key. After a lost answer the email may be on its way, and a retry could send it twice.
+    const retryable = NEVER_SENT.includes(err.cause?.code);
+    throw Object.assign(new Error(err.name === 'TimeoutError' ? 'timeout' : 'network_error'), { retryable });
   }
-  if (response.ok && body.id) return body.id;
+  if (response.ok) return EmailDelivery.cleanId(body.messageId);
 
-  const name = String(body.name || 'unknown_error').slice(0, 60);
-  // A used-up quota does not come back within our retries.
-  const retryable =
-    response.status >= 500 || name === 'concurrent_idempotent_requests' || (response.status === 429 && !name.includes('quota'));
-  // Their message can quote addresses, so only the error's name is kept.
-  throw Object.assign(new Error(name), {
-    status: response.status, retryable, retryAfterMs: Number(response.headers.get('retry-after')) * 1000 || 0,
+  // Their message can quote addresses, so only the error's code is kept.
+  throw Object.assign(new Error(String(body.code || 'unknown_error').slice(0, 60)), {
+    status: response.status,
+    // Refused before anything was sent. Every other answer is final or leaves the outcome open.
+    retryable: response.status === 429,
+    retryAfterMs: Number(response.headers.get('x-sib-ratelimit-reset')) * 1000 || 0,
   });
 }
 
-async function deliver({ kind, key, ...message }) {
-  // The same key on every attempt: if Resend took an earlier one whose answer was lost, it does not send again.
-  const idempotencyKey = `${kind}/${key || crypto.randomUUID()}`;
+async function deliver({ kind, ...message }) {
   for (let attempt = 1; ; attempt += 1) {
+    let providerId;
     try {
-      const providerId = await post(message, idempotencyKey);
-      // Accepted only means that Resend will try. Whether it arrived is reported to /webhooks/resend.
-      logger.info('email accepted', { kind, providerId, attempt });
-      await EmailDelivery.record({ providerId, status: 'accepted', kind });
-      return;
+      providerId = await post(message);
     } catch (err) {
       const delay = RETRY_DELAYS_MS[attempt - 1];
       if (!err.retryable || delay === undefined) {
@@ -65,14 +65,22 @@ async function deliver({ kind, key, ...message }) {
       logger.warn('email will be retried', { kind, error: err.message, status: err.status, attempt });
       const wait = Math.min(Math.max(delay, err.retryAfterMs || 0), MAX_RETRY_AFTER_MS);
       await new Promise((resolve) => setTimeout(resolve, wait).unref());
+      continue;
     }
+    // Accepted only means that Brevo will try. Whether it arrived is reported to /webhooks/brevo.
+    logger.info('email accepted', { kind, providerId, attempt });
+    if (providerId) {
+      await EmailDelivery.record({ providerId, status: 'accepted', kind }).catch((err) =>
+        logger.warn(`Email status not stored: ${err.message}`)
+      );
+    }
+    return;
   }
 }
 
-const isEmailEnabled = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+const isEmailEnabled = () => Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_FROM);
 exports.isEmailEnabled = isEmailEnabled;
 
-/** `key` names the event, so that the same event is emailed once. Without one, every call sends. */
 function send(message) {
   if (!isEmailEnabled()) return;
   const work = deliver(message).finally(() => pending.delete(work));
@@ -95,10 +103,9 @@ const layout = ({ heading, name, paragraphs, rows = [], link }) => `
     </div>
   </div>`;
 
-exports.sendApplicationConfirmation = ({ applicationId, candidateName, candidateEmail, jobTitle, companyName }) =>
+exports.sendApplicationConfirmation = ({ candidateName, candidateEmail, jobTitle, companyName }) =>
   send({
     kind: 'application_received',
-    key: applicationId,
     to: candidateEmail,
     subject: `Application received: ${jobTitle} at ${companyName}`,
     html: layout({
@@ -117,10 +124,9 @@ const STATUS_TEXT = {
   rejected: 'Your application was not selected this time.',
 };
 
-exports.sendStatusUpdateEmail = ({ applicationId, candidateName, candidateEmail, jobTitle, companyName, newStatus }) =>
+exports.sendStatusUpdateEmail = ({ candidateName, candidateEmail, jobTitle, companyName, newStatus }) =>
   send({
     kind: 'application_status',
-    key: `${applicationId}/${newStatus}`,
     to: candidateEmail,
     subject: `Application update: ${jobTitle} at ${companyName}`,
     html: layout({
@@ -146,7 +152,6 @@ exports.sendInterviewEmail = ({ event, interview, candidateName, candidateEmail,
   const cancelled = event === 'cancelled';
   send({
     kind: `interview_${event}`,
-    key: `${interview._id}/${interview.updatedAt.getTime()}`,
     to: candidateEmail,
     subject: `${heading}: ${jobTitle} at ${companyName}`,
     html: layout({
@@ -165,14 +170,13 @@ exports.sendInterviewEmail = ({ event, interview, candidateName, candidateEmail,
 };
 
 /** Says that something happened, not who: the candidate's details stay behind the sign-in. */
-exports.sendRecruiterEmail = ({ event, key, name, email, jobTitle }) => {
+exports.sendRecruiterEmail = ({ event, name, email, jobTitle }) => {
   const [subject, text] = {
     application: ['New application', 'A candidate applied to your job. You can read the application in HireLens.'],
     withdrawal: ['Interview cancelled', 'A candidate withdrew their application, so the interview will not take place.'],
   }[event];
   send({
     kind: `recruiter_${event}`,
-    key,
     to: email,
     subject: `${subject}: ${jobTitle}`,
     html: layout({ heading: subject, name, paragraphs: [text], rows: [['Position', jobTitle]] }),
