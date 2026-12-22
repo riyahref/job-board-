@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MatchBreakdown, SkillProfilePanel } from '../features/ai/AiComponents';
 import { CareerGapPage } from '../features/ai/CareerGapPage';
+import { ModelAdvice, askFitExplanation } from '../features/ai/ModelAdvice';
 import { SmartJobSearch } from '../features/ai/SmartJobSearch';
 import { TalentSearchPage } from '../features/ai/TalentSearchPage';
 import { analysisPollInterval, fetchMatch } from '../features/ai/aiApi';
@@ -153,7 +154,55 @@ describe('CareerGapPage', () => {
   });
 });
 
+describe('ModelAdvice', () => {
+  const roles = (llmAvailable: boolean) => [ok({ roles: [], notice: '', llmAvailable })] as Array<[number, unknown]>;
+  const box = <ModelAdvice title="Why" intro="Intro" action="Explain" ask={() => askFitExplanation('m1')} />;
+  const answer = (explanation: object) => ({
+    '/ai/roles': roles(true),
+    '/ai/matches/m1/explanation': [ok({ explanation: { points: [], ...explanation } })] as Array<[number, unknown]>,
+  });
+  const agreeAndAsk = async () => {
+    expect(await screen.findByRole('button', { name: 'Explain' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /run by Groq/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Explain' }));
+  };
+
+  it('sends nothing before the person agrees, then shows the answer and where it came from', async () => {
+    const fetchMock = mockApi(answer({ status: 'completed', points: [{ skill: 'Kafka', sentence: 'Your resume does not mention Kafka.' }] }));
+    page(box);
+    await screen.findByText('Intro');
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('explanation'))).toBe(false);
+    await agreeAndAsk();
+    expect(await screen.findByText('Your resume does not mention Kafka.')).toBeInTheDocument();
+    expect(screen.getByText(/can be wrong/)).toBeInTheDocument();
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('explanation'))!;
+    expect(JSON.parse(call[1]!.body as string)).toEqual({ consent: true });
+  });
+
+  it('says why there is no answer', async () => {
+    mockApi(answer({ status: 'failed', reason: 'daily_limit' }));
+    page(box);
+    await agreeAndAsk();
+    expect(await screen.findByText(/daily allowance/)).toBeInTheDocument();
+  });
+
+  it('shows nothing where no model is offered', async () => {
+    const fetchMock = mockApi({ '/ai/roles': roles(false) });
+    const { container } = page(box);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
 describe('searches', () => {
+  it('smart job search says when results are only close in meaning', async () => {
+    mockApi({ '/jobs/smart-search': [ok({ mode: 'meaning', understanding: { requirements: [] }, results: [] })] });
+    page(<SmartJobSearch />);
+    fireEvent.change(screen.getByLabelText('Describe the job you want'), { target: { value: 'stop hackers' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    expect(await screen.findByText(/closest in meaning/)).toBeInTheDocument();
+  });
+
   it('talent search explains results and the applicant-only limit', async () => {
     const fetchMock = mockApi({
       '/jobs/my/posted': [ok({ jobs: [] })],

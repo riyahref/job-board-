@@ -24,6 +24,7 @@ const Company = require('../../src/models/Company');
 const ResumeAnalysis = require('../../src/models/ResumeAnalysis');
 const JobAnalysis = require('../../src/models/JobAnalysis');
 const JobMatch = require('../../src/models/JobMatch');
+const AuditEvent = require('../../src/models/AuditEvent');
 const AIProcessingJob = require('../../src/models/AIProcessingJob');
 
 const RESUMES = {
@@ -204,9 +205,14 @@ describe('jobs', () => {
     const res = await api('get', `/jobs/smart-search?q=${encodeURIComponent('message brokers with python')}`);
     expect(res.body.data.mode).toBe('concept');
     expect(res.body.data.results.map((r) => r.job.title)).toEqual(['Backend Engineer']);
-    const keyword = await api('get', '/jobs/smart-search?q=payments');
-    expect(keyword.body.data.mode).toBe('keyword');
-    expect(keyword.body.data.results.map((r) => r.job.title)).toEqual(['Backend Engineer']);
+    // No skill is named here, so the text decides, by meaning or by the word itself.
+    const plain = await api('get', '/jobs/smart-search?q=payments');
+    expect(['meaning', 'keyword']).toContain(plain.body.data.mode);
+    expect(plain.body.data.results.map((r) => r.job.title)).toEqual(['Backend Engineer']);
+    const nothing = await api('get', `/jobs/smart-search?q=${encodeURIComponent('chef in a restaurant')}`);
+    expect(nothing.body.data.results).toEqual([]);
+    const filtered = await api('get', `/jobs/smart-search?q=${encodeURIComponent('full-time jobs')}`);
+    expect(filtered.body.data.results).toHaveLength(await Job.countDocuments({ status: 'active', jobType: 'full-time' }));
     expect((await api('get', '/jobs/smart-search?q=')).status).toBe(400);
   });
 });
@@ -265,6 +271,28 @@ describe('matching', () => {
     const match = await matchFor(people.frontend);
     expect(match.applicationId).toBeNull();
     expect((await api('get', `/ai/matches/${match._id}`, people.acme)).status).toBe(403);
+  });
+
+  test('a language model is asked only with consent, by the person the match belongs to', async () => {
+    const match = await matchFor(people.backend);
+    const explain = (user, body) => api('post', `/ai/matches/${match._id}/explanation`, user).send(body);
+    const advice = (user, body) => api('post', '/ai/career-advice', user).send(body);
+    for (const consent of [undefined, false, 'true', 1]) {
+      expect((await explain(people.backend, { consent })).status).toBe(400);
+      expect((await advice(people.backend, { consent, role: 'backend-developer' })).status).toBe(400);
+    }
+    expect(await AuditEvent.countDocuments({ action: 'language_model_consent' })).toBe(0);
+    expect((await explain(people.frontend, { consent: true })).status).toBe(404);
+    expect((await explain(people.acme, { consent: true })).status).toBe(403);
+
+    // The AI service of this test has no language model and says so.
+    const mine = await explain(people.backend, { consent: true });
+    expect(mine.body.data.explanation).toMatchObject({ status: 'skipped', reason: 'no_language_model', points: [] });
+    const plan = await advice(people.backend, { consent: true, role: 'backend-developer' });
+    expect(plan.body.data.advice).toMatchObject({ status: 'skipped', steps: [] });
+    expect((await advice(people.backend, { consent: true, role: { $ne: 1 } })).status).toBe(400);
+    expect(await AuditEvent.countDocuments({ action: 'language_model_consent' })).toBe(3);
+    expect((await api('get', '/ai/roles', people.backend)).body.data.llmAvailable).toBe(false);
   });
 
   test('career gap works for a job and a role, and needs an analyzed resume', async () => {

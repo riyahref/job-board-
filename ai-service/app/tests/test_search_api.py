@@ -43,9 +43,32 @@ def test_rank_orders_excludes_and_explains():
     assert results[0]["requirements"][0]["status"] == "matched"
 
 
-@pytest.mark.parametrize("path", ["/api/v1/search/understand", "/api/v1/search/rank", "/api/v1/gap/analyze", "/api/v1/matching/evaluate"])
+@pytest.mark.parametrize("path", ["/api/v1/search/understand", "/api/v1/search/rank", "/api/v1/gap/analyze", "/api/v1/matching/evaluate", "/api/v1/matching/explain"])
 def test_internal_secret_is_required(path):
     assert post(path, {}, headers={}).status_code in (401, 403)
+
+
+JOBS = [
+    {"ref": "security", "skills": ["owasp"], "summary": "Application Security Engineer. OWASP, Penetration Testing. Find the hole before someone else does, then help close it."},
+    {"ref": "designer", "skills": ["figma"], "summary": "Product Designer. Figma, Prototyping. Watch people use the screens, then redraw them."},
+]
+
+
+def test_a_search_without_skill_names_is_compared_by_meaning():
+    body = {"query": "stopping hackers from breaking into apps", "documents": JOBS}
+    results = post("/api/v1/search/rank", body).json()["results"]
+    assert [(r["ref"], r["by_meaning"]) for r in results] == [("security", True)]
+    assert post("/api/v1/search/rank", body | {"excluded_skills": ["owasp"]}).json()["results"] == []
+
+
+def test_nothing_is_shown_when_nothing_suits():
+    for query in ("dentist", "chef in a restaurant", "???", "zzxqj"):
+        assert post("/api/v1/search/rank", {"query": query, "documents": JOBS}).json()["results"] == []
+
+
+def test_resumes_are_never_compared_by_meaning():
+    body = {"query": "stopping hackers", "documents": [{"ref": "resume", "skills": ["owasp"], "text": "Security Engineer"}]}
+    assert post("/api/v1/search/rank", body).json()["results"] == []
 
 
 def test_input_limits():

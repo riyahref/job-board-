@@ -1,8 +1,9 @@
 """Concept search: query understanding and ranking over the skill taxonomy.
 
 This finds differently worded but related skills ("distributed systems" -> Kafka,
-microservices). It is not embedding search and does not understand free text beyond
-the taxonomy; leftover words are matched literally.
+microservices), and matches leftover words literally. When no skill rule finds anything and the
+documents carry a public summary, `semantic` compares meanings instead ("stop hackers" -> security).
+Resumes are never compared that way: each result about a person has to name the skill behind it.
 """
 import re
 from datetime import datetime, timezone
@@ -19,6 +20,7 @@ from app.schemas.search import (
 from app.services.matching.coverage import DEMONSTRATED, LISTED_ONLY, cover_options
 from app.services.matching.matching_engine import experience_months
 from app.services.parsing.job_parser import PREFERRED_CUE, _groups
+from app.services.search.semantic import similarity
 from app.services.skills.extractor import find_skill_mentions
 from app.services.skills.taxonomy import get_taxonomy
 from app.versions import SEARCH_VERSION
@@ -50,6 +52,10 @@ YEARS = re.compile(r"\b(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b", re.IGNORECASE)
 TEXT_SHARE = 0.15
 PROJECT_FOCUS_FACTOR = 0.85  # Applied when a project was asked for but the skill was used elsewhere.
 YEARS_FACTOR_FLOOR = 0.7
+# Chosen on the 'dev' half of evaluation/datasets/job_search.json, then scored once on the other half.
+MEANING_MINIMUM = 0.35  # Below this nothing suits, and showing nothing is the right answer.
+MEANING_BAND = 0.15  # Furthest a result may be behind the best one.
+MEANING_SHARE = 0.3  # Part of the order decided by meaning among documents the rules found.
 
 
 def expand_skill_ids(skill_ids: set[str]) -> set[str]:
@@ -183,5 +189,40 @@ def _rank_one(request: RankRequest, doc: RankDocument) -> RankedDocument | None:
 
 
 def rank_documents(request: RankRequest) -> list[RankedDocument]:
-    ranked = [r for doc in request.documents if (r := _rank_one(request, doc))]
+    ranked = [r for doc in request.documents if (r := _rank_one(request, doc))] if _names_something(request) else []
+    if request.query:
+        ranked = _reorder(request, ranked) if ranked else _by_meaning(request)
     return sorted(ranked, key=lambda r: (-r.relevance, r.ref))
+
+
+def job_summary(title: str, requirements: list[SkillRequirement], description: str) -> str:
+    """The text a job is compared by. The API builds the same one: `jobSummary` in searchController.js."""
+    return f"{title}. {', '.join(r.label for r in requirements)}. {description}"[:2000]
+
+
+def _names_something(request: RankRequest) -> bool:
+    """With a query to compare by meaning, leftover words alone are too weak to choose documents."""
+    return bool(request.requirements) or not request.query
+
+
+def _reorder(request: RankRequest, ranked: list[RankedDocument]) -> list[RankedDocument]:
+    summaries = {doc.ref: doc.summary for doc in request.documents}
+    if not all(summaries[r.ref] for r in ranked):
+        return ranked
+    closeness = similarity(request.query, [summaries[r.ref] for r in ranked])
+    return [
+        r.model_copy(update={"relevance": round((1 - MEANING_SHARE) * r.relevance + MEANING_SHARE * 100 * max(0.0, c), 2)})
+        for r, c in zip(ranked, closeness)
+    ]
+
+
+def _by_meaning(request: RankRequest) -> list[RankedDocument]:
+    excluded = set(request.excluded_skills)
+    documents = [d for d in request.documents if d.summary and not excluded.intersection(d.skills)]
+    closeness = similarity(request.query, [d.summary for d in documents])
+    best = max(closeness, default=0.0)
+    return [
+        RankedDocument(ref=doc.ref, relevance=round(100 * c, 2), by_meaning=True)
+        for doc, c in zip(documents, closeness)
+        if c >= MEANING_MINIMUM and c >= best - MEANING_BAND
+    ]

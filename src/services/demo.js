@@ -29,7 +29,7 @@ const ALLOWED = [
   ['DELETE', /^\/applications\/\w+\/withdraw$/],
   ['PATCH', /^\/applications\/\w+\/status$/, hasNoNotes],
   ['PATCH', /^\/notifications\/(read-all|\w+\/read)$/],
-  ['POST', /^\/ai\/(matches|resumes\/\w+\/process|jobs\/\w+\/analyze)$/],
+  ['POST', /^\/ai\/(matches|matches\/\w+\/explanation|career-advice|resumes\/\w+\/process|jobs\/\w+\/analyze)$/],
   ['POST', /^\/talent\/search$/],
 ];
 

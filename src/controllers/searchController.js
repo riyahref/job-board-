@@ -43,19 +43,37 @@ const jobFilters = ({ is_remote: isRemote, job_type: jobType, experience_level: 
   ...(level ? { experienceLevel: level } : {}),
 });
 
-async function conceptJobSearch(understanding) {
-  if (!understanding.requirements.length) return [];
+const MAX_BY_MEANING = 500; // Newest jobs compared by meaning when no skill was named or found.
+
+/** "Remote internships": the filters say everything, so there are no words left to rank by. */
+const asksOnlyForFilters = (understanding) =>
+  Boolean(understanding) &&
+  !understanding.requirements.length &&
+  !understanding.text_terms.length &&
+  ['is_remote', 'job_type', 'experience_level'].some((key) => understanding.filters[key]);
+
+/** The text a job is compared by. The AI service's evaluation builds the same one: `job_summary` in concept_search.py. */
+const jobSummary = (job, parsed) =>
+  `${job.title}. ${(parsed?.requirements || []).map((r) => r.label).join(', ')}. ${job.description}`.slice(0, 2000);
+
+/** Jobs that name a searched skill. When there are none, the ones closest in meaning. */
+async function searchJobs(query, understanding) {
+  const bySkill = understanding.requirements.length ? await rankJobs(query, understanding, true) : [];
+  return bySkill.length ? bySkill : rankJobs(query, { ...understanding, requirements: [] }, false);
+}
+
+async function rankJobs(query, understanding, bySkill) {
   const openJobs = await Job.find(jobFilters(understanding.filters)).distinct('_id');
   const analyses = await JobAnalysis.find({
     jobId: { $in: openJobs },
     analysisStatus: 'COMPLETED',
     parserVersion: PARSER_VERSION,
     taxonomyVersion: TAXONOMY_VERSION,
-    skillIds: { $in: understanding.expanded_skill_ids },
+    ...(bySkill ? { skillIds: { $in: understanding.expanded_skill_ids } } : {}),
   })
-    .select('jobId jobContentHash skillIds requiredSkillIds')
+    .select('jobId jobContentHash skillIds requiredSkillIds parsedRequirements.requirements.label')
     .sort('-updatedAt')
-    .limit(MAX_RANKED)
+    .limit(bySkill ? MAX_RANKED : MAX_BY_MEANING)
     .lean();
 
   const jobs = await Job.find({
@@ -76,11 +94,13 @@ async function conceptJobSearch(understanding) {
       skills: a.skillIds,
       demonstrated: a.requiredSkillIds,
       text: jobById.get(a.jobId.toString()).title,
+      summary: jobSummary(jobById.get(a.jobId.toString()), a.parsedRequirements),
     }));
   if (!documents.length) return [];
 
   const results = await rankInBatches(
     {
+      query,
       requirements: understanding.requirements,
       excluded_skills: understanding.excluded_skills,
       text_terms: understanding.text_terms,
@@ -90,6 +110,7 @@ async function conceptJobSearch(understanding) {
   return results.map((r) => ({
     job: jobById.get(r.ref).toPublic(),
     relevance: r.relevance,
+    byMeaning: r.by_meaning,
     matched: r.requirements
       .filter((q) => q.status !== 'missing')
       .map(({ label, status, via }) => ({ label, status, via })),
@@ -108,21 +129,26 @@ exports.smartJobSearch = catchAsync(async (req, res, next) => {
   let results = [];
   try {
     ({ understanding } = await understandQueryViaAI({ query }));
-    results = await conceptJobSearch(understanding);
+    if (!asksOnlyForFilters(understanding)) results = await searchJobs(query, understanding);
   } catch (err) {
     if (typeof err.code !== 'string') throw err; // Not an AI failure.
     logger.warn(`Smart job search fell back to keywords: ${err.message}`);
     understanding = null;
   }
 
-  let mode = 'concept';
+  let mode = results[0]?.byMeaning ? 'meaning' : 'concept';
   if (!results.length) {
     mode = 'keyword';
+    // Nothing suits in skill or meaning, so one shared word is no reason to show a job: every word has to be there.
+    const named = (understanding?.requirements || []).map((r) => r.label.split(' / ')[0]);
+    const words = [...named, ...(understanding?.text_terms || [])];
+    const byText = !asksOnlyForFilters(understanding);
+    const search = words.length ? words.map((w) => `"${w}"`).join(' ') : query;
     const jobs = await Job.find(
-      { ...jobFilters(understanding?.filters || {}), $text: { $search: query } },
-      { score: { $meta: 'textScore' } }
+      { ...jobFilters(understanding?.filters || {}), ...(byText ? { $text: { $search: search } } : {}) },
+      byText ? { score: { $meta: 'textScore' } } : {}
     )
-        .sort({ score: { $meta: 'textScore' } })
+      .sort(byText ? { score: { $meta: 'textScore' } } : '-createdAt')
       .limit(100)
       .populate('company', 'name logoUrl location isVerified isDemo');
     results = jobs.map((job) => ({ job: job.toPublic(), relevance: null, matched: [] }));
@@ -133,7 +159,7 @@ exports.smartJobSearch = catchAsync(async (req, res, next) => {
     {
       mode,
       understanding: understanding && summarize(understanding),
-      results: pageOf(results, page, limit),
+      results: pageOf(results, page, limit).map(({ byMeaning: _, ...result }) => result),
     },
     200,
     { total: results.length, page, limit, totalPages: Math.ceil(results.length / limit) }

@@ -16,7 +16,7 @@ const {
   isCurrentMatch,
   ensureJobAnalysis,
 } = require('../services/aiAnalysis');
-const { forRequest, analyzeGapViaAI, listRolesViaAI, recommendJobsViaAI } = require('../services/aiClient');
+const { forRequest, analyzeGapViaAI, explainFitViaAI, listRolesViaAI, recommendJobsViaAI } = require('../services/aiClient');
 const { PARSER_VERSION, TAXONOMY_VERSION } = require('../config/aiVersions');
 
 const RECOMMEND_BATCH = 100; // Most jobs the AI service accepts at once.
@@ -266,37 +266,44 @@ exports.getApplicationMatch = catchAsync(async (req, res, next) => {
 });
 
 exports.listRoles = catchAsync(async (req, res) => {
-  const { roles, notice } = await forRequest(() => listRolesViaAI());
-  sendSuccess(res, { roles, notice });
+  const { roles, notice, llm_available: llmAvailable } = await forRequest(() => listRolesViaAI());
+  sendSuccess(res, { roles, notice, llmAvailable: Boolean(llmAvailable) });
 });
 
-/** Computed on request and not stored. */
-exports.getCareerGap = catchAsync(async (req, res, next) => {
-  const { jobId, role, resumeId } = req.query;
-  if (Boolean(jobId) === Boolean(role)) {
-    return next(new AppError('Choose either a job or a target role.', 400));
+/** Consent has to be the value true, sent with this one request. Nothing remembers it. */
+const requireConsent = (req) => {
+  if (req.body?.consent !== true) {
+    throw new AppError('Agree to the use of the language model first.', 400);
+  }
+};
+
+/** The gap between one of the candidate's resumes and a job or role. Computed on request and not stored. */
+async function analyzeCareerGap({ userId, jobId, role, resumeId, consent = false }) {
+  const isText = (value) => value === undefined || typeof value === 'string';
+  if (Boolean(jobId) === Boolean(role) || ![jobId, role, resumeId].every(isText)) {
+    throw new AppError('Choose either a job or a target role.', 400);
   }
 
-  const user = await User.findById(req.user.userId).select('resumes');
+  const user = await User.findById(userId).select('resumes');
   const resume = pickResume(user, resumeId);
   if (!resume) {
-    return next(new AppError('Upload a resume first.', 404));
+    throw new AppError('Upload a resume first.', 404);
   }
   const analysis = await ResumeAnalysis.findOne({
-    userId: req.user.userId,
+    userId,
     resumeId: resume._id,
     parserVersion: PARSER_VERSION,
     processingStatus: 'COMPLETED',
   });
   if (!isCurrentAnalysis(analysis)) {
-    return next(new AppError('Analyze this resume before running a gap analysis.', 409));
+    throw new AppError('Analyze this resume before running a gap analysis.', 409);
   }
 
   let job = null;
   if (jobId) {
     job = await Job.findById(jobId);
     if (!job || job.status !== 'active') {
-      return next(new AppError('Job not found.', 404));
+      throw new AppError('Job not found.', 404);
     }
   }
 
@@ -305,12 +312,53 @@ exports.getCareerGap = catchAsync(async (req, res, next) => {
       parsed_resume: analysis.extractedData,
       ...(job
         ? { parsed_job: (await ensureJobAnalysis(job)).parsedRequirements }
-        : { role_id: String(role).slice(0, 80) }),
+        : { role_id: role.slice(0, 80) }),
+      external_processing_consent: consent,
     }).catch((err) => {
       throw err.code === 'UNKNOWN_ROLE' ? new AppError('Unknown target role.', 404) : err;
     })
   );
-  sendSuccess(res, { resumeId: resume._id, analysis: result.analysis });
+  return { resumeId: resume._id, analysis: result.analysis };
+}
+
+exports.getCareerGap = catchAsync(async (req, res) => {
+  const { jobId, role, resumeId } = req.query;
+  sendSuccess(res, await analyzeCareerGap({ userId: req.user.userId, jobId, role, resumeId }));
+});
+
+const consentRecord = (req, targetType, targetId, purpose) =>
+  recordAudit({ actor: req.user.userId, action: 'language_model_consent', targetType, targetId, metadata: { purpose } });
+
+/** The same gaps, with advice worded by a language model. It receives the target title and skill names only. */
+exports.requestCareerAdvice = catchAsync(async (req, res) => {
+  requireConsent(req);
+  const { jobId, role, resumeId } = req.body;
+  await consentRecord(req, 'user', req.user.userId, 'career_advice');
+  const { analysis } = await analyzeCareerGap({ userId: req.user.userId, jobId, role, resumeId, consent: true });
+  sendSuccess(res, { advice: analysis.llm_advice || { status: 'skipped', reason: 'no_language_model', steps: [] } });
+});
+
+/** Why a candidate's own resume suits a job or not, in sentences. The score does not change and nothing is stored. */
+exports.explainMatch = catchAsync(async (req, res, next) => {
+  requireConsent(req);
+  const match = await JobMatch.findOne({ _id: req.params.matchId, candidateId: req.user.userId });
+  const job = match && (await Job.findById(match.jobId));
+  if (!match || !job || (job.status === 'draft' && !ownsJob(job, req.user))) {
+    return next(new AppError('Match evaluation not found.', 404));
+  }
+  if (!isCurrentMatch(match, job)) {
+    return next(new AppError('The job has changed since this estimate. Evaluate again first.', 409));
+  }
+  await consentRecord(req, 'job', job._id, 'match_explanation');
+  const { explanation } = await forRequest(() =>
+    explainFitViaAI({
+      job_title: job.title,
+      // The quotes from the resume stay here.
+      requirements: match.requirements.map((r) => ({ ...r, evidence: [], note: null })),
+      external_processing_consent: true,
+    })
+  );
+  sendSuccess(res, { explanation });
 });
 
 /**

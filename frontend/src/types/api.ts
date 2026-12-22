@@ -262,7 +262,7 @@ interface SearchUnderstanding {
 }
 
 export interface SmartJobSearchResult {
-  mode: 'concept' | 'keyword';
+  mode: 'concept' | 'meaning' | 'keyword';
   understanding: SearchUnderstanding | null;
   results: Array<{
     job: Job;

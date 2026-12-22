@@ -220,12 +220,20 @@
     "access": "candidate"
   },
   {
+    "route": "POST /ai/career-advice",
+    "access": "candidate"
+  },
+  {
     "route": "GET /ai/roles",
     "access": "candidate"
   },
   {
     "route": "POST /ai/matches",
     "access": "candidate, company, admin"
+  },
+  {
+    "route": "POST /ai/matches/:matchId/explanation",
+    "access": "candidate"
   },
   {
     "route": "GET /ai/matches/:matchId",

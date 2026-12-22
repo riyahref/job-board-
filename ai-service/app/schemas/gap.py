@@ -12,7 +12,7 @@ class GapRequest(BaseModel):
     parsed_job: ParsedJob | None = None
     role_id: str | None = Field(default=None, max_length=80)
     as_of: date | None = None
-    # Set only once the candidate agreed to external processing. Nothing sets it yet.
+    # Set only when the candidate agreed to this one request.
     external_processing_consent: bool = False
 
     @model_validator(mode="after")
@@ -94,6 +94,8 @@ class RoleSummary(BaseModel):
 
 class RolesResponse(BaseModel):
     success: bool = True
+    # Whether a language model may be offered to candidates here. The website asks for consent only then.
+    llm_available: bool = False
     version: str
     notice: str
     roles: list[RoleSummary]

@@ -8,9 +8,12 @@ from fastapi.testclient import TestClient
 from app.config.settings import settings
 from app.main import app
 from app.providers.llm.base import LLMError, LLMProvider
+from app.providers.llm.deterministic import DeterministicProvider
 from app.providers.llm.factory import set_provider
 from app.schemas.job import JobParseRequest, ParsedJob
 from app.services.gap.gap_analyzer import analyze_gap
+from app.services.llm import fit_explanation, gap_advice
+from app.services.llm.fit_explanation import explain_fit
 from app.services.llm.gap_advice import advise
 from app.services.llm.job_review import posting_text
 from app.services.llm.privacy import candidate_data_permitted, prepare_document
@@ -51,6 +54,8 @@ class FakeModel(LLMProvider):
 def restore_provider():
     yield
     set_provider(None)
+    gap_advice._cache.clear()
+    fit_explanation._cache.clear()
 
 
 def skills(*items):
@@ -203,6 +208,89 @@ def test_gap_advice_without_consent_is_skipped(monkeypatch):
     analysis = analyze_gap(make_resume(), make_job(**JOB), None, date(2026, 12, 1))
     advice = asyncio.run(advise(analysis, model, consent=False))
     assert advice.status == "skipped" and advice.reason == "no_consent" and model.calls == []
+
+
+def allow_candidate_data(monkeypatch):
+    monkeypatch.setattr(settings, "llm_allow_candidate_data", True)
+    monkeypatch.setattr(settings, "llm_zero_data_retention_confirmed", True)
+
+
+def test_a_summary_that_credits_an_unfound_skill_is_dropped(monkeypatch):
+    allow_candidate_data(monkeypatch)
+    analysis = analyze_gap(make_resume(), make_job(**JOB), None, date(2026, 12, 1))
+    step = {"skill": analysis.gaps[0].skill, "advice": "Practise with Ansible too."}
+    advice = asyncio.run(advise(analysis, FakeModel({"summary": "Your Kubernetes work is strong.", "steps": [step]}), consent=True))
+    assert advice.status == "completed" and advice.summary is None and len(advice.steps) == 1
+
+
+def test_a_plan_without_steps_is_not_called_complete(monkeypatch):
+    allow_candidate_data(monkeypatch)
+    analysis = analyze_gap(make_resume(), make_job(**JOB), None, date(2026, 12, 1))
+    model = FakeModel({"summary": "Work on each gap.", "steps": [{"skill": "Something else", "advice": "x"}]})
+    advice = asyncio.run(advise(analysis, model, consent=True))
+    assert (advice.status, advice.reason, advice.summary) == ("failed", "nothing_verified", None)
+    allowed = model.calls[0]["schema"]["properties"]["steps"]["items"]["properties"]["skill"]["enum"]
+    assert allowed == [g.skill for g in analysis.gaps]
+
+
+# ── why a resume suits a job ─────────────────────────────────
+def fit(model, consent=True, **job):
+    parsed = make_job(**(JOB | job))
+    requirements = evaluate_match(make_resume(), parsed, date(2026, 12, 1)).requirements
+    return requirements, asyncio.run(explain_fit(parsed.title, requirements, model, consent))
+
+
+def points(*pairs):
+    return {"points": [{"skill": s, "sentence": t} for s, t in pairs]}
+
+
+def test_fit_keeps_only_sentences_the_rules_support(monkeypatch):
+    allow_candidate_data(monkeypatch)
+    model = FakeModel(points(
+        ("PostgreSQL", "You have used PostgreSQL at work, which this role relies on."),
+        ("Terraform", "You know Terraform from your Kubernetes work."),  # Kubernetes was never found.
+        ("COBOL", "You also know COBOL."),  # Not something the job was compared on.
+        ("Python", "You have 9 years of Python."),  # The rules gave no number.
+        ("PostgreSQL", "A second sentence about PostgreSQL."),
+    ))
+    requirements, found = fit(model)
+    assert found.status == "completed" and found.dropped_count == 4
+    assert [(p.skill, p.status, p.demonstrated) for p in found.points] == [("PostgreSQL", "matched", True)]
+    sent = model.calls[0]["prompt"]
+    for private in ("Asha", "asha@example.com", "98765", "Orbit Pay", "Corner Bakery", "Trail Finder", "order events"):
+        assert private not in sent
+    assert all(r.label in sent for r in requirements)
+
+
+def test_fit_is_honest_when_nothing_can_be_shown(monkeypatch):
+    model = FakeModel(points(("Terraform", "Kubernetes is your strength.")))
+    assert fit(model)[1].reason == "candidate_data_not_enabled"
+    allow_candidate_data(monkeypatch)
+    assert fit(model, consent=False)[1].reason == "no_consent"
+    assert model.calls == []
+    assert (fit(model)[1].status, fit(model)[1].reason) == ("failed", "nothing_verified")
+    assert fit(FakeModel(error=LLMError("daily_limit", "x")), title="Other")[1].reason == "daily_limit"
+    assert fit(DeterministicProvider())[1].reason == "no_language_model"
+
+
+def test_the_same_question_is_asked_once_and_consent_is_still_needed(monkeypatch):
+    allow_candidate_data(monkeypatch)
+    model = FakeModel(points(("PostgreSQL", "You have used PostgreSQL at work.")))
+    assert fit(model)[1].points == fit(model)[1].points
+    assert len(model.calls) == 1
+    assert fit(model, consent=False)[1].points == []
+
+
+def test_the_website_learns_whether_a_model_may_be_offered(monkeypatch):
+    def offered():
+        return client.get("/api/v1/gap/roles", headers=AUTH).json()["llm_available"]
+
+    set_provider(FakeModel())
+    assert offered() is False
+    allow_candidate_data(monkeypatch)
+    assert offered() is True
+    set_provider(DeterministicProvider())
+    assert offered() is False
 
 
 def test_unknown_request_fields_cannot_switch_providers():

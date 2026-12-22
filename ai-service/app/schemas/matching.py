@@ -77,6 +77,36 @@ class MatchEvaluationResponse(BaseModel):
     match: MatchEvaluationResult
 
 
+class ExplainRequest(BaseModel):
+    job_title: str = Field(max_length=300)
+    requirements: list[RequirementResult] = Field(max_length=200)
+    # Set only when the candidate agreed to this one request.
+    external_processing_consent: bool = False
+
+
+class FitPoint(BaseModel):
+    skill: str
+    status: RequirementStatus
+    demonstrated: bool
+    sentence: str
+
+
+class FitExplanation(BaseModel):
+    """Wording from a language model. The score and the requirement results stay the result of record."""
+
+    status: Literal["completed", "failed", "skipped"]
+    reason: str | None = None
+    provider: str
+    model: str | None = None
+    points: list[FitPoint] = Field(default_factory=list)
+    dropped_count: int = 0  # Sentences removed because the rules did not support them.
+
+
+class ExplainResponse(BaseModel):
+    success: bool = True
+    explanation: FitExplanation
+
+
 class RecommendJob(BaseModel):
     ref: str = Field(max_length=80)
     parsed_job: ParsedJob

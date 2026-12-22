@@ -7,6 +7,7 @@ import { Message } from '../../components/ui/Controls';
 import { Card, PageHeader } from '../../components/ui/Page';
 import type { GapAnalysis, ResumeItem } from '../../types/api';
 import { EvidenceList } from './AiComponents';
+import { ModelAdvice, askCareerAdvice, rolesQuery } from './ModelAdvice';
 
 const GAP_LABEL = {
   not_found: { text: 'Not found', tone: 'badge-danger' },
@@ -21,10 +22,7 @@ export const CareerGapPage: React.FC = () => {
   const role = params.get('role') || '';
   const [resumeId, setResumeId] = useState('');
 
-  const rolesQ = useQuery({
-    queryKey: ['ai-roles'],
-    queryFn: () => apiRequest<{ roles: { id: string; title: string }[]; notice: string }>('/ai/roles'),
-  });
+  const rolesQ = useQuery(rolesQuery);
   const resumesQ = useQuery({
     queryKey: ['candidate-resumes'],
     queryFn: () => apiRequest<{ resumes: ResumeItem[] }>('/candidates/resumes'),
@@ -141,6 +139,20 @@ export const CareerGapPage: React.FC = () => {
                 )}
               </Card>
             </div>
+            {analysis.gaps.length > 0 && (
+              <div className="card">
+                <ModelAdvice
+                  key={`${target}:${resumeId}`}
+                  title="A plan in plain words"
+                  intro="Get one practical step for each gap above."
+                  action="Write my plan"
+                  ask={() => askCareerAdvice({
+                    ...(jobId ? { jobId } : { role }),
+                    ...(resumeId ? { resumeId } : {}),
+                  })}
+                />
+              </div>
+            )}
             <small className="muted">{analysis.limitations.join(' ')}</small>
           </>
         )}

@@ -1,4 +1,4 @@
-"""Real requests to Groq with made-up data. Skipped unless LLM_LIVE_TEST=1; uses two requests of the daily allowance.
+"""Real requests to Groq with made-up data. Skipped unless LLM_LIVE_TEST=1; uses four requests of the daily allowance.
 
     LLM_LIVE_TEST=1 python -m pytest app/tests/test_llm_live.py -q --tb=short
 
@@ -15,8 +15,10 @@ from app.config.settings import Settings, settings
 from app.providers.llm.factory import build_provider
 from app.schemas.job import JobParseRequest
 from app.services.gap.gap_analyzer import analyze_gap
+from app.services.llm.fit_explanation import explain_fit
 from app.services.llm.gap_advice import advise
 from app.services.llm.job_review import review_job
+from app.services.matching.matching_engine import evaluate_match
 from app.services.parsing.job_parser import parse_job_description
 from app.tests.conftest import make_job, make_resume
 
@@ -71,6 +73,21 @@ def test_gap_advice_with_groq_for_a_synthetic_candidate(provider, monkeypatch):
     advice = asyncio.run(advise(analysis, provider, consent=True, correlation_id="live-test"))
     assert advice.status == "completed", f"{advice.status}: {advice.reason}"
     assert advice.steps and {s.skill for s in advice.steps} <= {g.skill for g in analysis.gaps}
+    role = asyncio.run(advise(analyze_gap(make_resume(), None, "backend-developer", date(2026, 12, 1)), provider, consent=True))
+    assert role.status == "completed" and role.dropped_count == 0 and len(role.steps) >= 3
     state = provider.describe()
-    assert state["usage_today"]["succeeded"] == 2
+    assert state["usage_today"]["succeeded"] == 3
     print(f"steps for {[s.skill for s in advice.steps]}; usage {state['usage_today']}")
+
+
+def test_fit_explanation_with_groq_for_a_synthetic_candidate(provider, monkeypatch):
+    monkeypatch.setattr(settings, "llm_allow_candidate_data", True)
+    monkeypatch.setattr(settings, "llm_zero_data_retention_confirmed", True)
+    job = make_job(**SYNTHETIC_JOB.model_dump())
+    requirements = evaluate_match(make_resume(), job, date(2026, 12, 1)).requirements
+    found = asyncio.run(explain_fit(job.title, requirements, provider, consent=True, correlation_id="live-test"))
+    assert found.status == "completed", f"{found.status}: {found.reason}"
+    assert {p.skill for p in found.points} <= {r.label for r in requirements}
+    print(f"\ndropped {found.dropped_count}")
+    for p in found.points:
+        print(f"- {p.skill} [{p.status}{', shown' if p.demonstrated else ''}]: {p.sentence}")

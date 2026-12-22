@@ -48,7 +48,9 @@ export const SmartJobSearch: React.FC<{ base?: string; actionFor?: (job: Job) =>
           <p className="muted ui" role="status">
             {result.mode === 'concept' && result.understanding
               ? `Matched on skills: ${result.understanding.requirements.map((r) => r.label).join(', ')}`
-              : 'Showing keyword results.'}
+              : result.mode === 'meaning'
+                ? 'No job names a skill from your search. These are the closest in meaning.'
+                : 'Showing keyword results.'}
           </p>
           {result.results.length === 0 && (
             <EmptyState title="No jobs found" description="Try naming a skill or a job title." />

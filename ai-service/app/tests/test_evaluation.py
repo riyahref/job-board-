@@ -26,6 +26,16 @@ def test_quality_floors(result):
     assert result["matching"]["repeat_runs_identical"]
 
 
+def test_job_choice_and_everyday_searches(result):
+    assert result["job_choice"]["accuracy"] >= 0.7
+    for part in ("dev", "test"):
+        search, before = result["job_search"][part]["search"], result["job_search"][part]["rules_then_words"]
+        assert search["ndcg@5"] >= 0.7
+        assert search["ndcg@5"] > before["ndcg@5"]
+        silent, asked = search["shows_nothing_when_nothing_suits"].split("/")
+        assert silent == asked
+
+
 def test_bad_documents_fail_cleanly(result):
     assert not [v for v in result["failures"].values() if v == "ACCEPTED" or v.startswith("UNHANDLED")]
 

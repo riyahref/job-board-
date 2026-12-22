@@ -1,0 +1,672 @@
+{
+ "description": "Synthetic. Everyday job searches over the 25 demo jobs, labelled on 2026-12-22 from the job texts before any ranking was run. 3 = what the person asked for, 2 = good, 1 = partial. An empty label means nothing suits, so nothing should be shown. Settings were chosen on 'dev'; 'test' was scored afterwards. If you tune against 'test', write a new one.",
+ "jobs": {
+  "j00": {
+   "title": "Backend Engineer, Node.js",
+   "description": "You will work on the order service behind two thousand small shops. Expect to design endpoints, review pull requests and watch what you ship in production. The team is six people and releases every day.",
+   "requirements": [
+    "Node.js and Express",
+    "MongoDB",
+    "REST API design",
+    "Git",
+    "Preferred: Redis",
+    "Preferred: Docker"
+   ],
+   "skills": [
+    "Node.js",
+    "Express",
+    "MongoDB",
+    "REST API",
+    "Git"
+   ]
+  },
+  "j01": {
+   "title": "Frontend Developer, React",
+   "description": "Our storefront has to feel quick on an old phone with a weak signal. You will build pages with the design team, measure them and make them faster.",
+   "requirements": [
+    "React",
+    "TypeScript",
+    "HTML and CSS",
+    "Accessibility knowledge",
+    "Preferred: Jest"
+   ],
+   "skills": [
+    "React",
+    "TypeScript",
+    "HTML",
+    "CSS"
+   ]
+  },
+  "j02": {
+   "title": "Senior Backend Engineer, Checkout",
+   "description": "You own checkout: correctness first, then speed. You will lead design reviews, mentor two engineers and share the on-call rota.",
+   "requirements": [
+    "5+ years building backend systems",
+    "Node.js or Java",
+    "PostgreSQL",
+    "Kafka",
+    "AWS",
+    "Preferred: Kubernetes"
+   ],
+   "skills": [
+    "Node.js",
+    "Java",
+    "PostgreSQL",
+    "Kafka",
+    "AWS"
+   ]
+  },
+  "j03": {
+   "title": "QA Automation Engineer",
+   "description": "Prove that a customer can always pay. You will own the browser tests, keep them reliable and work with developers before the code is written.",
+   "requirements": [
+    "JavaScript or TypeScript",
+    "Playwright or Cypress",
+    "API testing",
+    "CI/CD",
+    "2+ years of experience"
+   ],
+   "skills": [
+    "TypeScript",
+    "Playwright",
+    "CI/CD"
+   ]
+  },
+  "j04": {
+   "title": "Data Analyst, Marketplace",
+   "description": "Help shop owners understand what sells and why. You will answer questions with data, build dashboards and say clearly when the data does not know.",
+   "requirements": [
+    "SQL",
+    "Excel",
+    "Power BI or Tableau",
+    "Clear written communication",
+    "Preferred: Python"
+   ],
+   "skills": [
+    "SQL",
+    "Excel",
+    "Power BI"
+   ]
+  },
+  "j05": {
+   "title": "Java Developer, Settlements",
+   "description": "Every night we settle payments with eleven banks. You will extend the service that does it, and the checks that prove it was right.",
+   "requirements": [
+    "3+ years of Java",
+    "Spring Boot",
+    "PostgreSQL",
+    "Unit testing",
+    "Preferred: Kafka"
+   ],
+   "skills": [
+    "Java",
+    "Spring Boot",
+    "PostgreSQL"
+   ]
+  },
+  "j06": {
+   "title": "Full Stack Developer Intern (MERN)",
+   "description": "Build features from the page to the database with a mentor at your side. Interns ship to customers in their second week.",
+   "requirements": [
+    "MongoDB, Express, React and Node.js",
+    "JavaScript",
+    "Git and GitHub",
+    "Preferred: JWT authentication"
+   ],
+   "skills": [
+    "MongoDB",
+    "Express",
+    "React",
+    "Node.js",
+    "JavaScript"
+   ]
+  },
+  "j07": {
+   "title": "Application Security Engineer",
+   "description": "Find the hole before someone else does, then help the team close it. You will test our products and teach what you learn.",
+   "requirements": [
+    "4+ years in application security",
+    "Penetration testing",
+    "OWASP Top 10",
+    "Python",
+    "Preferred: Burp Suite"
+   ],
+   "skills": [
+    "Penetration Testing",
+    "OWASP",
+    "Python"
+   ]
+  },
+  "j08": {
+   "title": "Data Scientist, Fraud",
+   "description": "Fraud changes every week. You will build models that notice, explain them to the risk team and retire them when they stop working.",
+   "requirements": [
+    "Python",
+    "pandas and scikit-learn",
+    "SQL",
+    "Statistics",
+    "2+ years of experience",
+    "Preferred: XGBoost"
+   ],
+   "skills": [
+    "Python",
+    "pandas",
+    "scikit-learn",
+    "SQL",
+    "Statistics"
+   ]
+  },
+  "j09": {
+   "title": "Technical Support Engineer",
+   "description": "Customers write when a payment is missing. You read the logs, find the cause and answer in plain words.",
+   "requirements": [
+    "Clear written communication",
+    "SQL",
+    "Linux",
+    "Postman"
+   ],
+   "skills": [
+    "SQL",
+    "Linux",
+    "Postman"
+   ]
+  },
+  "j10": {
+   "title": "Python Backend Developer",
+   "description": "Clinics depend on our API from eight in the morning. You will extend it, keep it quick and keep patient records private.",
+   "requirements": [
+    "3+ years of Python",
+    "FastAPI or Django",
+    "PostgreSQL",
+    "Docker",
+    "Preferred: AWS"
+   ],
+   "skills": [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker"
+   ]
+  },
+  "j11": {
+   "title": "React Native Developer",
+   "description": "One app, two stores and patients of every age. You will build the booking flow and make it work without a network.",
+   "requirements": [
+    "React Native",
+    "TypeScript",
+    "REST APIs",
+    "2+ years of experience",
+    "Preferred: Firebase"
+   ],
+   "skills": [
+    "React Native",
+    "TypeScript",
+    "REST API"
+   ]
+  },
+  "j12": {
+   "title": "Machine Learning Intern",
+   "description": "Work on predicting missed appointments, from raw tables to a model that a clinic uses. You will write down what did not work, too.",
+   "requirements": [
+    "Python",
+    "scikit-learn",
+    "pandas and NumPy",
+    "Understanding of statistics",
+    "Preferred: SQL"
+   ],
+   "skills": [
+    "Python",
+    "scikit-learn",
+    "pandas",
+    "NumPy"
+   ]
+  },
+  "j13": {
+   "title": "Product Designer",
+   "description": "Sit at the front desk of a clinic, watch, then redraw the screens. You will test your work with the people who use it.",
+   "requirements": [
+    "Figma",
+    "User research",
+    "Prototyping",
+    "A portfolio",
+    "3+ years of experience",
+    "HTML and CSS are a plus"
+   ],
+   "skills": [
+    "Figma",
+    "User Research",
+    "Prototyping"
+   ]
+  },
+  "j14": {
+   "title": "DevOps Engineer",
+   "description": "Fourteen services and one small platform team. You make releases boring and recovery quick.",
+   "requirements": [
+    "Kubernetes",
+    "Terraform",
+    "AWS",
+    "CI/CD with GitHub Actions",
+    "Prometheus and Grafana"
+   ],
+   "skills": [
+    "Kubernetes",
+    "Terraform",
+    "AWS",
+    "CI/CD"
+   ]
+  },
+  "j15": {
+   "title": "Junior Full Stack Developer",
+   "description": "You will build the pages students use the night before an exam, and the services behind them. Small team, short feedback loops.",
+   "requirements": [
+    "React",
+    "Node.js",
+    "MongoDB or PostgreSQL",
+    "JavaScript",
+    "Preferred: Docker"
+   ],
+   "skills": [
+    "React",
+    "Node.js",
+    "MongoDB",
+    "JavaScript"
+   ]
+  },
+  "j16": {
+   "title": "Generative AI Engineer",
+   "description": "Turn language models into explanations a student can trust. You will build retrieval, measure answers and block releases that get worse.",
+   "requirements": [
+    "Python",
+    "Experience with LLMs",
+    "Retrieval-augmented generation (RAG)",
+    "A vector database",
+    "Preferred: FastAPI, Docker"
+   ],
+   "skills": [
+    "Python",
+    "LLM",
+    "RAG",
+    "FastAPI"
+   ]
+  },
+  "j17": {
+   "title": "Backend Engineering Intern",
+   "description": "Add endpoints, fix bugs and learn how we run software in production. You will leave with work you can show.",
+   "requirements": [
+    "Node.js and Express",
+    "Some experience with MongoDB",
+    "Git",
+    "Preferred: Redis"
+   ],
+   "skills": [
+    "Node.js",
+    "Express",
+    "MongoDB",
+    "Git"
+   ]
+  },
+  "j18": {
+   "title": "Data Engineer",
+   "description": "You keep forty nightly jobs honest and replace the ones nobody understands. Six months, with a chance to stay.",
+   "requirements": [
+    "Python and SQL",
+    "Airflow",
+    "dbt",
+    "PostgreSQL",
+    "Preferred: Spark"
+   ],
+   "skills": [
+    "Python",
+    "SQL",
+    "Airflow",
+    "dbt"
+   ]
+  },
+  "j19": {
+   "title": "Engineering Manager, Classroom",
+   "description": "You lead the seven people who run live classes. Half your week is people, a quarter is planning and the rest is code review.",
+   "requirements": [
+    "8+ years in software development",
+    "Leadership of a small team",
+    "System design",
+    "Node.js or Python",
+    "AWS"
+   ],
+   "skills": [
+    "Leadership",
+    "System Design",
+    "Node.js",
+    "AWS"
+   ]
+  },
+  "j20": {
+   "title": "Computer Vision Engineer",
+   "description": "Teach cameras to find a scratch thinner than a hair. You will collect images on the factory floor and train the models yourself.",
+   "requirements": [
+    "Python",
+    "OpenCV",
+    "Deep learning with PyTorch",
+    "2+ years of experience",
+    "Preferred: C++"
+   ],
+   "skills": [
+    "Python",
+    "OpenCV",
+    "PyTorch",
+    "Deep Learning"
+   ]
+  },
+  "j21": {
+   "title": "Embedded Software Engineer",
+   "description": "Firmware for a robot arm that works beside people. Tiny memory, strict timing and no second chances.",
+   "requirements": [
+    "C and C++",
+    "Real-time operating systems (RTOS)",
+    "Microcontrollers",
+    "Git",
+    "3+ years of experience"
+   ],
+   "skills": [
+    "C",
+    "C++",
+    "RTOS",
+    "Git"
+   ]
+  },
+  "j22": {
+   "title": "Site Reliability Engineer",
+   "description": "Robots in nine countries report to our servers. You build the alerts and dashboards that say which one needs help.",
+   "requirements": [
+    "5+ years of experience",
+    "Go or Python",
+    "Linux",
+    "Docker and Kubernetes",
+    "Prometheus and Grafana"
+   ],
+   "skills": [
+    "Go",
+    "Python",
+    "Kubernetes",
+    "Linux"
+   ]
+  },
+  "j23": {
+   "title": "Junior Python Developer, Tools",
+   "description": "Write the small programs that technicians use to set up a robot. You will watch them being used, and then improve them.",
+   "requirements": [
+    "Python",
+    "SQL",
+    "Git",
+    "Linux",
+    "Preferred: Flask or FastAPI"
+   ],
+   "skills": [
+    "Python",
+    "SQL",
+    "Git",
+    "Linux"
+   ]
+  },
+  "j24": {
+   "title": "Lead Machine Learning Engineer",
+   "description": "You lead four engineers and decide which models reach the factory. A wrong answer stops a production line, so evidence matters.",
+   "requirements": [
+    "7+ years of experience",
+    "PyTorch or TensorFlow",
+    "Python",
+    "MLOps",
+    "Leadership of a small team",
+    "Preferred: Kubernetes"
+   ],
+   "skills": [
+    "PyTorch",
+    "Python",
+    "MLOps",
+    "Leadership"
+   ]
+  }
+ },
+ "dev": [
+  {
+   "query": "stopping hackers from breaking into apps",
+   "relevant": {
+    "j07": 3
+   }
+  },
+  {
+   "query": "keep servers running and get paged when something breaks",
+   "relevant": {
+    "j22": 3,
+    "j14": 3
+   }
+  },
+  {
+   "query": "drawing screens and talking to users",
+   "relevant": {
+    "j13": 3
+   }
+  },
+  {
+   "query": "teach a computer to recognise pictures",
+   "relevant": {
+    "j20": 3,
+    "j24": 1,
+    "j12": 1
+   }
+  },
+  {
+   "query": "jobs where I can work on chatbots",
+   "relevant": {
+    "j16": 3
+   }
+  },
+  {
+   "query": "help customers who have problems with the product",
+   "relevant": {
+    "j09": 3
+   }
+  },
+  {
+   "query": "make phone apps",
+   "relevant": {
+    "j11": 3
+   }
+  },
+  {
+   "query": "beginner web development job",
+   "relevant": {
+    "j15": 3,
+    "j06": 3,
+    "j01": 2,
+    "j17": 2,
+    "j00": 1
+   }
+  },
+  {
+   "query": "work with spreadsheets and charts",
+   "relevant": {
+    "j04": 3
+   }
+  },
+  {
+   "query": "leading people instead of coding",
+   "relevant": {
+    "j19": 3,
+    "j24": 2
+   }
+  },
+  {
+   "query": "Python work with databases",
+   "relevant": {
+    "j10": 3,
+    "j18": 3,
+    "j23": 2,
+    "j08": 2,
+    "j12": 1,
+    "j16": 1,
+    "j24": 1
+   }
+  },
+  {
+   "query": "React and TypeScript",
+   "relevant": {
+    "j01": 3,
+    "j11": 2,
+    "j06": 2,
+    "j15": 2,
+    "j03": 1
+   }
+  },
+  {
+   "query": "Node.js with MongoDB",
+   "relevant": {
+    "j00": 3,
+    "j06": 3,
+    "j17": 3,
+    "j15": 3
+   }
+  },
+  {
+   "query": "hospital nurse night shift",
+   "relevant": {}
+  },
+  {
+   "query": "truck driver",
+   "relevant": {}
+  },
+  {
+   "query": "chef in a restaurant",
+   "relevant": {}
+  },
+  {
+   "query": "primary school teacher",
+   "relevant": {}
+  },
+  {
+   "query": "sales executive for real estate",
+   "relevant": {}
+  }
+ ],
+ "test": [
+  {
+   "query": "finding security holes in websites",
+   "relevant": {
+    "j07": 3
+   }
+  },
+  {
+   "query": "automating releases and managing cloud infrastructure",
+   "relevant": {
+    "j14": 3,
+    "j22": 2
+   }
+  },
+  {
+   "query": "designing how an app looks and feels",
+   "relevant": {
+    "j13": 3,
+    "j01": 1
+   }
+  },
+  {
+   "query": "predicting things from data for a student",
+   "relevant": {
+    "j12": 3,
+    "j08": 1
+   }
+  },
+  {
+   "query": "catching dishonest payments with models",
+   "relevant": {
+    "j08": 3
+   }
+  },
+  {
+   "query": "programming tiny devices and robots",
+   "relevant": {
+    "j21": 3,
+    "j23": 1
+   }
+  },
+  {
+   "query": "checking software for bugs before customers see it",
+   "relevant": {
+    "j03": 3
+   }
+  },
+  {
+   "query": "moving data between systems every night",
+   "relevant": {
+    "j18": 3,
+    "j05": 1
+   }
+  },
+  {
+   "query": "answering support tickets",
+   "relevant": {
+    "j09": 3
+   }
+  },
+  {
+   "query": "first job for someone who builds websites",
+   "relevant": {
+    "j15": 3,
+    "j06": 3,
+    "j01": 3,
+    "j17": 2,
+    "j00": 1
+   }
+  },
+  {
+   "query": "banking backend",
+   "relevant": {
+    "j05": 3,
+    "j02": 1
+   }
+  },
+  {
+   "query": "managing a team of engineers",
+   "relevant": {
+    "j19": 3,
+    "j24": 2
+   }
+  },
+  {
+   "query": "Java with Spring",
+   "relevant": {
+    "j05": 3
+   }
+  },
+  {
+   "query": "Docker and Kubernetes",
+   "relevant": {
+    "j22": 3,
+    "j14": 3,
+    "j02": 1,
+    "j24": 1
+   }
+  },
+  {
+   "query": "machine learning in Python",
+   "relevant": {
+    "j24": 3,
+    "j12": 3,
+    "j08": 3,
+    "j20": 2,
+    "j16": 2
+   }
+  },
+  {
+   "query": "wedding photographer",
+   "relevant": {}
+  },
+  {
+   "query": "warehouse packing work",
+   "relevant": {}
+  },
+  {
+   "query": "dentist",
+   "relevant": {}
+  }
+ ]
+}

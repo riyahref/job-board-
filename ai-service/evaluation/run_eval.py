@@ -8,6 +8,7 @@ It can catch regressions and compare versions. It says nothing about real-world 
 import argparse
 import json
 import math
+import re
 import statistics
 import time
 from datetime import date
@@ -20,7 +21,7 @@ from app.services.extraction.document_extractor import DocumentExtractionError, 
 from app.services.matching.matching_engine import evaluate_match, recommend_jobs
 from app.services.parsing.job_parser import parse_job_description
 from app.services.parsing.resume_parser import parse_resume_text
-from app.services.search.concept_search import rank_documents, understand_query
+from app.services.search.concept_search import job_summary, rank_documents, understand_query
 from app.services.skills.extractor import find_skill_mentions, normalize_skill
 from app.services.skills.taxonomy import get_taxonomy
 from app.versions import PARSER_VERSION, SCORE_VERSION, SEARCH_VERSION
@@ -220,6 +221,43 @@ def eval_job_choice(data: dict) -> dict:
     return {"accuracy": round(1 - len(wrong) / total, 3), "cases": total, "wrong": wrong}
 
 
+def eval_job_search(data: dict) -> dict:
+    """Everyday searches over jobs. `rules_then_words` is the search as it was before meanings were compared."""
+    documents, words = [], {}
+    for ref, job in data["jobs"].items():
+        parsed = parse_job_description(JobParseRequest(**job))
+        skills = [o for r in parsed.requirements for o in r.options]
+        documents.append(RankDocument(ref=ref, skills=skills, demonstrated=[o for r in parsed.requirements if r.kind == "required" for o in r.options], text=job["title"], summary=job_summary(job["title"], parsed.requirements, job["description"])))
+        words[ref] = set(re.findall(r"[a-z+#]{3,}", " ".join([job["title"], job["description"], *job["skills"]]).lower()))
+
+    def search(query: str, by_meaning: bool) -> list[str]:
+        u = understand_query(query)
+        request = RankRequest(query=query if by_meaning else None, requirements=u.requirements, excluded_skills=u.excluded_skills, text_terms=u.text_terms, documents=documents)
+        found = [r.ref for r in rank_documents(request)] if by_meaning or u.requirements else []
+        if found or by_meaning:
+            return found
+        shared = {ref: len(set(query.lower().split()) & w) for ref, w in words.items()}
+        return [ref for ref, n in sorted(shared.items(), key=lambda p: (-p[1], p[0])) if n]
+
+    out = {}
+    for part in ("dev", "test"):
+        for name, by_meaning in (("search", True), ("rules_then_words", False)):
+            ndcg, precision, silent = [], [], []
+            for q in data[part]:
+                found, gains = search(q["query"], by_meaning), q["relevant"]
+                if gains:
+                    ndcg.append(_ndcg(found, gains, K))
+                    precision.append(sum(ref in gains for ref in found) / len(found) if found else 0.0)
+                else:
+                    silent.append(not found)
+            out.setdefault(part, {})[name] = {
+                f"ndcg@{K}": round(statistics.mean(ndcg), 3),
+                "precision_of_shown": round(statistics.mean(precision), 3),
+                "shows_nothing_when_nothing_suits": f"{sum(silent)}/{len(silent)}",
+            }
+    return out
+
+
 def eval_latency(data: dict, resumes: dict) -> dict:
     def measure(fn, runs: int = 60) -> dict:
         fn()
@@ -290,6 +328,7 @@ def run() -> dict:
         "audit_heldout": {"normalization": eval_normalization(audit), "extraction": eval_extraction(audit)},
         "recommendations": eval_recommendations(load("recommendations.json")),
         "job_choice": eval_job_choice(load("job_choice.json")),
+        "job_search": eval_job_search(load("job_search.json")),
         "failures": eval_failures(),
         "latency": eval_latency(retrieval, resumes),
     }

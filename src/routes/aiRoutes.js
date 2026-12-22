@@ -18,8 +18,10 @@ router.get('/processing/:jobRecordId', aiController.getProcessingJob);
 router.get('/recommended-jobs', authorize('candidate'), aiController.getRecommendedJobs);
 router.get('/roles', authorize('candidate'), aiController.listRoles);
 router.get('/career-gap', authorize('candidate'), aiController.getCareerGap);
+router.post('/career-advice', authorize('candidate'), aiController.requestCareerAdvice);
 
 router.post('/matches', authorize('candidate', 'company', 'admin'), requireCompany, aiController.requestMatch);
+router.post('/matches/:matchId/explanation', authorize('candidate'), aiController.explainMatch);
 router.get('/matches/:matchId', aiController.getMatchById);
 router.get('/applications/:applicationId/match', requireCompany, aiController.getApplicationMatch);
 

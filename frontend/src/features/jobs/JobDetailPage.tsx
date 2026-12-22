@@ -11,6 +11,7 @@ import { asLink, errorText, placeText, salaryText, sentence, shortDate } from '.
 import type { Application, Job, ResumeItem } from '../../types/api';
 import { fetchMatch } from '../ai/aiApi';
 import { MatchBreakdown } from '../ai/AiComponents';
+import { ModelAdvice, askFitExplanation } from '../ai/ModelAdvice';
 import { RequirementsRead } from '../ai/RequirementsRead';
 import { levelText, SaveJobButton } from './JobCard';
 
@@ -168,7 +169,21 @@ const JobDetail: React.FC<{ id: string }> = ({ id }) => {
                   {matchMutation.isPending && <p className="ui">Reading your resume and comparing it...</p>}
                   {matchMutation.error && <Message value={{ ok: false, text: errorText(matchMutation.error) }} />}
                 </div>
-                {matchMutation.data && !matchMutation.isPending && <MatchBreakdown match={matchMutation.data} />}
+                {matchMutation.data && !matchMutation.isPending && (
+                  <>
+                    <MatchBreakdown match={matchMutation.data} />
+                    {matchMutation.data.evaluationStatus !== 'insufficient_data' && (
+                      <ModelAdvice
+                        key={matchMutation.data._id}
+                        divided
+                        title="Why you fit, in plain words"
+                        intro="Get one sentence on what each skill means for this job."
+                        action="Explain my match"
+                        ask={() => askFitExplanation(matchMutation.data._id)}
+                      />
+                    )}
+                  </>
+                )}
               </div>
             </Card>
           )}
