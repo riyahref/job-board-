@@ -4,10 +4,12 @@ const logger = require('../utils/logger');
 // Published in this repository, so anyone could use them to sign tokens or call the AI service.
 const PUBLIC_SECRETS = ['hirelens-local-dev-jwt-secret', 'dev-internal-secret', 'change-me-in-production', 'your-super-secret-key'];
 
-const isSafeClientUrl = (value) => {
+/** Docker Compose on one computer may use a local address. On Render, which sets RENDER, it would refuse the website. */
+const isSafeClientUrl = (value, deployed) => {
   try {
     const { protocol, hostname } = new URL(value);
-    return protocol === 'https:' || (protocol === 'http:' && ['localhost', '127.0.0.1'].includes(hostname));
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+    return deployed ? protocol === 'https:' && !local : protocol === 'https:' || (protocol === 'http:' && local);
   } catch {
     return false;
   }
@@ -59,7 +61,7 @@ function checkEnv(env = process.env, { isApi = true } = {}) {
   if (isApi) {
     errors.push(secretProblem('JWT_SECRET', env.JWT_SECRET, production));
     if (!env.JWT_EXPIRES_IN) errors.push('JWT_EXPIRES_IN is not set.');
-    if (production && !isSafeClientUrl(env.CLIENT_URL)) {
+    if (production && !isSafeClientUrl(env.CLIENT_URL, Boolean(env.RENDER))) {
       errors.push('CLIENT_URL must be the https address of the website. It limits who may call the API, and emails link to it.');
     } else if (env.CLIENT_URL && !isOrigin(env.CLIENT_URL)) {
       errors.push('CLIENT_URL must be an origin only, such as https://hirelens.vercel.app: no path and no trailing slash.');

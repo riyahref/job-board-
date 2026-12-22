@@ -38,8 +38,12 @@ test('development may use the example secrets, and the worker needs no token sec
   expect(checkEnv({ ...good, JWT_SECRET: undefined, CLIENT_URL: undefined }, { isApi: false }).errors).toEqual([]);
 });
 
-test('until the website is deployed, a local origin is accepted and lets no deployed site call the API', () => {
+test('a local website address is accepted in Docker Compose but not on Render', () => {
   expect(checkEnv({ ...good, CLIENT_URL: 'http://localhost:3000' }).errors).toEqual([]);
+  expect(checkEnv({ ...good, RENDER: 'true' }).errors).toEqual([]);
+  for (const CLIENT_URL of ['http://localhost:3000', 'https://localhost:3000', 'http://127.0.0.1']) {
+    expect(checkEnv({ ...good, RENDER: 'true', CLIENT_URL }).errors.join()).toContain('CLIENT_URL');
+  }
 });
 
 test('without email and storage settings the API still starts, with one warning for each', () => {
