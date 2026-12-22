@@ -49,8 +49,8 @@ const FEATURES: Array<[IconName, string, string]> = [
   ['spark', 'Explainable job compatibility', 'An estimate with its parts, its confidence and its evidence. No number when there is too little to go on.'],
   ['path', 'Skill gap insights', 'Compares a resume with a job or a role, and suggests what to learn or to write down.'],
   ['search', 'Talent discovery', 'Verified companies can search candidates who chose to be found, and their own applicants.'],
-  ['inbox', 'Applicant management', 'Statuses, history, private notes and the resume of each applicant in one place.'],
-  ['calendar', 'Interview management', 'Plan, move and cancel interviews. Everyone sees the time in their own time zone and is notified.'],
+  ['layers', 'ATS check for any job', 'Paste a job description from anywhere. See a score, the missing keywords and what to change in each section.'],
+  ['inbox', 'Applicants and interviews', 'Statuses, private notes, resumes and interview times in one place, shown in everyone’s own time zone.'],
 ];
 
 const PRINCIPLES = [

@@ -28,6 +28,9 @@ const FAILURES: Record<string, string> = {
   no_gaps: 'There are no gaps to advise on.',
 };
 
+export const modelProblem = (reason?: string | null) =>
+  (reason && FAILURES[reason]) || 'The language model gave no usable answer. Try again later.';
+
 /**
  * An answer worded by an outside language model. The person agrees each time, after reading what is sent.
  * Shows nothing where the server does not offer a model. Give it a `key` that changes with what is asked about.
@@ -65,7 +68,7 @@ export const ModelAdvice: React.FC<{ title: string; intro: string; action: strin
       <div aria-live="polite" className="stack stack-tight">
         {request.error && <Message value={{ ok: false, text: errorText(request.error) }} />}
         {answer && answer.status !== 'completed' && (
-          <Message value={{ ok: false, text: (answer.reason && FAILURES[answer.reason]) || 'The language model gave no usable answer. Try again later.' }} />
+          <Message value={{ ok: false, text: modelProblem(answer.reason) }} />
         )}
         {answer?.status === 'completed' && (
           <>

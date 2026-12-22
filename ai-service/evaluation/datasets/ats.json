@@ -1,0 +1,53 @@
+{
+  "description": "Synthetic. Invented people and jobs, written and labelled by hand on 2026-12-22 from the texts, before the first run. 'asks' are the required skills a reader would list; 'lacks' are those the resume does not mention. 'order' lists resumes from best to worst for the job.",
+  "resumes": {
+    "backend": "Nikhil Sen\nnikhil.sen@example.com | +91 90000 11111\n\nSummary\nBackend developer with four years in payments.\n\nSkills\nPython, FastAPI, PostgreSQL, Redis, Docker, Git\n\nWork Experience\nBackend Developer, Paywell\nJan 2023 - Present\n- Built FastAPI services that settle 40,000 card payments a day\n- Moved reports from cron scripts to Celery with Redis, cutting run time by 60%\n- Responsible for database\nJunior Developer, Tallybook\nJun 2021 - Dec 2022\n- Wrote Python scripts to import bank files into PostgreSQL\n- Helped the support team with customer issues\n\nEducation\nB.Tech Computer Science, 2021",
+    "backend_untidy": "Nikhil Sen\n\nMy journey\nI have been working as a backend developer at Paywell since January 2023 where I work on things like services and reports and I also do whatever my team needs me to do on any given day of the week.\nBefore that I was at Tallybook.\n\nThings I know\nPython, FastAPI, PostgreSQL",
+    "frontend": "Tara Bose\ntara@example.com | +91 90000 22222\n\nSkills\nReact, TypeScript, CSS, Jest, Figma\n\nExperience\nFrontend Developer, Lumen Shop\nMar 2022 - Present\n- Built the checkout pages in React and TypeScript for 200,000 monthly visitors\n- Raised Jest test coverage from 30% to 85%\n- Worked on design system\n\nProjects\nGarden Planner\n- Created a drag and drop planner with React and CSS grid\n\nEducation\nBCA, 2021",
+    "analyst": "Imran Ali\nimran@example.com | +91 90000 33333\n\nSkills\nSQL, Excel, Power BI, Python\n\nExperience\nData Analyst, Freshcart\nApr 2022 - Present\n- Built Power BI dashboards used by 12 store managers every week\n- Analysed returns with SQL and found a packing fault that cost 4% of sales\n- Making weekly excel sheets\n\nEducation\nB.Com Statistics, 2021",
+    "marketing": "Leena Paul\nleena@example.com | +91 90000 44444\n\nSkills\nSEO, Google Analytics, Copywriting, Canva, Excel\n\nExperience\nMarketing Executive, Hillside Teas\nFeb 2022 - Present\n- Grew organic visits by 70% in a year with SEO and weekly articles\n- Managed a yearly budget of 8 lakh for social media\n- Was handling the newsletter\n\nEducation\nBBA Marketing, 2021",
+    "fresher": "Zoya Khan\nzoya@example.com | +91 90000 55555\n\nSkills\nPython, SQL, Git, HTML, CSS\n\nProjects\nLibrary Desk\n- Developed a book lending site with Django and MySQL for a college library\nExpense Notes\n- Made a budget app\n\nEducation\nB.Tech Information Technology, 2026"
+  },
+  "jobs": {
+    "python_backend": {
+      "text": "Python Backend Developer\n\nAbout the company\nPeerlane has helped small shops for 12 years.\n\nResponsibilities\n- Design APIs for our mobile team\n- Keep the services healthy\n\nRequirements\n- 3+ years of experience with Python\n- FastAPI or Django\n- PostgreSQL\n- Docker\n- Kubernetes\n- AWS\n\nNice to have\n- Kafka",
+      "asks": ["Python", "FastAPI / Django", "PostgreSQL", "Docker", "Kubernetes", "AWS"],
+      "order": ["backend", "fresher", "marketing"],
+      "lacks": {"backend": ["Kubernetes", "AWS"], "fresher": ["PostgreSQL", "Docker", "Kubernetes", "AWS"]}
+    },
+    "react": {
+      "text": "Job Title: React Developer\nLocation: Pune\n\nWhat you'll bring\n• Strong React and TypeScript\n• Testing with Jest\n• GraphQL\n• Next.js\n\nGood to have: Figma\n\nPerks\n• Free lunch",
+      "asks": ["React", "TypeScript", "Jest", "GraphQL", "Next.js"],
+      "order": ["frontend", "fresher", "analyst"],
+      "lacks": {"frontend": ["GraphQL", "Next.js"], "analyst": ["React", "TypeScript", "Jest", "GraphQL", "Next.js"]}
+    },
+    "data_analyst": {
+      "text": "Data Analyst\nKey Skills: SQL, Excel, Tableau, Python\n\nJob Description\nYou will turn sales data into weekly reports and present them to the leadership team.\n\nQualifications\n- 2+ years of experience in analytics\n- Statistics",
+      "asks": ["SQL", "Excel", "Tableau", "Python", "Statistics"],
+      "order": ["analyst", "fresher", "marketing"],
+      "lacks": {"analyst": ["Tableau"], "marketing": ["SQL", "Tableau", "Python", "Statistics"]}
+    },
+    "marketing_manager": {
+      "text": "Marketing Manager\n\nWho you are\n- You know SEO and Google Analytics\n- HubSpot\n- Copywriting\n- Google Ads\n\nBonus\n- Canva",
+      "asks": ["SEO", "Google Analytics", "HubSpot", "Copywriting", "Google Ads"],
+      "order": ["marketing", "analyst", "backend"],
+      "lacks": {"marketing": ["HubSpot", "Google Ads"], "backend": ["SEO", "Google Analytics", "HubSpot", "Copywriting", "Google Ads"]}
+    },
+    "prose_only": {
+      "text": "Backend Engineer\nWe are looking for someone who has worked with Python and PostgreSQL in production. You should have 2 years of experience. You will use Docker every day, and experience with Terraform is a plus.",
+      "asks": ["Python", "PostgreSQL", "Docker"],
+      "order": ["backend", "backend_untidy", "marketing"],
+      "lacks": {"backend": [], "frontend": ["Python", "PostgreSQL", "Docker"]}
+    },
+    "intern": {
+      "text": "Software Development Intern\nMust have skills\nPython\nSQL\nGit\nPreferred qualifications\nDjango\nREST APIs",
+      "asks": ["Python", "SQL", "Git"],
+      "order": ["fresher", "frontend"],
+      "lacks": {"fresher": [], "frontend": ["Python", "SQL", "Git"]}
+    }
+  },
+  "live_jobs": {
+    "events": "Events coordinator. We run food fairs in six cities. You will deal with vendors and city permits, so vendor negotiation matters to us, and you should be calm on the phone. A driving licence is needed. Hindi and English, please."
+  },
+  "live": [["events", "marketing"], ["python_backend", "backend"], ["react", "frontend"], ["data_analyst", "analyst"], ["marketing_manager", "marketing"], ["intern", "fresher"]]
+}

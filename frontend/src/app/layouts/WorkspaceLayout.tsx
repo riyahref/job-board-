@@ -20,8 +20,8 @@ const WORKSPACE: Record<UserRole, { name: string; items: Item[] }> = {
       ['jobs', 'Find jobs', 'search'],
       ['saved-jobs', 'Saved jobs', 'bookmark'],
       ['applications', 'Applications', 'inbox'],
-      ['interviews', 'Interviews', 'calendar'],
       ['resume', 'Resumes', 'file'],
+      ['ats', 'ATS check', 'spark'],
       ['career', 'Skill gaps', 'path'],
     ],
   },
@@ -127,7 +127,7 @@ export const WorkspaceLayout: React.FC = () => {
     <div className="workspace">
       <SkipLink />
       {open && <button type="button" className="nav-scrim" aria-label="Close navigation" tabIndex={-1} onClick={close} />}
-      <header className="site-header app-header night" onKeyDown={(e) => { if (e.key === 'Escape' && open) close(); }}>
+      <header className="site-header app-header" onKeyDown={(e) => { if (e.key === 'Escape' && open) close(); }}>
         <div className="wrap">
           <div className="site-bar">
             <Logo to={`${base}/dashboard`} />
@@ -155,7 +155,7 @@ export const WorkspaceLayout: React.FC = () => {
         {user.isDemo && (
           <aside className="workspace-main workspace-notice" aria-label="Demo account">
             <p className="demo-strip">
-              <span><strong>Shared demo.</strong> Invented people and companies. Writing and uploading are off, and changes are undone after about an hour.</span>
+              <span><strong>Shared demo.</strong> Invented people and companies. Writing and saving files are off, and changes are undone after about an hour.</span>
               <Link to="/register" onClick={() => void logout()}>Create your own account</Link>
             </p>
           </aside>

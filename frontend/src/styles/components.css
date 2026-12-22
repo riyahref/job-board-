@@ -287,6 +287,30 @@ summary:hover { color: var(--accent); }
 details[open] > summary { color: var(--ink); }
 details[open] > :not(summary) { animation: rise var(--panel) var(--ease); }
 
+/* ── ATS check ──────────────────────────────────────────── */
+.ats-form { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--space-5) var(--space-6); }
+.ats-form > * { align-content: start; min-width: 0; }
+.ats-results { scroll-margin-top: calc(var(--topbar) + var(--space-3)); }
+.ats-results:empty { display: none; }
+.ats-score { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-6); }
+.ats-ring { display: grid; justify-items: center; gap: var(--space-4); padding: var(--space-3); }
+.ats-ring .score-lens { width: 136px; height: 136px; font-size: var(--text-title); }
+.ats-ring .score-lens small { color: var(--ink-muted); font-size: var(--text-ui); font-weight: var(--weight-medium); }
+.ats-sections { display: grid; gap: var(--space-5); }
+.ats-sections h3, .label-title { font-size: var(--text-caption); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--ink-muted); }
+.check-row { display: flex; gap: var(--space-3); }
+.check-row .icon { flex-shrink: 0; margin-top: 1px; color: var(--positive); }
+.check-row.is-warn .icon { color: var(--warning); }
+.check-row.is-fail .icon { color: var(--negative); }
+/* A line before and after: the old one steps back, what the person has to fill in stands out. */
+.rewrite { display: grid; gap: 8px; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface-subtle); }
+.rewrite-before { color: var(--ink-muted); text-decoration: line-through; text-decoration-color: var(--ink-subtle); }
+.rewrite-after { padding-left: var(--space-3); border-left: 2px solid var(--cyan); }
+.rewrite-end { align-items: center; }
+.ask-you { padding: 1px 4px; border-radius: var(--radius-xs); background: var(--warning-tint); color: var(--warning); }
+@media (max-width: 900px) { .ats-form { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .ats-score { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } }
+
 /* ── Timeline ───────────────────────────────────────────── */
 .timeline { list-style: none; display: grid; }
 .timeline li { position: relative; padding: 0 0 var(--space-4) 24px; font-size: var(--text-ui); }

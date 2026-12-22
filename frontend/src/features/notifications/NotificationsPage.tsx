@@ -12,7 +12,10 @@ import type { NotificationItem, UserRole } from '../../types/api';
 /** The page a notification is about. */
 function target({ type, metadata: m = {} }: NotificationItem, role?: UserRole): [string, string] | null {
   if (role === 'admin') return type === 'company_verification' ? ['/admin/companies', 'Open the list'] : null;
-  if (type.startsWith('interview')) return [role === 'company' ? '/recruiter/interviews' : '/candidate/interviews', 'See the interview'];
+  if (type.startsWith('interview')) {
+    if (role === 'company') return ['/recruiter/interviews', 'See the interview'];
+    return [m.applicationId ? `/candidate/applications/${m.applicationId}` : '/candidate/applications', 'See the interview'];
+  }
   if (type === 'company_verification') return role === 'company' ? ['/recruiter/company', 'See your company'] : null;
   if (m.resumeId) return [`/candidate/resume/analysis?resumeId=${m.resumeId}`, 'See the analysis'];
   if (!m.applicationId) return role === 'company' && m.jobId ? [`/recruiter/jobs/${m.jobId}`, 'See the job'] : null;

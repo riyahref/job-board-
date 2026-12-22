@@ -68,6 +68,21 @@ async function findResumeFile({ userId, resumeId, source }) {
   return user?.resumes?.id(resumeId) || null;
 }
 
+async function fetchStoredFile(publicId) {
+  const response = await fetch(upload.getSignedResumeUrl(publicId), { signal: AbortSignal.timeout(15000) });
+  if (!response.ok) {
+    throw processingError('STORAGE_ERROR', `Failed to fetch resume from storage (${response.status}).`);
+  }
+  return Buffer.from(await response.arrayBuffer());
+}
+
+/** One of the person's own saved PDFs. */
+async function downloadResume({ userId, resumeId }) {
+  const resume = await findResumeFile({ userId, resumeId, source: 'saved' });
+  if (!resume?.publicId) throw processingError('RESUME_NOT_FOUND', 'Resume not found.');
+  return fetchStoredFile(resume.publicId);
+}
+
 async function analyzeResume({ userId, resumeId, source = 'saved' }) {
   const key = { userId, resumeId, parserVersion: PARSER_VERSION };
   const resume = await findResumeFile({ userId, resumeId, source });
@@ -79,11 +94,7 @@ async function analyzeResume({ userId, resumeId, source = 'saved' }) {
     { upsert: true, returnDocument: 'after' }
   );
 
-  const response = await fetch(upload.getSignedResumeUrl(resume.publicId), { signal: AbortSignal.timeout(15000) });
-  if (!response.ok) {
-    throw processingError('STORAGE_ERROR', `Failed to fetch resume from storage (${response.status}).`);
-  }
-  const buffer = Buffer.from(await response.arrayBuffer());
+  const buffer = await fetchStoredFile(resume.publicId);
 
   const result = await parseResumeViaAI({
     filename: resume.filename || 'resume.pdf',
@@ -213,6 +224,7 @@ module.exports = {
   isCurrentAnalysis,
   isCurrentMatch,
   analyzeResume,
+  downloadResume,
   ensureResumeAnalysis,
   ensureJobAnalysis,
   purgeResume,

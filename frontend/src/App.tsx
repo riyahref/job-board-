@@ -44,6 +44,7 @@ const ResumeAnalysisPage = page(() => import('./features/candidate/ResumePages')
 const CandidateApplicationsPage = page(() => import('./features/candidate/ApplicationPages'), 'CandidateApplicationsPage');
 const CandidateApplicationPage = page(() => import('./features/candidate/ApplicationPages'), 'CandidateApplicationPage');
 const CandidateProfilePage = page(() => import('./features/candidate/ProfilePage'), 'CandidateProfilePage');
+const AtsCheckPage = page(() => import('./features/ats/AtsCheckPage'), 'AtsCheckPage');
 const CareerGapPage = page(() => import('./features/ai/CareerGapPage'), 'CareerGapPage');
 
 const RecruiterDashboardPage = page(() => import('./features/recruiter/DashboardPage'), 'RecruiterDashboardPage');
@@ -101,7 +102,6 @@ const MovedToWorkspace: React.FC<{ page: string }> = ({ page: name }) => {
 
 const common = (
   <>
-    <Route path="interviews" element={<InterviewsPage />} />
     <Route path="notifications" element={<NotificationsPage />} />
     <Route path="settings" element={<SettingsPage />} />
     <Route path="*" element={<NotFoundPage />} />
@@ -144,6 +144,8 @@ export const App: React.FC = () => (
               <Route path="resume" element={<ResumePage />} />
               <Route path="resume/analysis" element={<ResumeAnalysisPage />} />
               <Route path="career" element={<CareerGapPage />} />
+              <Route path="ats" element={<AtsCheckPage />} />
+              <Route path="interviews" element={<Moved to="/candidate/applications" />} />
               <Route path="applications" element={<CandidateApplicationsPage />} />
               <Route path="applications/:applicationId" element={<CandidateApplicationPage />} />
               <Route path="profile" element={<CandidateProfilePage />} />
@@ -160,6 +162,7 @@ export const App: React.FC = () => (
               <Route path="jobs/:jobId/edit" element={<EditJobPage />} />
               <Route path="applicants" element={<RecruiterApplicantsPage />} />
               <Route path="applicants/:applicationId" element={<RecruiterApplicantPage />} />
+              <Route path="interviews" element={<InterviewsPage />} />
               <Route path="talent" element={<TalentSearchPage />} />
               <Route path="company" element={<RecruiterCompanyPage />} />
               {common}
@@ -171,6 +174,7 @@ export const App: React.FC = () => (
               <Route path="users" element={<AdminUsersPage />} />
               <Route path="companies" element={<AdminVerificationsPage />} />
               <Route path="jobs" element={<AdminJobsModerationPage />} />
+              <Route path="interviews" element={<InterviewsPage />} />
               <Route path="audit-logs" element={<AdminAuditLogPage />} />
               <Route path="verifications" element={<Moved to="/admin/companies" />} />
               <Route path="audit" element={<Moved to="/admin/audit-logs" />} />

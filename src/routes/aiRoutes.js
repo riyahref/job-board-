@@ -4,6 +4,9 @@ const aiController = require('../controllers/aiController');
 const { protect } = require('../middleware/auth');
 const authorize = require('../middleware/authorize');
 const requireCompany = require('../middleware/requireCompany');
+const upload = require('../middleware/upload');
+const { atsLimiter, atsAdviceLimiter } = require('../middleware/rateLimiter');
+const atsController = require('../controllers/atsController');
 
 router.use(protect);
 
@@ -19,6 +22,9 @@ router.get('/recommended-jobs', authorize('candidate'), aiController.getRecommen
 router.get('/roles', authorize('candidate'), aiController.listRoles);
 router.get('/career-gap', authorize('candidate'), aiController.getCareerGap);
 router.post('/career-advice', authorize('candidate'), aiController.requestCareerAdvice);
+
+router.post('/ats', authorize('candidate'), atsLimiter, upload.single('resume'), atsController.checkResume);
+router.post('/ats/advice', authorize('candidate'), atsAdviceLimiter, upload.single('resume'), atsController.adviseResume);
 
 router.post('/matches', authorize('candidate', 'company', 'admin'), requireCompany, aiController.requestMatch);
 router.post('/matches/:matchId/explanation', authorize('candidate'), aiController.explainMatch);

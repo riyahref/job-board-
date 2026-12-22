@@ -16,11 +16,19 @@ export const PublicLayout: React.FC<{ padded?: boolean }> = ({ padded }) => {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [location]);
+  // At the top the bar has no surface of its own. Over the page it needs one, or the links could not be read.
+  const [isOver, setIsOver] = useState(false);
+  useEffect(() => {
+    const read = () => setIsOver(window.scrollY > 12);
+    read();
+    window.addEventListener('scroll', read, { passive: true });
+    return () => window.removeEventListener('scroll', read);
+  }, []);
 
   return (
     <>
       <SkipLink />
-      <header className="site-header night" onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
+      <header className={`site-header ${padded ? '' : 'night is-overlay'} ${isOver ? 'is-over' : ''}`} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
         <div className="wrap">
           <div className="site-bar">
             <Logo />

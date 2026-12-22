@@ -163,6 +163,13 @@ const JobDetail: React.FC<{ id: string }> = ({ id }) => {
                   <p className="muted ui">
                     Compares {compared?.filename || 'your resume'} with this job.{' '}
                     <Link to={`/candidate/career?jobId=${job._id}`}>See skill gaps</Link>
+                    {' or '}
+                    <Link
+                      to="/candidate/ats"
+                      state={{ jobTitle: job.title, jobDescription: `${job.description}\n\nRequirements\n${[...job.requirements, ...job.skills].join('\n')}` }}
+                    >
+                      improve your resume for it
+                    </Link>
                   </p>
                 )}
                 <div aria-live="polite">

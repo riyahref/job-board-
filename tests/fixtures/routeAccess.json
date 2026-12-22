@@ -224,6 +224,14 @@
     "access": "candidate"
   },
   {
+    "route": "POST /ai/ats",
+    "access": "candidate"
+  },
+  {
+    "route": "POST /ai/ats/advice",
+    "access": "candidate"
+  },
+  {
     "route": "GET /ai/roles",
     "access": "candidate"
   },

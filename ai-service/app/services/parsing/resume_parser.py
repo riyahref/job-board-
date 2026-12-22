@@ -253,6 +253,44 @@ def _build_projects(lines: list[_Line]) -> list[_Entry]:
     return entries[:MAX_ENTRIES]
 
 
+@dataclass
+class ResumeLine:
+    section: str  # experience, project or summary
+    context: str | None  # The job or project it stands under.
+    text: str
+    bullet: bool
+
+
+def resume_lines(text: str) -> list[ResumeLine]:
+    """The sentences a person wrote about their work, with bullets that a PDF broke over several lines put together."""
+    result: list[ResumeLine] = []
+    context: dict[str, str] = {}
+    open_line: ResumeLine | None = None  # The one the next line may continue.
+    in_heading = False  # A title, its company and its dates often stand on lines of their own.
+    for line in _split_sections(text)[0]:
+        if line.section not in ("experience", "project", "summary"):
+            open_line, in_heading = None, False
+            continue
+        continues = (
+            open_line is not None and open_line.section == line.section and not line.bullet and not _find_dates(line.text)
+            and (line.text[0].islower() or line.section == "summary"
+                 or (len(open_line.text) > 60 and not open_line.text.endswith((".", ";", ":")) and not ROLE_WORDS.search(line.text)
+                     and not (len(line.text.split()) <= 5 and line.text.istitle())))
+        )
+        if continues:
+            open_line.text = f"{open_line.text} {line.text}"
+        elif line.bullet or line.section == "summary" or (len(line.text.split()) >= 7 and not _find_dates(line.text)):
+            open_line = ResumeLine(line.section, context.get(line.section), line.text, line.bullet)
+            result.append(open_line)
+            in_heading = False
+        else:
+            heading = _strip_dates(line.text)
+            if heading:
+                context[line.section] = f"{context[line.section]}, {heading}" if in_heading else heading
+            open_line, in_heading = None, True
+    return result
+
+
 def _keep_best(evidence: list[SkillEvidence]) -> list[SkillEvidence]:
     """Trim sorted evidence, always keeping the best line from every section."""
     first = {e.section: i for i, e in reversed(list(enumerate(evidence)))}

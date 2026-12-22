@@ -1,7 +1,7 @@
 ---
 version: "1.0"
 name: HireLens
-description: "HireLens's own design system: a midnight-navy product for reading resumes beside jobs. Night surfaces carry the public site, the sign-in side panel and the workspace bar; cool light surfaces carry the work itself. Electric blue marks what can be acted on, cyan marks what the AI found, and a light, tightly set grotesk gives statements their size."
+description: "HireLens's own design system: a midnight-navy product for reading resumes beside jobs. Night surfaces carry the public site and the sign-in side panel; cool light surfaces carry the work itself. Electric blue marks what can be acted on, cyan marks what the AI found, and a light, tightly set grotesk gives statements their size."
 
 colors:
   night-950: "#080c15"
@@ -141,7 +141,7 @@ The lens (a ring) is the one symbol. It appears in the logo, around a match scor
 
 | Role | Token | Use |
 |---|---|---|
-| Night | `night-950` to `night-700` | Public site, sign-in side panel, workspace bar, dashboard spotlight. Deeper is further back. |
+| Night | `night-950` to `night-700` | Public site, sign-in side panel, dashboard spotlight. Deeper is further back. |
 | Night line | `night-line` | Edges of panels on night. Panels also get a 1px top highlight. |
 | Night text | `night-ink`, `night-ink-muted` | Text on night. Muted is 7:1 on `night-900`. |
 | Canvas | `canvas` | The workspace background behind cards. |
@@ -175,7 +175,8 @@ One family: **Hanken Grotesk Variable** (OFL, served by HireLens itself because 
 
 - **Buttons**: primary (one per view), secondary (outlined surface), quiet (text), danger (red text on a plain surface, red tint when pointed at; filled only inside the confirm dialog). Hover lifts colour in 120ms; pressed moves 1px down.
 - **Inputs and selects**: surface fill, `hairline`-strong edge, accent focus ring of 3px tint plus 1px accent edge.
-- **Workspace bar**: the header of the public site with the pages of the role in it, in one row at the top. One surface slides to the page you are on. The bell and the account menu (profile, settings, sign out) are at its end. There is no side navigation.
+- **Bar**: no surface or border of its own, on every page. Over a night opening it is transparent and the page runs on behind it; once the page is scrolled it takes the colour of the canvas, slightly see-through, so that the links stay readable.
+- **Workspace bar**: the same bar on the light canvas with the pages of the role in it, in one row at the top. One surface slides to the page you are on. The bell and the account menu (profile, settings, sign out) are at its end. There is no side navigation.
 - **Cards**: white, hairline, `lg` radius. Card titles in `heading-card`.
 - **Rows**: one surface with records divided by hairlines; the admin pages use a denser version with a heading row (`data table`).
 - **Badges**: `sm` radius, word first.
@@ -186,6 +187,7 @@ One family: **Hanken Grotesk Variable** (OFL, served by HireLens itself because 
 - **Panels** (marketing only): layered night panels that draw the product with example data, always labelled "Example".
 - **Toolbar**: search and filters in one white bar above a list, with the count at its end.
 - **Ask panel**: a night panel above the job list for a question in the person's own words, with examples to start from.
+- **ATS report**: score ring with its four parts, then what to change by section with what each change is worth, then keywords and file checks. A rewritten line stands under the old one, which is struck through; what the person must fill in is marked in amber.
 - **Status track**: five steps from Sent to Decision, filled only as far as the application's own history goes.
 - **Action groups**: on an applicant, "Read" (resume, estimate) and "Decide" (interview, status) are separate rows.
 - **Job card**: company monogram, title, facts as chips, salary and deadline in a footer. The whole card opens the job.

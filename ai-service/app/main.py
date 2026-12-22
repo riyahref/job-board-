@@ -11,6 +11,7 @@ from app.api.routes.job import router as job_router
 from app.api.routes.matching import router as matching_router
 from app.api.routes.gap import router as gap_router
 from app.api.routes.search import router as search_router
+from app.api.routes.ats import router as ats_router
 
 logger = get_logger("hirelens-ai.main")
 
@@ -51,3 +52,4 @@ app.include_router(job_router)
 app.include_router(matching_router)
 app.include_router(gap_router)
 app.include_router(search_router)
+app.include_router(ats_router)

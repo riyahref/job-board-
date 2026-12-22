@@ -106,6 +106,22 @@ exports.talentSearchLimiter = limiter({
   message: 'Too many talent searches. Please try again in 15 minutes.',
 });
 
+// Reads a file on every request, so it costs more than other pages.
+exports.atsLimiter = limiter({
+  prefix: 'rl:ats:',
+  limit: 30,
+  keyGenerator: (req) => accountKey(req.user, req),
+  message: 'Too many resume checks. Please try again in 15 minutes.',
+});
+
+// The free language model answers a small number of questions a day for everyone together.
+exports.atsAdviceLimiter = limiter({
+  prefix: 'rl:ats-advice:',
+  limit: 8,
+  keyGenerator: (req) => accountKey(req.user, req),
+  message: 'Too many requests for advice. Please try again in 15 minutes.',
+});
+
 // ─── Wrong passwords per account, from any address ─────────
 const MAX_FAILURES = 20;
 const failureKey = (email) => `rl:account:${crypto.createHash('sha256').update(email).digest('hex')}`;

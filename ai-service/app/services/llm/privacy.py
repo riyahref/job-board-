@@ -3,7 +3,8 @@
 Job postings are written by recruiters to be published, so they may go out once contact details are removed.
 Anything about a candidate stays inside unless all three conditions hold: the operator allowed it, the operator
 confirmed that the provider keeps no data (Groq: Zero Data Retention in Data Controls), and the candidate consented.
-Removing names and contact details does not make a resume anonymous, so it is never a reason to send one.
+Removing names and contact details does not make a resume anonymous, so it is never a reason to send one. Only the ATS
+advice sends lines of a resume, after the person agreed to exactly that; everything else sends skill names.
 """
 import re
 
@@ -11,7 +12,7 @@ from app.config.settings import Settings, settings as default_settings
 from app.services.skills.extractor import redact_contact_details
 
 # Text that could close the delimiters around a document, written in any case or spacing.
-_DELIMITER = re.compile(r"<\s*/?\s*(?:job_posting|candidate_summary|system|instructions?)\b[^>]*>", re.IGNORECASE)
+_DELIMITER = re.compile(r"<\s*/?\s*(?:job_posting|candidate_summary|resume_lines|findings|system|instructions?)\b[^>]*>", re.IGNORECASE)
 
 
 def candidate_data_permitted(consent: bool, config: Settings = default_settings) -> tuple[bool, str | None]:

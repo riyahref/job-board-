@@ -112,11 +112,11 @@ export const CandidateDashboardPage: React.FC = () => {
         eyebrow="Candidate workspace"
         title={`Welcome back, ${profile?.name || user?.name}`}
         description="Your search at a glance."
-        actions={<Link to="/candidate/jobs" className="btn btn-primary">Browse jobs</Link>}
+        actions={<><Link to="/candidate/ats" className="btn btn-secondary">Check my resume</Link><Link to="/candidate/jobs" className="btn btn-primary">Browse jobs</Link></>}
       >
         <Kpis items={[
           { label: 'Applications', value: known(Boolean(appsQ.data), appsQ.data?.meta?.total ?? apps.length), to: '/candidate/applications', link: 'Follow them' },
-          { label: 'Interviews to come', value: known(Boolean(interviewsQ.data), interviews.length), to: '/candidate/interviews', link: 'See the calendar' },
+          { label: 'Interviews to come', value: known(Boolean(interviewsQ.data), interviews.length), to: '/candidate/applications', link: 'See your applications' },
           { label: 'Saved jobs', value: saved, to: '/candidate/saved-jobs', link: saved ? 'Read them again' : 'Find some' },
           { label: 'Profile', value: known(Boolean(profile), `${filled}/${PROFILE_PARTS.length}`), to: '/candidate/profile', link: filled === PROFILE_PARTS.length ? 'Read it' : 'Complete it' },
         ]} />
@@ -155,7 +155,7 @@ export const CandidateDashboardPage: React.FC = () => {
         </div>
 
         <div className="stack">
-          <Card title="What is next" icon="calendar" action={interviews.length > 2 && <Link to="/candidate/interviews">See all</Link>}>
+          <Card title="What is next" icon="calendar" action={interviews.length > 2 && <Link to="/candidate/applications">See all</Link>}>
             {interviewsQ.isLoading && <LoadingState rows={1} />}
             {interviewsQ.error && <ErrorState message={errorText(interviewsQ.error)} onRetry={() => void interviewsQ.refetch()} />}
             {interviewsQ.data && interviews.length === 0 && (

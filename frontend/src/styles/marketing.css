@@ -9,6 +9,8 @@
 
 /* ── Hero ───────────────────────────────────────────────── */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-7); padding-block: clamp(40px, 7vw, 96px) clamp(48px, 6vw, 80px); }
+/* The bar stands over the opening, so the page starts behind it. */
+.backdrop:has(> .hero) { padding-top: var(--topbar); }
 .hero-text { display: grid; gap: var(--space-5); justify-items: start; order: 2; }
 .hero h1 { font-size: var(--text-hero); font-weight: var(--weight-light); letter-spacing: var(--tracking-display); line-height: 1.02; max-width: 14ch; }
 .hero h1 > span { display: block; }

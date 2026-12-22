@@ -113,7 +113,6 @@ const ScheduleForm: React.FC = () => {
 const InterviewItem: React.FC<{ interview: Interview }> = ({ interview: iv }) => {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const canManage = user?.role === 'company' || user?.role === 'admin';
   const [editing, setEditing] = useState(false);
   const [details, setDetails] = useState<Details>({ scheduledAt: '', type: iv.type, locationOrLink: iv.locationOrLink || '' });
 
@@ -126,14 +125,12 @@ const InterviewItem: React.FC<{ interview: Interview }> = ({ interview: iv }) =>
       toast(done);
     },
   });
-  const who = { candidate: iv.company?.name, company: iv.candidate?.name, admin: [iv.candidate?.name, iv.company?.name].filter(Boolean).join(', ') };
-  const link = user?.role === 'candidate'
-    ? { to: `/candidate/applications/${iv.application}`, label: 'See your application' }
-    : user?.role === 'company' ? { to: `/recruiter/applicants/${iv.application}`, label: 'See this person' } : null;
+  const isRecruiter = user?.role === 'company';
+  const who = isRecruiter ? iv.candidate?.name : [iv.candidate?.name, iv.company?.name].filter(Boolean).join(', ');
 
   return (
     <article className="stack" aria-label={`Interview for ${iv.job?.title}`}>
-      <InterviewRow heading="h2" interview={iv} who={user ? who[user.role] : undefined} />
+      <InterviewRow heading="h2" interview={iv} who={who} />
       {mutation.error && <Message value={{ ok: false, text: errorText(mutation.error) }} />}
       {editing ? (
         <form className="stack" onSubmit={(e) => { e.preventDefault(); mutation.mutate({ body: toBody(details), done: 'Interview rescheduled. The candidate has been notified.' }); }}>
@@ -145,7 +142,7 @@ const InterviewItem: React.FC<{ interview: Interview }> = ({ interview: iv }) =>
         </form>
       ) : (
         <div className="row">
-          {canManage && isOpen(iv) && (
+          {isOpen(iv) && (
             <>
               <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>Reschedule</button>
               {new Date(iv.scheduledAt) < new Date() && (
@@ -163,7 +160,7 @@ const InterviewItem: React.FC<{ interview: Interview }> = ({ interview: iv }) =>
               />
             </>
           )}
-          {link && <Link className="ui" to={link.to}>{link.label}</Link>}
+          {isRecruiter && <Link className="ui" to={`/recruiter/applicants/${iv.application}`}>See this person</Link>}
         </div>
       )}
     </article>
@@ -193,10 +190,7 @@ export const InterviewsPage: React.FC = () => {
       {data && shown.length === 0 && view !== 'month' && (
         <EmptyState
           title={view === 'upcoming' ? 'Nothing planned' : 'No past interviews'}
-          description={view === 'past' ? undefined
-            : isRecruiter ? 'Choose an applicant, a time and a way to meet.'
-              : user?.role === 'candidate' ? 'When an employer invites you, the time and the link appear here.' : undefined}
-          action={user?.role === 'candidate' && view === 'upcoming' && <Link to="/candidate/applications" className="btn btn-secondary">See your applications</Link>}
+          description={view === 'upcoming' && isRecruiter ? 'Choose an applicant, a time and a way to meet.' : undefined}
         />
       )}
       {shown.length > 0 && <div className="rows">{shown.map((iv) => <InterviewItem key={iv._id} interview={iv} />)}</div>}

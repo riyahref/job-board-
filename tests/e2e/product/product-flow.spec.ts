@@ -187,8 +187,15 @@ test('from a draft job to an interview, a withdrawal and a deleted account', asy
     const stored = await db.collection('interviews').findOne({}, { sort: { _id: -1 } });
     expect(stored?.scheduledAt.toISOString()).toBe(`${day}T05:00:00.000Z`);
 
-    await me.getByRole('link', { name: 'Interviews' }).click();
-    await expect(me.getByRole('link', { name: 'https://meet.example/abc' })).toBeVisible();
+    // Candidates have no page of interviews: the link is on the dashboard and in the application.
+    const meeting = me.getByRole('link', { name: 'https://meet.example/abc' });
+    await me.getByRole('link', { name: 'Dashboard' }).click();
+    await expect(meeting).toBeVisible();
+    await me.goto(`/candidate/applications/${stored?.application}`);
+    await expect(me.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    await expect(meeting).toBeVisible();
+    await me.goto('/candidate/interviews'); // Links in older messages.
+    await expect(me).toHaveURL(/\/candidate\/applications$/);
   });
 
   await test.step('candidate withdraws, then the recruiter sees it', async () => {

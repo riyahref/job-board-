@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ConfirmButton, Message } from '../../components/ui/Controls';
-import { Icon } from '../../components/ui/Icon';
 import { Card, Note, PageHeader } from '../../components/ui/Page';
+import { PdfDropzone, pdfProblem } from '../../components/ui/PdfDropzone';
 import { EmptyState, ErrorState, LoadingState, StatusBadge } from '../../components/ui/StateViews';
 import { toast } from '../../components/ui/Toasts';
 import { apiRequest } from '../../services/api/client';
@@ -12,20 +12,10 @@ import type { ResumeAnalysis } from '../../types/api';
 import { SkillProfilePanel } from '../ai/AiComponents';
 import { skillSummary, useAnalyze, useResumeAnalysis, useResumes } from './useResumeAnalysis';
 
-const MAX_FILE = 5 * 1024 * 1024;
-
-const fileProblem = (file: File | null) => {
-  if (!file) return '';
-  if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return 'Only PDF files can be uploaded.';
-  return file.size > MAX_FILE ? 'This file is larger than 5 MB.' : '';
-};
-
 const UploadCard: React.FC<{ hasResumes: boolean }> = ({ hasResumes }) => {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
-  const [inputKey, setInputKey] = useState(0); // A new key empties the file input.
-  const [isOver, setIsOver] = useState(false);
-  const problem = fileProblem(file);
+  const problem = pdfProblem(file);
 
   const upload = useMutation({
     mutationFn: async () => {
@@ -35,7 +25,6 @@ const UploadCard: React.FC<{ hasResumes: boolean }> = ({ hasResumes }) => {
     },
     onSuccess: () => {
       setFile(null);
-      setInputKey((k) => k + 1);
       toast('Resume uploaded.');
       void queryClient.invalidateQueries({ queryKey: ['candidate-profile'] });
       void queryClient.invalidateQueries({ queryKey: ['candidate-resumes'] });
@@ -49,28 +38,14 @@ const UploadCard: React.FC<{ hasResumes: boolean }> = ({ hasResumes }) => {
   return (
     <Card title={hasResumes ? 'Add another version' : 'Add your first one'}>
       <div className="stack">
-        {/* The label makes the whole area open the file picker. The input itself takes the keyboard focus. */}
-        <label
-          className={`dropzone ${isOver ? 'is-over' : ''}`}
-          onDragOver={(e) => { e.preventDefault(); setIsOver(true); }}
-          onDragLeave={() => setIsOver(false)}
-          onDrop={(e) => { e.preventDefault(); setIsOver(false); choose(e.dataTransfer.files[0] || null); }}
-        >
-          <Icon name="upload" size={22} />
-          <span className="wrap-anywhere">{file ? file.name : 'Choose a file or drop it here'}</span>
-          <span className="muted small">{file ? fileSize(file.size) : 'PDF, up to 5 MB'}</span>
-          <input
-            key={inputKey} className="sr-only" type="file" aria-label="PDF resume" accept="application/pdf"
-            onChange={(e) => choose(e.target.files?.[0] || null)}
-          />
-        </label>
+        <PdfDropzone file={file} onChoose={choose} />
         {(problem || upload.error) && <Message value={{ ok: false, text: problem || errorText(upload.error) }} />}
         <div className="row">
           <button type="button" className="btn btn-primary" disabled={!file || Boolean(problem) || upload.isPending} onClick={() => upload.mutate()}>
             {upload.isPending ? 'Uploading...' : 'Upload PDF'}
           </button>
           {file && !upload.isPending && (
-            <button type="button" className="btn btn-quiet" onClick={() => { choose(null); setInputKey((k) => k + 1); }}>Clear</button>
+            <button type="button" className="btn btn-quiet" onClick={() => choose(null)}>Clear</button>
           )}
         </div>
         {hasResumes && (

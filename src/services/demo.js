@@ -30,6 +30,7 @@ const ALLOWED = [
   ['PATCH', /^\/applications\/\w+\/status$/, hasNoNotes],
   ['PATCH', /^\/notifications\/(read-all|\w+\/read)$/],
   ['POST', /^\/ai\/(matches|matches\/\w+\/explanation|career-advice|resumes\/\w+\/process|jobs\/\w+\/analyze)$/],
+  ['POST', /^\/ai\/ats(\/advice)?$/], // The file is read once and not stored, so the next visitor cannot see it.
   ['POST', /^\/talent\/search$/],
 ];
 

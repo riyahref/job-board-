@@ -73,6 +73,8 @@ exports.recommendJobsViaAI = post('/api/v1/matching/recommend', (r) => ({
   taxonomy: r.taxonomy_version, score: r.score_version,
 }));
 exports.explainFitViaAI = (payload) => callAIService('/api/v1/matching/explain', payload);
+exports.analyzeAtsViaAI = post('/api/v1/ats/analyze', (r) => ({ taxonomy: r.report.taxonomy_version }));
+exports.adviseAtsViaAI = (payload) => callAIService('/api/v1/ats/advise', payload);
 exports.analyzeGapViaAI = post('/api/v1/gap/analyze', (r) => ({ taxonomy: r.analysis.taxonomy_version }));
 exports.understandQueryViaAI = post('/api/v1/search/understand', (r) => ({
   taxonomy: r.understanding.taxonomy_version,

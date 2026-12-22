@@ -147,7 +147,7 @@ test('candidate pages', async ({ page }) => {
   const problems = await open(page, tokens.candidate);
   for (const [name, path] of [
     ['c-dashboard', 'dashboard'], ['c-jobs', 'jobs'], ['c-job', `jobs/${ids.job}`], ['c-saved', 'saved-jobs'], ['c-resume', 'resume'], ['c-analysis', 'resume/analysis'],
-    ['c-career', `career?jobId=${ids.job}`], ['c-applications', 'applications'], ['c-application', `applications/${ids.application}`], ['c-interviews', 'interviews'],
+    ['c-career', `career?jobId=${ids.job}`], ['c-applications', 'applications'], ['c-application', `applications/${ids.application}`], ['c-ats', 'ats'],
     ['c-notifications', 'notifications'], ['c-profile', 'profile'], ['c-settings', 'settings'], ['c-missing', 'nothing-here'],
   ]) await check(page, name, `/candidate/${path}`);
   expect(problems).toEqual([]);

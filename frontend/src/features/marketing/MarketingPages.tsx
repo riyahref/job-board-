@@ -113,7 +113,7 @@ export const AboutPage: React.FC = () => {
           <Statement id="privacy-title" eyebrow="Privacy" before="How data" glow="is handled" text="What the product does today, in plain words." />
           <Bento items={[
             ['Resumes', 'Stored privately. A link to open one works for a few minutes. The candidate, the employers they applied to and HireLens administrators can ask for it.'],
-            ['Analysis', 'A saved resume is analyzed when its owner asks. A resume sent with an application is analyzed for that employer. Fixed rules do this inside HireLens. A language model run by Groq reads job posts, and gets a candidate’s skill names only when they agree, never the resume.'],
+            ['Analysis', 'A saved resume is analyzed when its owner asks. A resume sent with an application is analyzed for that employer. Fixed rules do this inside HireLens. A language model run by Groq reads job posts, and gets a candidate’s skill names only when they agree. The ATS check can also send lines of a resume, without name and contact details, after a separate question each time.'],
             ['Talent search', 'Off until a candidate turns it on. Companies then see a name, a headline and skills, not contact details or the file.'],
             ['Recruiter notes', 'Only the company that wrote them and administrators can read them.'],
             ['Deleting', 'Candidates can withdraw an application, delete a resume or delete their whole account in the product.'],

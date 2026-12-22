@@ -1,6 +1,6 @@
 /* Design tokens. Source: DESIGN.md (checked with getdesign.md export_tokens). Components use only these variables. */
 :root {
-  /* Night: the public site, the sign-in panel, the workspace bar and the dashboard spotlight. */
+  /* Night: the public site, the sign-in panel and the dashboard spotlight. */
   --night-950: #080c15;
   --night-900: #0c1220;
   --night-850: #111a2c;
