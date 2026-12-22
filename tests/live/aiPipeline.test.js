@@ -14,8 +14,11 @@ const app = require('../../src/app');
 const redis = require('../../src/config/redis');
 const { startAIWorker } = require('../../src/queues/aiQueue');
 const { signToken } = require('../../src/utils/jwt');
-const { TAXONOMY_VERSION } = require('../../src/config/aiVersions');
-const { reindex } = require('../../scripts/reindex-ai');
+const { PARSER_VERSION, TAXONOMY_VERSION } = require('../../src/config/aiVersions');
+const { jobContentHash } = require('../../src/services/aiAnalysis');
+const { queueMissingAnalyses } = require('../../src/utils/cronJobs');
+const { reindex } = require('../../src/services/reindex');
+const Job = require('../../src/models/Job');
 const User = require('../../src/models/User');
 const Company = require('../../src/models/Company');
 const ResumeAnalysis = require('../../src/models/ResumeAnalysis');
@@ -333,6 +336,21 @@ describe('talent search', () => {
 });
 
 describe('deletion and reindexing', () => {
+  test('the API queues a job that was never analyzed, within its limit, and leaves recent failures alone', async () => {
+    const copy = await Job.findOne({ status: 'active' }).select('-_id').lean();
+    const [a, b] = await Job.insertMany([1, 2].map((n) => ({ ...copy, title: `Never analyzed ${n}` })));
+    expect(await reindex({ apply: false, limit: 1, patient: true })).toMatchObject({ jobs: 1 });
+    await JobAnalysis.create({
+      jobId: b._id, jobContentHash: jobContentHash(b), parserVersion: PARSER_VERSION, analysisStatus: 'FAILED',
+    });
+    expect(await reindex({ apply: false, patient: true })).toMatchObject({ jobs: 1 });
+    expect(await reindex({ apply: false })).toMatchObject({ jobs: 2 });
+    await queueMissingAnalyses();
+    await until(() => JobAnalysis.exists({ jobId: a._id, analysisStatus: 'COMPLETED' }), 'missing analysis');
+    await Job.deleteMany({ _id: { $in: [a._id, b._id] } });
+    await JobAnalysis.deleteMany({ jobId: { $in: [a._id, b._id] } });
+  });
+
   test('reindex finds nothing to do when everything is current, and repairs old results', async () => {
     expect(await reindex({ apply: false })).toEqual({ jobs: 0, applications: 0, savedResumes: 0 });
     await ResumeAnalysis.updateOne({ resumeId: people.applicationId }, { taxonomyVersion: 'old' });
