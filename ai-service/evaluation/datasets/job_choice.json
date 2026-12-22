@@ -1,0 +1,29 @@
+{
+  "description": "Synthetic. For one resume, which of two jobs suits it better. Labels were written on 2026-12-22 from the texts, before skills named in the job title were given more weight. Includes cases where the title should not decide.",
+  "jobs": {
+    "react": {"title": "React Developer", "requirements": ["React", "TypeScript", "CSS", "Accessibility"]},
+    "native": {"title": "React Native Developer", "requirements": ["React Native", "TypeScript", "REST APIs"]},
+    "angular": {"title": "Angular Developer", "requirements": ["Angular", "TypeScript", "Git"]},
+    "django": {"title": "Django Developer", "requirements": ["Django", "PostgreSQL", "Redis", "Celery"]},
+    "fastapi": {"title": "Backend Engineer, FastAPI", "requirements": ["FastAPI", "PostgreSQL", "Docker"]},
+    "kotlin": {"title": "Kotlin Developer", "requirements": ["Kotlin", "Git", "REST APIs"]},
+    "java": {"title": "Java Developer", "requirements": ["Java", "Spring Boot", "MySQL", "Kafka"]},
+    "aws": {"title": "AWS Cloud Engineer", "requirements": ["AWS", "Terraform", "Linux", "Python"]},
+    "azure": {"title": "Azure Cloud Engineer", "requirements": ["Azure", "Terraform", "Linux"]},
+    "tableau": {"title": "Tableau Analyst", "requirements": ["Tableau", "SQL", "Excel"]},
+    "powerbi": {"title": "Power BI Analyst", "requirements": ["Power BI", "SQL", "Python", "Statistics"]},
+    "backend": {"title": "Backend Engineer", "requirements": ["Python", "PostgreSQL", "Docker"]}
+  },
+  "cases": [
+    {"resume": "Skills\nReact, TypeScript, CSS, Git\n\nExperience\nWeb Developer, Fernlight\nJan 2024 - Present\n- Made the shop front with React and TypeScript\n- Connected it to REST APIs", "better": "react", "worse": "native"},
+    {"resume": "Skills\nReact Native, TypeScript, React, Git\n\nExperience\nMobile Developer, Oakpost\nJan 2024 - Present\n- Released two apps using React Native and TypeScript\n- Connected them to REST APIs", "better": "native", "worse": "react"},
+    {"resume": "Skills\nReact, TypeScript, Git\n\nExperience\nFrontend Developer, Tidewell\nMar 2023 - Present\n- Made dashboards with React and TypeScript, kept in Git", "better": "react", "worse": "angular"},
+    {"resume": "Skills\nPython, Django, PostgreSQL\n\nExperience\nPython Developer, Mapleton\nMay 2022 - Present\n- Ran a booking site using Django and PostgreSQL in Docker", "better": "django", "worse": "fastapi"},
+    {"resume": "Skills\nJava, MySQL, Git\n\nExperience\nSoftware Developer, Stonebrook\nJun 2022 - Present\n- Kept a billing system in Java and MySQL, with REST APIs and Git", "better": "java", "worse": "kotlin"},
+    {"resume": "Skills\nAWS, Linux, Terraform\n\nExperience\nCloud Engineer, Greyfold\nFeb 2021 - Present\n- Ran forty servers on AWS with Terraform and Linux", "better": "aws", "worse": "azure"},
+    {"resume": "Skills\nPower BI, SQL, Excel\n\nExperience\nAnalyst, Wexmoor\nApr 2022 - Present\n- Weekly sales reports with Power BI, SQL and Excel", "better": "powerbi", "worse": "tableau"},
+    {"resume": "Skills\nPython, PostgreSQL, Docker, AWS\n\nExperience\nBackend Developer, Larkhill\nJan 2022 - Present\n- Services in Python and PostgreSQL, shipped with Docker to AWS", "better": "backend", "worse": "aws"},
+    {"resume": "Skills\nPython, PostgreSQL, Docker\n\nExperience\nBackend Developer, Larkhill\nJan 2022 - Present\n- Services in Python and PostgreSQL, shipped with Docker", "better": "backend", "worse": "django"},
+    {"resume": "Skills\nJava\n\nExperience\nIntern, Birchway\nJan 2026 - Jun 2026\n- Small fixes in Python and PostgreSQL, using Docker", "better": "backend", "worse": "java"}
+  ]
+}

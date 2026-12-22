@@ -1,0 +1,29 @@
+{
+  "description": "Synthetic. Written on 2026-12-22 before the extractor learned 'verb + tool + thing made' (\"Built React pages\"). Half are traps: the same words with their everyday meaning. If you tune against it, write a new one.",
+  "extraction": [
+    {"text": "Built React pages from the design team's mock-ups.", "expected": ["react"]},
+    {"text": "Wrote Jest tests for the payment flow.", "expected": ["jest"]},
+    {"text": "Maintained Playwright tests for eleven partner sites.", "expected": ["playwright"]},
+    {"text": "Developed Flutter screens for the driver app.", "expected": ["flutter"]},
+    {"text": "Created Excel reports for the finance team.", "expected": ["excel"]},
+    {"text": "Added Express routes for refunds.", "expected": ["express"]},
+    {"text": "Migrated Rails views to the new layout.", "expected": ["rails"]},
+    {"text": "Automated Spark workflows that ran every night.", "expected": ["spark"]},
+    {"text": "Refactored Go packages shared by four teams.", "expected": ["go"]},
+    {"text": "Tuned Snowflake tables for faster reporting.", "expected": ["snowflake"]},
+    {"text": "Shipped Swift widgets to two million phones.", "expected": ["swift"]},
+    {"text": "Debugged Cypress suites that failed at random.", "expected": ["cypress"]},
+    {"text": "Built express checkout lanes for the store.", "expected": []},
+    {"text": "Organised Spring campaigns for the garden centre.", "expected": []},
+    {"text": "Designed Express delivery routes for couriers.", "expected": []},
+    {"text": "Served Celery and other starters at events.", "expected": []},
+    {"text": "Planted Cypress trees along the drive.", "expected": []},
+    {"text": "Created Rust coloured fabric for the autumn range.", "expected": []},
+    {"text": "Led Go to market planning for three launches.", "expected": []},
+    {"text": "Cleaned Rails and platforms at the station.", "expected": []},
+    {"text": "Wrote Spring newsletters for parents.", "expected": []},
+    {"text": "Restored Ruby jewellery for private clients.", "expected": []},
+    {"text": "Built Dart boards in the workshop.", "expected": []},
+    {"text": "Tested Hive temperature for a beekeeper.", "expected": []}
+  ]
+}

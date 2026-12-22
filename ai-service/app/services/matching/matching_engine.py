@@ -21,7 +21,7 @@ from app.schemas.matching import (
 )
 from app.schemas.resume import ParsedResume, SkillEvidence, SkillProfileItem
 from app.services.matching.coverage import DEMONSTRATED, LISTED_ONLY, Coverage, cover_options
-from app.services.skills.extractor import find_custom_skill, normalize_skill
+from app.services.skills.extractor import find_custom_skill, find_skill_mentions, normalize_skill
 from app.services.skills.taxonomy import get_taxonomy
 from app.versions import PROCESSING_MODE, SCORE_VERSION
 
@@ -31,6 +31,7 @@ WEIGHTS = {
     "experience_relevance": 0.25,
     "project_relevance": 0.10,
 }
+TITLE_WEIGHT = 2.0  # A "React Native Developer" needs React Native more than the other skills it lists.
 YEARS_SHARE = 0.3  # Part of the experience dimension decided by stated years.
 PROJECT_TARGET = 3  # Requirements a project portfolio must touch for full credit.
 EARLY_CAREER_PROJECT_FACTOR = 0.8
@@ -183,15 +184,23 @@ def evaluate_requirements(
     return results
 
 
-def _coverage_share(requirements: list[SkillRequirement], strengths: dict[str, float]) -> float:
-    if not requirements:
-        return 0.0
+def title_skills(job: ParsedJob) -> set[str]:
+    return {m.skill_id for m in find_skill_mentions(job.title or "", skill_list=True)}
+
+
+def _weighted_mean(credits: list[tuple[list[str], float]], in_title: set[str]) -> float:
+    """Average credit, where a requirement named in the job title counts more. Takes (options, credit) pairs."""
+    weights = [TITLE_WEIGHT if in_title.intersection(options) else 1.0 for options, _ in credits]
+    return sum(w * credit for w, (_, credit) in zip(weights, credits)) / sum(weights) if credits else 0.0
+
+
+def _coverage_share(requirements: list[SkillRequirement], strengths: dict[str, float], in_title: set[str]) -> float:
     taxonomy = get_taxonomy()
-    return sum(cover_options(r.options, strengths, taxonomy).credit for r in requirements) / len(requirements)
+    return _weighted_mean([(r.options, cover_options(r.options, strengths, taxonomy).credit) for r in requirements], in_title)
 
 
-def _mean(results: list[RequirementResult]) -> float:
-    return sum(r.credit for r in results) / len(results) if results else 0.0
+def _mean(results: list[RequirementResult], in_title: set[str]) -> float:
+    return _weighted_mean([(r.options, r.credit) for r in results], in_title)
 
 
 def _confidence(resume: ParsedResume, job: ParsedJob, requirements: list[SkillRequirement]) -> MatchConfidence:
@@ -237,8 +246,9 @@ def evaluate_match(resume: ParsedResume, job: ParsedJob, as_of: date | None = No
     # Experience and projects are judged against what the job needs, or wants if it states no needs.
     core = [r for r in requirements if r.kind == "required"] or requirements
 
-    in_experience = _coverage_share(core, skill_strengths(resume, as_of, {"experience"}))
-    in_projects = _coverage_share(core, skill_strengths(resume, as_of, {"project"}))
+    in_title = title_skills(job)
+    in_experience = _coverage_share(core, skill_strengths(resume, as_of, {"experience"}), in_title)
+    in_projects = _coverage_share(core, skill_strengths(resume, as_of, {"project"}), in_title)
     early_career = job.seniority in EARLY_CAREER or job.employment_type == "internship"
 
     experience_score = in_experience
@@ -266,8 +276,8 @@ def evaluate_match(resume: ParsedResume, job: ParsedJob, as_of: date | None = No
         project_note = "Demonstrated through work experience."
 
     raw = {
-        "required_skills": _mean(required),
-        "preferred_skills": _mean(preferred),
+        "required_skills": _mean(required, in_title),
+        "preferred_skills": _mean(preferred, in_title),
         "experience_relevance": experience_score,
         "project_relevance": project_score,
     }
@@ -327,6 +337,7 @@ def evaluate_match(resume: ParsedResume, job: ParsedJob, as_of: date | None = No
         f"Rule-based comparison ({SCORE_VERSION}) of written evidence. No language model was used.",
         "A skill reported as missing may simply not be mentioned in the resume.",
         "Weights are design choices and have not been calibrated against hiring outcomes.",
+        *([f"Skills named in the job title count {TITLE_WEIGHT:g} times as much."] if in_title & core_ids else []),
         *job.warnings,
     ]
 

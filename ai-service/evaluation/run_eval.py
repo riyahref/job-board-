@@ -207,6 +207,19 @@ def eval_recommendations(data: dict) -> dict:
     }
 
 
+def eval_job_choice(data: dict) -> dict:
+    """For one resume, is the better of two jobs scored higher?"""
+    jobs = {ref: parse_job_description(JobParseRequest(description="", skills=[], **job)) for ref, job in data["jobs"].items()}
+    wrong = []
+    for number, case in enumerate(data["cases"]):
+        resume = resume_from(case["resume"])
+        better, worse = (evaluate_match(resume, jobs[case[k]], AS_OF).overall_score for k in ("better", "worse"))
+        if better <= worse:
+            wrong.append({"case": number, "better": [case["better"], better], "worse": [case["worse"], worse]})
+    total = len(data["cases"])
+    return {"accuracy": round(1 - len(wrong) / total, 3), "cases": total, "wrong": wrong}
+
+
 def eval_latency(data: dict, resumes: dict) -> dict:
     def measure(fn, runs: int = 60) -> dict:
         fn()
@@ -272,9 +285,11 @@ def run() -> dict:
             "extraction": eval_extraction(heldout),
             "retrieval": eval_retrieval(retrieval | {"queries": heldout["queries"]}, resumes),
         },
+        "verb_phrases": {"extraction": eval_extraction(load("verb_phrases.json"))},
         "audit_prose": {"extraction": eval_extraction(prose)},
         "audit_heldout": {"normalization": eval_normalization(audit), "extraction": eval_extraction(audit)},
         "recommendations": eval_recommendations(load("recommendations.json")),
+        "job_choice": eval_job_choice(load("job_choice.json")),
         "failures": eval_failures(),
         "latency": eval_latency(retrieval, resumes),
     }

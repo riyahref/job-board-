@@ -51,6 +51,22 @@ FOLLOWS = re.compile(
 )
 # Written like "the Node version": the noun alone shows a technology is meant.
 TECH_NOUN_AFTER = re.compile(r"^\s+(?:versions?|endpoints?|scripts?|codebase|modules?|queries|containers?)\b", re.IGNORECASE)
+# "Built React pages", "wrote Jest tests": a verb of making, the tool, then something made in software. Both sides are
+# needed, because "built express lanes" and "planted Cypress trees" have only one of them.
+MADE_WITH_BEFORE = re.compile(
+    r"\b(?:built|build|building|wrote|write|writing|developed|developing|created|creating|maintained|maintaining|added|"
+    r"adding|shipped|shipping|migrated|migrating|refactored|refactoring|automated|automating|debugged|debugging|"
+    r"tested|testing|designed|designing|implemented|implementing|deployed|deploying|tuned|tuning|optimi[sz]ed|"
+    r"fixed|fixing|converted|ported|rewrote|rebuilt|reviewed)\s+$",
+    re.IGNORECASE,
+)
+SOFTWARE_NOUN_AFTER = re.compile(
+    r"^\s+(?:pages?|screens?|views?|widgets?|components?|hooks|frontends?|backends?|apps?|applications?|apis?|"
+    r"services?|microservices?|servers?|middleware|controllers?|tests?|test\s+suites?|suites?|specs|packages?|"
+    r"librar(?:y|ies)|modules?|plugins?|scripts?|jobs|pipelines?|workflows?|queries|macros|dashboards?|"
+    r"clusters?|containers?|endpoints?|code|codebase)\b",
+    re.IGNORECASE,
+)
 QUALIFIERS = re.compile(
     r"\b(?:developers?|development|frontend|front-end|backend|back-end|programming|framework|library|lib|"
     r"experience|advanced|basic|basics|intermediate|expert|proficient|strong|skills?|knowledge|language|"
@@ -108,6 +124,11 @@ def find_skill_mentions(line: str, *, skill_list: bool = False) -> list[Mention]
         if alias in skill.ambiguous:
             tool_phrase = re.search(r"\b(?:with|using)\s*$", before, re.IGNORECASE) and match.group(0)[0].isupper()
             tool_phrase = tool_phrase or (TECH_NOUN_AFTER.search(after) and match.group(0)[0].isupper())
+            tool_phrase = tool_phrase or (
+                match.group(0)[0].isupper()
+                and MADE_WITH_BEFORE.search(before[-40:])
+                and SOFTWARE_NOUN_AFTER.search(after[:40])
+            )
             if not tool_phrase and not (PRECEDES.search(before[-40:]) and FOLLOWS.search(after[:40])):
                 continue
             if not skill_list and not _written_as_technology(match.group(0), skill.name, before):

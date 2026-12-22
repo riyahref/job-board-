@@ -11,6 +11,7 @@ def result():
 
 def test_no_false_skills_or_merges(result):
     assert result["audit_prose"]["extraction"]["v2"]["fp"] == 0
+    assert result["verb_phrases"]["extraction"]["v2"]["fp"] == 0
     for part in (result, result["heldout"], result["audit_heldout"]):
         assert part["extraction"]["v2"]["fp"] == 0
         assert part["normalization"]["false_merges"] == []
@@ -19,6 +20,7 @@ def test_no_false_skills_or_merges(result):
 def test_quality_floors(result):
     assert result["extraction"]["v2"]["recall"] >= 0.75
     assert result["audit_prose"]["extraction"]["v2"]["recall"] >= 0.95
+    assert result["verb_phrases"]["extraction"]["v2"]["recall"] >= 0.7
     assert result["matching"]["pairwise_ranking_accuracy"]["v2"] >= 0.95
     assert result["retrieval"]["concept_search"]["ndcg@5"] >= 0.9
     assert result["matching"]["repeat_runs_identical"]
