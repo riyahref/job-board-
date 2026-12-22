@@ -21,7 +21,7 @@ export const SaveJobButton: React.FC<{ jobId: string; title: string; long?: bool
   );
 };
 
-const initialsOf = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '·';
+const initialsOf = (name = '') => (name.match(/(?<=^|\s)[\p{L}\p{N}]/gu) || ['·']).slice(0, 2).join('').toUpperCase();
 
 /** One job in a list. The whole card opens it. */
 export const JobCard: React.FC<{ job: Job; base: string; action?: React.ReactNode; children?: React.ReactNode }> = ({ job, base, action, children }) => {
@@ -32,7 +32,7 @@ export const JobCard: React.FC<{ job: Job; base: string; action?: React.ReactNod
         <p className="job-company">
           <span className="monogram" aria-hidden="true">{initialsOf(job.company?.name)}</span>
           <span>{job.company?.name || 'Company'}</span>
-          {job.company?.isVerified && <span className="badge badge-info">Verified</span>}
+          {job.company?.isDemo ? <span className="badge">Sample</span> : job.company?.isVerified && <span className="badge badge-info">Verified</span>}
         </p>
         {action}
       </div>

@@ -8,6 +8,7 @@ import '../../styles/marketing.css';
 import { HeroVisual } from './HeroVisual';
 import { LensDemo } from './LensDemo';
 import { ProductPreview } from './ProductPreview';
+import { DemoEntry } from '../auth/DemoEntry';
 import { AccessMatrix, Closing, Statement } from './parts';
 
 const CAPABILITIES: Array<[IconName, string]> = [
@@ -79,6 +80,7 @@ export const HomePage: React.FC = () => {
                 </>
               )}
             </div>
+            <DemoEntry />
           </div>
           <HeroVisual />
         </section>

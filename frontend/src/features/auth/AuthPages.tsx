@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { DemoEntry } from './DemoEntry';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { BASE, roleHome } from '../../app/router/paths';
 import { Message, PasswordField } from '../../components/ui/Controls';
@@ -55,6 +56,7 @@ export const LoginPage: React.FC = () => {
         <p><Link to="/forgot-password">Forgot your password?</Link></p>
         <p>New to HireLens? <Link to="/register">Create an account</Link></p>
       </div>
+      <DemoEntry />
     </div>
   );
 };

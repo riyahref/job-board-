@@ -168,6 +168,13 @@ export const WorkspaceLayout: React.FC = () => {
             <ProfileMenu base={base} onLogout={() => void handleLogout()} />
           </div>
         </header>
+        {user.isDemo && (
+          <aside className="workspace-main workspace-notice" aria-label="Demo account">
+            <Note>
+              This is a shared demo with invented people and companies. You can apply, evaluate and decide; writing and uploading are off. Changes are undone after about an hour. <Link to="/register" onClick={() => void logout()}>Create your own account</Link>
+            </Note>
+          </aside>
+        )}
         {user.isEmailVerified === false && (
           <aside className="workspace-main workspace-notice" aria-label="Email address">
             <Note tone="warning">

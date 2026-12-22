@@ -11,6 +11,8 @@ interface Session {
   user: UserProfile;
 }
 
+export type DemoRole = Extract<UserRole, 'candidate' | 'company'>;
+
 interface AuthContextValue {
   user: UserProfile | null;
   isLoading: boolean;
@@ -19,6 +21,8 @@ interface AuthContextValue {
   /** Set when the user chose to leave, with what to tell them on the sign-in page. */
   farewell: { notice: string } | null;
   login: (email: string, password: string) => Promise<UserProfile>;
+  /** Opens a shared demo account. The server signs in; there is no password. */
+  openDemo: (role: DemoRole) => Promise<UserProfile>;
   register: (name: string, email: string, password: string, role: Extract<UserRole, 'candidate' | 'company'>) => Promise<UserProfile>;
   /** Always signs out here, even when the server cannot end the session. */
   logout: () => Promise<void>;
@@ -101,6 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     farewell,
     refreshUser,
     login: async (email, password) => startSession(await post('/auth/login', { email, password })),
+    openDemo: async (role) => startSession(await post('/auth/demo', { role })),
     register: async (name, email, password, role) =>
       startSession(await post('/auth/register', { name, email, password, role })),
     logout: async () => {

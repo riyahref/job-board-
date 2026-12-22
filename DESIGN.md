@@ -185,6 +185,7 @@ One family: **Hanken Grotesk Variable** (OFL, served by HireLens itself because 
 - **Status track**: five steps from Sent to Decision, filled only as far as the application's own history goes.
 - **Action groups**: on an applicant, "Read" (resume, estimate) and "Decide" (interview, status) are separate rows.
 - **Job card**: company monogram, title, facts as chips, salary and deadline in a footer. The whole card opens the job.
+- **Demo entry**: a hairline, one muted sentence and two secondary buttons, under the main buttons of the home and sign-in pages. Never primary.
 - **States**: skeletons shimmer, empty states are dashed wells with one next step, errors are red notes with Retry.
 
 ## Motion

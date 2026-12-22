@@ -50,6 +50,8 @@ export interface UserProfile {
   role: UserRole;
   isActive: boolean;
   isEmailVerified?: boolean;
+  /** The shared account of the public demo. */
+  isDemo?: boolean;
   education?: EducationItem[];
   experience?: ExperienceItem[];
   headline?: string;
@@ -73,6 +75,8 @@ export interface Company {
   website?: string;
   location?: { city?: string; state?: string; country?: string };
   isVerified: boolean;
+  /** Invented for the public demo. */
+  isDemo?: boolean;
   verificationStatus?: 'pending' | 'approved' | 'rejected';
   verificationReason?: string;
   user?: { _id?: string; name: string; email?: string; isEmailVerified?: boolean };

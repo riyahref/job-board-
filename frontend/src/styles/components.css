@@ -11,6 +11,8 @@
 /* Main column with a narrower one beside it. */
 .split { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
 .narrow { max-width: 760px; }
+/* The way into the demo, under the main buttons of a page. */
+.demo-entry { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--hairline); }
 .muted { color: var(--ink-muted); }
 .small { font-size: var(--text-sm); }
 .ui { font-size: var(--text-ui); }

@@ -24,6 +24,7 @@ const ApplyForm: React.FC<{
   onApplied: () => void;
 }> = ({ job, resumes, resumeId, onResume, onApplied }) => {
   const queryClient = useQueryClient();
+  const isDemo = Boolean(useAuth().user?.isDemo);
   const [coverLetter, setCoverLetter] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const tooLarge = Boolean(file && file.size > MAX_FILE);
@@ -58,7 +59,7 @@ const ApplyForm: React.FC<{
         <label>
           Select Saved Resume
           <select className="select" value={resumeId} disabled={Boolean(file)} onChange={(e) => onResume(e.target.value)}>
-            <option value="">Upload a new PDF instead</option>
+            {!isDemo && <option value="">Upload a new PDF instead</option>}
             {resumes.map((r) => (
               <option key={r._id} value={r._id}>
                 {r.filename} {r.isDefault ? '(Default)' : ''}
@@ -67,17 +68,21 @@ const ApplyForm: React.FC<{
           </select>
         </label>
       )}
-      {!resumeId && (
+      {!resumeId && !isDemo && (
         <label>
           Upload PDF Resume (max 5MB)
           <input className="input" type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} />
         </label>
       )}
       {tooLarge && <Message value={{ ok: false, text: 'This file is larger than 5 MB.' }} />}
-      <label>
-        Cover Letter (optional)
-        <textarea className="textarea" rows={4} maxLength={1000} value={coverLetter} onChange={(e) => setCoverLetter(e.target.value)} />
-      </label>
+      {isDemo ? (
+        <p className="muted small">Your own files and a cover letter are left out here, because everyone shares the demo account.</p>
+      ) : (
+        <label>
+          Cover Letter (optional)
+          <textarea className="textarea" rows={4} maxLength={1000} value={coverLetter} onChange={(e) => setCoverLetter(e.target.value)} />
+        </label>
+      )}
       <p className="muted small">
         HireLens reads the resume you submit automatically and shows this employer which skills it mentions and an
         estimate of how it compares with the job. People make the decision. Withdrawing removes that analysis.
@@ -126,6 +131,8 @@ const JobDetail: React.FC<{ id: string }> = ({ id }) => {
 
   const job = jobQuery.data.data.job;
   const isOpen = job.status === 'active' && new Date(job.applicationDeadline) > new Date();
+  // The demo account and real people are kept apart: the API refuses these applications too.
+  const isOtherSide = isCandidate && Boolean(job.company?.isDemo) !== Boolean(user?.isDemo);
   const application = appliedQuery.data?.data.applications.find((a) => a.job?._id === job._id);
   const salary = salaryText(job.salary);
 
@@ -133,7 +140,7 @@ const JobDetail: React.FC<{ id: string }> = ({ id }) => {
     <>
       <PageHeader
         title={job.title}
-        description={<>{job.company?.name} {job.company?.isVerified && <span className="badge badge-info">Verified company</span>}</>}
+        description={<>{job.company?.name} {job.company?.isDemo ? <span className="badge">Sample job</span> : job.company?.isVerified && <span className="badge badge-info">Verified company</span>}</>}
         back={back}
         actions={<SaveJobButton jobId={job._id} title={job.title} long />}
       />
@@ -179,7 +186,7 @@ const JobDetail: React.FC<{ id: string }> = ({ id }) => {
               <div className="stack stack-tight">
                 {job.company.description && <p className="prose">{job.company.description}</p>}
                 {asLink(job.company.website) && <p className="ui"><a href={asLink(job.company.website)} target="_blank" rel="noopener noreferrer">{job.company.website}</a></p>}
-                <p className="muted small">{job.company.isVerified ? 'An administrator verified this company.' : 'This company has not been verified yet.'}</p>
+                <p className="muted small">{job.company.isDemo ? 'Invented for the HireLens demo.' : job.company.isVerified ? 'An administrator verified this company.' : 'This company has not been verified yet.'}</p>
               </div>
             </Card>
           )}
@@ -208,7 +215,10 @@ const JobDetail: React.FC<{ id: string }> = ({ id }) => {
               </div>
             </Card>
           )}
-          {isCandidate && isOpen && (!application || justApplied) && (
+          {isOtherSide && isOpen && (
+            <Note>{user?.isDemo ? 'This is a real job. The demo account can only apply for sample jobs.' : 'This is a sample job from the demo, so you cannot apply for it.'}</Note>
+          )}
+          {isCandidate && !isOtherSide && isOpen && (!application || justApplied) && (
             <Card title="Apply for this Position">
               <ApplyForm job={job} resumes={resumes} resumeId={selectedResumeId} onResume={(next) => { setChosenResumeId(next); matchMutation.reset(); }} onApplied={() => setJustApplied(true)} />
             </Card>
